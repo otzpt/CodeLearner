@@ -457,12 +457,17 @@ void app_failed(App *app, const char *what)
 {
     GtkWidget *text = gtk_label_new(what);
 
+    if (app->closing) {     /* the last save failed: the text is only here */
+        app->closing = FALSE;
+        gtk_widget_set_visible(GTK_WIDGET(app->window), TRUE);
+    }
     g_printerr("codelearner-gui: %s\n", what);
     gtk_label_set_wrap(GTK_LABEL(text), TRUE);
     gtk_label_set_xalign(GTK_LABEL(text), 0);
     gtk_label_set_selectable(GTK_LABEL(text), TRUE);
     gtk_widget_add_css_class(text, "error");
     gtk_box_append(GTK_BOX(app->content), text);
+    lesson_scroll_to(app, text);
 }
 
 static void build_window(App *app);

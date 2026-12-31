@@ -113,13 +113,16 @@ try {
   const screen = screens.findIndex((s) => s.some((b) => b.kind === "exercise"));
   const index = screens[screen].findIndex((b) => b.kind === "exercise");
   const where = ["javascript", "1", String(screen), String(index)];
-  const { path: file } = request("open", ...where);
+  const { path: file, text } = request("open", ...where);
+  request("seen", ...where, text);
   request("save", ...where, "console.log(1);\n", "");
   assert.strictEqual(request("check", ...where).passed, false);
   request("save", ...where, `${screens[screen][index].solution}\n`, "");
   assert.strictEqual(request("check", ...where).passed, true);
   // Changed outside: saving must not write over it until told to.
+  // Reading it again does not count, until the window shows the new text.
   fs.writeFileSync(file, "outside\n");
+  request("open", ...where);
   assert.strictEqual(request("save", ...where, "mine\n", "").conflict, true);
   assert.strictEqual(fs.readFileSync(file, "utf8"), "outside\n");
   request("save", ...where, "mine\n", "force");

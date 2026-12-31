@@ -138,16 +138,15 @@ function checkFile(c, lesson, block, file) {
 
 // ---------------------------------------------------------------- practice files
 
-// The text each file had when the GUI last read or wrote it. The student may
+// The text of each file that the window last showed or wrote. The student may
 // have the same file open in another editor: if it changed there, saving says
-// so and leaves it alone.
+// so and leaves it alone. Opening is not enough to count as seen: the window
+// may have a save on its way that was written before it got the answer.
 const known = new Map();
 
 function openFile(c, block, number) {
   const file = app.startExercise(c, block, number);
-  const text = fs.readFileSync(file, "utf8");
-  known.set(file, text);
-  return { path: file, text };
+  return { path: file, text: fs.readFileSync(file, "utf8") };
 }
 
 function saveFile(c, block, number, text, force) {
@@ -210,6 +209,12 @@ const requests = {
   open: (...where) => {
     const { course: c, block, number } = at(...where);
     return openFile(c, block, number);
+  },
+
+  seen: (id, number, screen, index, text) => {
+    const { course: c, block } = at(id, number, screen, index);
+    known.set(app.exerciseFile(c, block, Number(number)), text);
+    return {};
   },
 
   save: (id, number, screen, index, text, force) => {

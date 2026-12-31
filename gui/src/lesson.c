@@ -421,6 +421,7 @@ static gboolean still_open(App *app, const char *course, const char *number, con
 }
 
 static void got_check(GVariant *answer, gpointer data);
+static void nothing(GVariant *answer, gpointer data);
 static void got_save(GVariant *answer, gpointer data);
 
 static void send_save(Save *save, const char *force)
@@ -563,6 +564,9 @@ static void got_file(GVariant *answer, gpointer data)
         exercise->stored = g_strdup(text);
     }
     g_free(here);
+    if (strcmp(exercise->stored, text) == 0) {
+        engine_ask(app->engine, nothing, NULL, NULL, "seen", exercise->course, exercise->number, exercise->screen, exercise->index, text, NULL);
+    }
     if (first) {
         GtkTextIter start;
 
@@ -635,9 +639,14 @@ static gboolean scroll_to(GtkWidget *widget, GdkFrameClock *clock, gpointer data
     return G_SOURCE_REMOVE;
 }
 
+void lesson_scroll_to(App *app, GtkWidget *widget)
+{
+    gtk_widget_add_tick_callback(widget, scroll_to, app, NULL);
+}
+
 static void show_result(struct Exercise *exercise)
 {
-    gtk_widget_add_tick_callback(exercise->result, scroll_to, exercise->app, NULL);
+    lesson_scroll_to(exercise->app, exercise->result);
 }
 
 static void add_labelled(GtkWidget *box, const char *title, const char *text)

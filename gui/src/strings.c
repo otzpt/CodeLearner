@@ -65,7 +65,7 @@ static const char *const TEXT[][2] = {
     { "The checker also tries other input.", "O verificador também experimenta outras entradas." },
     { "The checker presses:", "O verificador carrega em:" },
     { "The courses need Node.js, and it could not be started. Install it (the package is usually called nodejs), then open CodeLearner again.", "Os cursos precisam do Node.js, e não foi possível arrancá-lo. Instala-o (o pacote costuma chamar-se nodejs) e abre outra vez o CodeLearner." },
-    { "The lesson engine stopped. Close CodeLearner and open it again.", "O motor das lições parou. Fecha o CodeLearner e abre-o outra vez." },
+    { "The lesson engine stopped. Copy anything you have just written, then close CodeLearner and open it again.", "O motor das lições parou. Copia o que acabaste de escrever, depois fecha o CodeLearner e abre-o outra vez." },
     { "The one from the file", "O do ficheiro" },
     { "The one written here", "O escrito aqui" },
     { "The trap:", "A armadilha:" },

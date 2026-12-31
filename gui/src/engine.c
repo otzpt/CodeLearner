@@ -45,11 +45,7 @@ static void got_line(GObject *source, GAsyncResult *result, gpointer data)
     if (line == NULL) {
         g_clear_error(&error);
         app->engine_stopped = TRUE;
-        if (app->closing) {
-            gtk_window_destroy(app->window);
-            return;
-        }
-        app_failed(app, T("The lesson engine stopped. Close CodeLearner and open it again."));
+        app_failed(app, T("The lesson engine stopped. Copy anything you have just written, then close CodeLearner and open it again."));
         return;
     }
     if (app->debug) {

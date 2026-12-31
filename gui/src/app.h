@@ -87,6 +87,7 @@ void lesson_go(App *app, int step);
 void lesson_redraw(App *app);
 void lesson_save(App *app);
 gboolean lesson_unsaved(App *app);
+void lesson_scroll_to(App *app, GtkWidget *widget);     /* something new on the page */
 void lesson_reload_file(App *app);
 void lesson_check(App *app);
 void lesson_remember(App *app);
