@@ -12,7 +12,7 @@
  * binary was built as. It never downloads or installs anything and never
  * runs on its own.
  *
- * With an option (--c, --py, --lib, --remember; --help lists them) it opens
+ * With an option (--c, --py, --lib, --gui; --help lists them) it opens
  * that entry directly and ends with it.
  *
  * Build:  make
@@ -89,6 +89,7 @@ struct Language {
 #define LINUX_ONLY(name, group, flags) { name, NULL, NULL, group, flags }
 
 #define LIBRARIES_BIN "../libraries/libraries"
+#define GUI_BIN "../gui/codelearner-gui"
 #define REMEMBER_JS ".." SEP "learn" SEP "remember.js"
 
 #define GROUP_SYSTEMS "LOW-LEVEL AND SYSTEMS"
@@ -384,6 +385,8 @@ static void show_help(void)
     }
     printf("  %-24s %s\n", "--lib-c, --lib-python", "Libraries, open at that manual (also --lib-py,");
     printf("  %-24s %s\n", "", "--lib-raylib and --lib-raygui)");
+    printf("  %-24s %s\n", "--gui", "the courses in a window (Linux)");
+    printf("  %-24s %s\n", "--gui-debug", "the same, printing what it does, for development");
     printf("  %-24s %s\n", "--help", "this text");
     printf("  %-24s %s\n", "--version", "the version");
 }
@@ -412,6 +415,28 @@ static int run_manual(const char *manual)
     return -1;
 }
 
+/* Opens the window and waits until it is closed. */
+static int run_gui(int debug)
+{
+#ifdef _WIN32
+    (void)debug;
+    fprintf(stderr, "codelearner: the window is only made for Linux so far; run codelearner without --gui\n");
+    return 1;
+#else
+    if (!file_exists(GUI_BIN)) {
+        fprintf(stderr, "codelearner: the window is not built (make -C gui, which needs GTK 4)\n");
+        return 1;
+    }
+    int status = system(debug ? GUI_BIN " --debug" : GUI_BIN);
+    int code = status == -1 ? 1 : exit_code(status);
+    if (code == 127) {
+        /* What the system gives back when a library is missing. */
+        fprintf(stderr, "codelearner: the window needs GTK 4 (libgtk-4-1, or gtk4 on Arch)\n");
+    }
+    return code;
+#endif
+}
+
 /* Does what a command-line option asks and gives back the exit code. */
 static int run_option(const char *option)
 {
@@ -428,6 +453,9 @@ static int run_option(const char *option)
         if (has_name("version", word)) {
             printf("codelearner %s\n", CODELEARNER_VERSION);
             return 0;
+        }
+        if (has_name("gui", word) || has_name("gui-debug", word)) {
+            return run_gui(has_name("gui-debug", word));
         }
         for (int i = 0; i < LANGUAGE_COUNT; i++) {
             if (has_name(LANGUAGES[i].flags, word)) {
