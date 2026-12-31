@@ -16,7 +16,7 @@ module.exports = {
     [
       "What ReadLine gives back is always a string, even when the user types a number. int.Parse turns it into a number:",
       { code: 'Console.Write("A number: ");\nstring text = Console.ReadLine() ?? "";\nConsole.WriteLine(text + 1);\nConsole.WriteLine(int.Parse(text) + 1);', output: ["A number: {5}", "51", "6"] },
-      "text + 1 joined the string and the number. If the text is not a number, int.Parse stops the program; int.TryParse checks first (lesson 10).",
+      "text + 1 joined the string and the number. If the text is not a number, int.Parse stops the program; int.TryParse checks first (lesson 9).",
       { quiz: "A user types 10 and the program prints answer + 5, where answer is the string read. What appears?", choices: ["15", "105"], answer: 2, why: "A string + a number joins them. Use int.Parse(answer) + 5." },
     ],
     [

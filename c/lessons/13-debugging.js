@@ -10,12 +10,12 @@ module.exports = {
     ],
     [
       "Going past the end of an array usually gives no message at all. Building with -fsanitize=address adds checks that stop the program at the exact line and say what happened:",
-      { code: '#include <stdio.h>\n\nint main(void)\n{\n    int scores[3] = {15, 12, 18};\n    int total = 0;\n    for (int i = 0; i <= 3; i++) {\n        total += scores[i];\n    }\n    printf("%d\\n", total);\n    return 0;\n}', flags: ["-g", "-fsanitize=address"], error: true },
+      { code: '#include <stdio.h>\n\nint main(void)\n{\n    int scores[3] = {15, 12, 18};\n    int total = 0;\n    for (int i = 0; i <= 3; i++) {\n        total += scores[i];\n    }\n    printf("%d\\n", total);\n    return 0;\n}', flags: ["-g", "-fsanitize=address"], needs: ["posix"], error: true },
       "The bug is <= 3: the loop also reads scores[3]. To build like this yourself: cc -g -fsanitize=address -o program main.c",
     ],
     [
       "The same tool catches memory used after free, and memory never freed:",
-      { code: '#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    int *n = malloc(sizeof(int));\n    if (n == NULL) return 1;\n    *n = 5;\n    free(n);\n    printf("%d\\n", *n);\n    return 0;\n}', flags: ["-g", "-fsanitize=address"], error: true },
+      { code: '#include <stdio.h>\n#include <stdlib.h>\n\nint main(void)\n{\n    int *n = malloc(sizeof(int));\n    if (n == NULL) return 1;\n    *n = 5;\n    free(n);\n    printf("%d\\n", *n);\n    return 0;\n}', flags: ["-g", "-fsanitize=address"], needs: ["posix"], error: true },
       { quiz: "A program builds with no warnings and prints a wrong number. What can find an out-of-range array read?", choices: ["nothing, it is fine", "building with -fsanitize=address", "adding more printf"], answer: 2, why: "The sanitizer checks every array and memory access while it runs." },
     ],
     [

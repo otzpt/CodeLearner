@@ -24,7 +24,7 @@ module.exports = {
         exercise: "functions",
         task: "Write int largest(const std::vector<int>& v) that returns the biggest value, and void double_all(std::vector<int>& v) that doubles every value. For {4, 9, 2}: print largest, call double_all, then print the values on one line separated by spaces.",
         expected: ["9", "8 18 4"],
-        hints: ["largest: start with v[0], loop, keep the bigger one.", "double_all: for (int& n : v) n *= 2; — the & lets the loop change each value."],
+        hints: ["largest: start with v[0], loop, keep the bigger one.", "double_all: for (int& n : v) n *= 2; the & lets the loop change each value."],
         solution: '#include <iostream>\n#include <vector>\n\nint largest(const std::vector<int>& v)\n{\n    int best = v[0];\n    for (int n : v) {\n        if (n > best) {\n            best = n;\n        }\n    }\n    return best;\n}\n\nvoid double_all(std::vector<int>& v)\n{\n    for (int& n : v) {\n        n *= 2;\n    }\n}\n\nint main()\n{\n    std::vector<int> v = {4, 9, 2};\n    std::cout << largest(v) << "\\n";\n    double_all(v);\n    std::cout << v[0] << " " << v[1] << " " << v[2] << "\\n";\n    return 0;\n}',
       },
     ],

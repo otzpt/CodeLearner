@@ -6,7 +6,7 @@ module.exports = {
     [
       "std::io::stdin().read_line adds the line the user types to a String, including the ENTER at the end. trim() removes that. print! (without ln) does not end the line, and flush makes it appear before waiting:",
       { code: 'use std::io::{self, Write};\n\nfn main() {\n    print!("What is your name? ");\n    io::stdout().flush().unwrap();\n    let mut name = String::new();\n    io::stdin().read_line(&mut name).unwrap();\n    println!("Hello, {}!", name.trim());\n}', output: ["What is your name? {Ana}", "Hello, Ana!"] },
-      "The bold part is what was typed. use at the top brings io and Write into the file. .unwrap() means \"stop if this failed\"; lesson 9 shows gentler ways.",
+      "The bold part is what was typed. use at the top brings io and Write into the file. .unwrap() means \"stop if this failed\"; lesson 10 shows gentler ways.",
     ],
     [
       "What you read is always text. .parse() turns it into a number, and the type goes on the variable so Rust knows which kind of number:",

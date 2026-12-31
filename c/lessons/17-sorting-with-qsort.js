@@ -60,7 +60,7 @@ int main(void)
     printf("%d\n", x - y);
     return 0;
 }`,
-        flags: ["-g", "-fsanitize=undefined", "-fno-sanitize-recover=all"],
+        flags: ["-g", "-fsanitize=undefined", "-fno-sanitize-recover=all"], needs: ["posix"],
         error: true,
       },
       "The difference does not fit in an int, so the sort would put them in the wrong order. Use < and >.",

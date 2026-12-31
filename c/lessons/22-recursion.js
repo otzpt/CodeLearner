@@ -65,7 +65,7 @@ int main(void)
     printf("%d\n", steps(5));
     return 0;
 }`,
-        flags: ["-g", "-fsanitize=address"],
+        flags: ["-g", "-fsanitize=address"], needs: ["posix"],
         error: true,
       },
       "if (n <= 0) stops for every number. Ask about each recursive function: does every start reach the base case?",

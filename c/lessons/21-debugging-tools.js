@@ -32,7 +32,7 @@ int main(void)
     printf("%d\n", views);
     return 0;
 }`,
-        flags: ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"],
+        flags: ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"], needs: ["posix"],
         error: true,
       },
       "2147483647 is the biggest int. Without the sanitizer, this usually prints a negative number and says nothing. -g keeps the line numbers in the program; -fno-sanitize-recover=all stops at the first problem.",
@@ -96,6 +96,7 @@ int main(void)
         expected: ["HELLO", "hello"],
         sanitize: true,
         buggy: true,
+        needs: ["posix"], // without the sanitizers, which MinGW lacks, the bug does not show
         starter: String.raw`#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -179,7 +180,7 @@ int main(void)
     printf("%d\n", 12 / (day - 3));
     return 0;
 }`,
-      flags: ["-g", "-fsanitize=undefined", "-fno-sanitize-recover=all"],
+      flags: ["-g", "-fsanitize=undefined", "-fno-sanitize-recover=all"], needs: ["posix"],
       error: true,
     },
     trap: "A program that prints the right answer can still have a memory bug. Run the sanitizers anyway.",

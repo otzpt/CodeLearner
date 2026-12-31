@@ -79,7 +79,7 @@ int main(void)
     }
     return 0;
 }`,
-        flags: ["-g", "-fsanitize=address", "-Wno-use-after-free"],
+        flags: ["-g", "-fsanitize=address", "-Wno-use-after-free"], needs: ["posix"],
         error: true,
       },
       "n = n->next runs after free(n). Without the sanitizer it often seems to work, until one day it does not.",

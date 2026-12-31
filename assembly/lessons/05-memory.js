@@ -14,7 +14,7 @@ module.exports = {
     [
       "Several values in a row make an array. Each dq value is 8 bytes, so element i is at address + i * 8, written [prices + rbx * 8]:",
       { setup: HELPER, setupLabel: LABEL, code: "global _start\n\nsection .data\nprices: dq 2, 15, 30, 7\n\nsection .text\n_start:\n    xor r12, r12            ; total\n    xor rbx, rbx            ; position 0\nnext:\n    add r12, [prices + rbx * 8]\n    inc rbx\n    cmp rbx, 4\n    jl next\n    mov rdi, r12\n    call print_int\n\n    mov rax, 60\n    xor rdi, rdi\n    syscall" },
-      "Positions start at 0, like everywhere. Nothing checks that rbx stays below 4: reading past the end quietly reads whatever comes next.",
+      "Positions start at 0. Nothing checks that rbx stays below 4: reading past the end quietly reads whatever comes next.",
     ],
     [
       "Sizes matter. db is 1 byte, dw 2, dd 4, dq 8. When NASM cannot tell the size from a register, say it: byte, word, dword or qword:",

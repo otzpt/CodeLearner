@@ -103,7 +103,7 @@ int main(void)
     free_tree(b);
     return 0;
 }`,
-        flags: ["-g", "-fsanitize=address"],
+        sanitize: true,
       },
       "This is the trap. Values that arrive already sorted all go to the right, and the tree becomes a list: 7 levels for 7 values. Real programs use trees that rebalance themselves; a red-black tree is one.",
       { tip: "Smaller left, bigger right. Left, node, right is sorted order. Free the sides first." },

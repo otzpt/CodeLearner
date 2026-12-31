@@ -13,7 +13,7 @@ module.exports = {
     [
       ".remove() takes an element off the page:",
       { code: page('<ul id="list">\n  <li>keep</li>\n  <li class="old">delete me</li>\n</ul>', 'document.querySelector(".old").remove();\nconsole.log(document.querySelectorAll("li").length);') },
-      "Setting innerHTML can also add elements, but never with text a visitor typed: if it contains tags, they become real elements, scripts included. Use createElement and textContent for anything from the visitor.",
+      "Setting innerHTML can also add elements, but never with text a visitor typed: if it contains tags, they become real elements, and some of them can run code. Use createElement and textContent for anything from the visitor.",
       { quiz: "Where does appendChild put the new element?", choices: ["at the start", "at the end, inside the parent"], answer: 2, why: "It becomes the last child." },
     ],
     [
