@@ -1,0 +1,21 @@
+module.exports = {
+  source: "da16dad30d43",
+  texts: [
+    "Um std::vector (de <vector>) guarda muitos valores de um só tipo, por ordem, e cresce à medida que lhe juntas valores. O tipo vai entre < >. As posições começam em 0, e .size() conta os valores:",
+    "push_back junta um valor ao fim.",
+    "Um for deste tipo passa por todos os valores, sem teres de contar posições:",
+    "Lê-o como \"para cada fruit em fruits\". A parte const & quer dizer \"olha para cada um sem o copiar\"; a lição 7 explica-a.",
+    "[ ] não verifica a posição. Passar do fim lê memória que não faz parte do vector, e o resultado não está definido. .at() verifica, e para o programa com um erro claro:",
+    "Um vector tem 3 valores. Qual é a última posição válida?",
+    "3",
+    "2",
+    "4",
+    "As posições vão de 0 a size() - 1.",
+    "std::sort, de <algorithm>, ordena um vector:",
+    "v.begin() e v.end() querem dizer \"do primeiro valor ao último\".",
+    "push_back junta; .size() conta; .at(i) verifica a posição, [i] não.",
+    "Faz um std::vector<std::string> com \"rice\", \"beans\", \"oil\". Junta \"salt\" ao fim. Mostra quantos valores há, e depois cada um na sua linha, a começar por \"- \".",
+    "push_back junta o salt. .size() dá a quantidade.",
+    "for (const std::string& item : items) std::cout << \"- \" << item << \"\\n\";",
+  ],
+};

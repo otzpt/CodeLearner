@@ -1,0 +1,20 @@
+module.exports = {
+  source: "64947900a0d9",
+  texts: [
+    "Uma variável é uma caixa com nome para um valor. Em C++, cada caixa tem um tipo fixo, escrito antes do nome. int guarda números inteiros, double guarda números com decimais:",
+    "= quer dizer \"guarda isto\", não \"é igual a\". Uma variável pode receber um valor novo mais tarde, mas o seu tipo nunca muda.",
+    "Aqui está a surpresa. Dividir um int por outro dá um int: os decimais são deitados fora, não arredondados. % dá o resto:",
+    "Escrever 7.0 faz dele um double, por isso a divisão mantém os decimais.",
+    "Quanto é 9 / 4 quando os dois são int?",
+    "2.25",
+    "2",
+    "3",
+    "A divisão de int perde os decimais: 2.25 passa a 2.",
+    "const faz uma variável que nunca pode receber um valor novo. Tentar é um erro que o compilador apanha:",
+    "x += 5 é uma forma curta de x = x + 5, e x++ soma 1. Os decimais nem sempre são exatos dentro de um computador: para dinheiro, conta cêntimos inteiros num int.",
+    "int para números inteiros, double para decimais. int / int perde os decimais.",
+    "Cria int price = 20 e int quantity = 3. Mostra price vezes quantity. Depois mostra 17 a dividir por 5 como int, e 17.0 a dividir por 5.",
+    "std::cout << price * quantity << \"\\n\";",
+    "17 / 5 perde os decimais; 17.0 / 5 mantém-nos.",
+  ],
+};

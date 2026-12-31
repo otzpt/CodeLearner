@@ -1,0 +1,22 @@
+module.exports = {
+  source: "c99527d58e6e",
+  texts: [
+    "Comparar dois valores dá true (verdadeiro) ou false (falso). Estes dois valores chamam-se booleanos.",
+    "=== quer dizer \"é igual a\" e !== quer dizer \"não é igual a\". São três carateres, não um: um só = guarda um valor, como viste nas variáveis.",
+    "if corre um bloco de código só quando uma condição é verdadeira. A condição vai entre ( ), o bloco entre { }. else dá o bloco que corre quando é falsa, e else if verifica outra condição pelo meio:",
+    "O JavaScript verifica de cima para baixo e corre só o primeiro bloco cuja condição é verdadeira. Depois salta o resto.",
+    "Também existe ==, com dois carateres. Muda os tipos antes de comparar, o que dá surpresas:",
+    "Usa sempre === e !==. Nunca mudam os tipos, por isso um número nunca é igual a uma string.",
+    "O que dá 7 === \"7\"?",
+    "true",
+    "false",
+    "Um é um número e o outro é uma string, e === nunca muda os tipos.",
+    "&& quer dizer \"e\": os dois lados têm de ser verdadeiros. || quer dizer \"ou\": pelo menos um lado tem de ser verdadeiro.",
+    "Um deslize comum: escrever = em vez de === dentro do if. O JavaScript não se queixa, guarda o valor em vez de comparar:",
+    "Não foi mostrado nada sobre \"x is 0\", mas x agora é 0. x = 0 pôs 0 em x, e um if trata 0 como falso, por isso o bloco foi saltado. Não houve comparação nenhuma.",
+    "Dentro do if, compara com === . Um só = muda a variável.",
+    "Cria const points = 64. Mostra \"great\" se points for 80 ou mais, \"good\" se for 50 ou mais, e \"try again\" nos outros casos. Depois, numa linha nova, mostra se points é um número par (true ou false).",
+    "Usa if, else if e else, verificando primeiro o 80.",
+    "points % 2 === 0 é true para um número par.",
+  ],
+};

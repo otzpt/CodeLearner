@@ -1,0 +1,23 @@
+module.exports = {
+  source: "d4e06f60f701",
+  texts: [
+    "Um programa é uma lista de instruções para o computador, escrita num ficheiro de texto. O C++ é uma linguagem para as escrever.",
+    "O computador não consegue ler C++ diretamente. Um compilador traduz primeiro o teu ficheiro para um programa que o computador sabe correr, e depois corres esse programa. Num terminal, são dois passos:",
+    "-Wall -Wextra pedem ao compilador que te avise de erros prováveis. Cada exemplo deste curso é compilado e corrido enquanto o lês.",
+    "Aqui está um programa em C++ completo. Todos os programas em C++ têm esta forma:",
+    "#include <iostream> traz as ferramentas de entrada e saída. main é onde o programa começa. Tudo o que está entre { e } é o seu corpo. return 0 diz \"acabou bem\".",
+    "std::cout é o ecrã, e << manda-lhe coisas, uma a seguir à outra. Os números não precisam de aspas, e uma conta é feita primeiro. \\n começa uma linha nova:",
+    "std:: quer dizer \"da biblioteca padrão\", as ferramentas que vêm com o C++. Entre aspas, 2 + 3 é só texto.",
+    "O que mostra std::cout << \"10 + 5\";?",
+    "15",
+    "10 + 5",
+    "um erro",
+    "Entre aspas, é texto, mostrado tal como está escrito.",
+    "Cada instrução acaba com um ponto e vírgula. Sem ele, o compilador recusa e o programa nunca chega a correr:",
+    "O compilador indica a linha onde reparou no problema, muitas vezes a linha a seguir ao erro. // começa um comentário, que o compilador ignora.",
+    "Cada instrução acaba em ;. O texto vai entre aspas. \\n para uma linha nova.",
+    "Escreve um programa que mostra o teu nome numa linha e o número 2026 na seguinte. Para o verificador, usa o nome Ana.",
+    "O ficheiro já tem o #include e o main. Escreve dentro do main.",
+    "std::cout << \"Ana\\n\";",
+  ],
+};

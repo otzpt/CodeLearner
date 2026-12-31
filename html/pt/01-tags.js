@@ -1,0 +1,20 @@
+module.exports = {
+  source: "71aa971b888f",
+  texts: [
+    "Uma página web é um ficheiro de texto escrito em HTML. O HTML não é uma linguagem de programação: descreve o que é cada parte da página. Um título, um parágrafo, uma ligação. O browser lê-o e desenha a página.",
+    "Um terminal não consegue desenhar uma página, por isso este curso mostra o que o browser constrói a partir do teu HTML: uma árvore de elementos, um por linha, recuado dentro do seu pai. É a partir dessa árvore que o browser desenha.",
+    "Uma tag é uma palavra entre < e >. A maioria vem aos pares: <p> abre um parágrafo e </p>, com uma barra, fecha-o. Com o texto que está entre elas, fazem um elemento:",
+    "h1 é o título principal; h2 a h6 são títulos mais pequenos por baixo dele. p é um parágrafo.",
+    "Os elementos vão dentro de outros elementos. Aqui, <strong> marca palavras importantes dentro de um parágrafo, e a árvore mostra-o recuado por baixo do p:",
+    "O browser desenha o texto de strong a negrito. em marca ênfase, normalmente desenhada em itálico.",
+    "Que tag fecha um parágrafo?",
+    "<p>",
+    "</p>",
+    "<p/>",
+    "Uma tag de fecho tem uma barra antes do nome.",
+    "Um elemento é uma tag de abertura, o seu conteúdo, e uma tag de fecho com uma barra.",
+    "Escreve uma página com um título principal \"Recipes\", um título mais pequeno (h2) \"Pancakes\", e um parágrafo \"Mix and fry.\" em que a palavra \"fry\" está marcada como importante.",
+    "<h1>Recipes</h1> e depois <h2>Pancakes</h2>",
+    "<p>Mix and <strong>fry</strong>.</p>",
+  ],
+};

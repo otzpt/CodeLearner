@@ -1,0 +1,23 @@
+module.exports = {
+  source: "71cd67bd96fe",
+  texts: [
+    "Um número é guardado em bits, cada um 0 ou 1. A partir da direita, valem 1, 2, 4, 8 e assim por diante: 1101 é 8 + 4 + 1, ou seja 13. Isto mostra os 8 bits mais baixos de um número:",
+    "n >> bit move todos os bits esse número de lugares para a direita. & 1 fica só com o último. Os bits contam-se a partir de 0, a começar na direita. 1u é um 1 unsigned: usa números unsigned para bits.",
+    "Quatro operadores trabalham em cada par de bits:",
+    "a & b   1 onde os dois são 1\na | b   1 onde pelo menos um é 1\na ^ b   1 onde são diferentes\n~a      todos os bits trocados",
+    "Não são && e ||. 12 && 10 é só 1, verdadeiro. O texto entre /* e */ é um comentário, como depois de //.",
+    "Um só número pode guardar muitos interruptores ligado/desligado, chamados flags. 1u << 2 é um 1 movido dois lugares para a esquerda: um número só com o bit 2 ligado. Um enum dá nomes a esses números:",
+    "|= liga uma flag, &= ~ desliga-a, ^= troca-a, e & verifica-a. As outras ficam como estavam.",
+    "A armadilha: == é calculado antes de &. Por isso flags & 4 == 4 quer dizer flags & (4 == 4), que é flags & 1:",
+    "O bit 2 está ligado, mas o primeiro if diz que não. Põe sempre & | e ^ entre parênteses. O compilador avisou.",
+    "Qual desliga o bit 3 de n?",
+    "n |= 1u << 3;",
+    "n &= ~(1u << 3);",
+    "n &= 1u << 3;",
+    "~(1u << 3) são todos os bits ligados menos o bit 3, por isso & mantém todos os outros.",
+    "Ligar: |= . Desligar: &= ~ . Trocar: ^= . Verificar: (n & flag) != 0.",
+    "Pergunta \"Number? \" e lê um número unsigned com %u. Mostra os seus 8 bits mais baixos, depois quantos de todos os seus bits são 1, e depois o número com o bit 0 desligado.",
+    "Conta com um ciclo: soma n & 1u, depois n >>= 1, até o número ser 0. Trabalha numa cópia.",
+    "Bit 0 desligado: n & ~1u",
+  ],
+};

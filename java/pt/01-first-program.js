@@ -1,0 +1,23 @@
+module.exports = {
+  source: "7bc478155bb7",
+  texts: [
+    "Um programa é uma lista de instruções para o computador, escrita num ficheiro de texto. Java é uma linguagem para as escrever.",
+    "O comando java verifica o teu ficheiro, traduz-o e corre-o, num só passo:",
+    "Cada exemplo deste curso corre mesmo enquanto o lês. O que vês em \"Resultado\" é o que ele mostrou agora.",
+    "Aqui está um programa em Java completo. Todos os programas em Java têm esta forma:",
+    "O Java guarda todo o código dentro de uma classe, aqui chamada Main. main é onde o programa começa; a sua primeira linha escreve-se sempre exatamente assim. Tudo o que está entre o seu { e } é o seu corpo.",
+    "System.out.println mostra uma linha. O texto vai entre aspas; os números não, e uma conta é feita primeiro. print (sem ln) não acaba a linha:",
+    "Entre aspas, 2 + 3 é só texto. // começa um comentário, que o Java ignora.",
+    "O que mostra System.out.println(\"10 + 5\");?",
+    "15",
+    "10 + 5",
+    "um erro",
+    "Entre aspas, é texto, mostrado tal como está escrito.",
+    "Cada instrução acaba com um ponto e vírgula. Sem ele, o Java recusa antes de correr seja o que for:",
+    "As maiúsculas também contam: system.out.println, com s minúsculo, é outro nome, que não existe. Ler mensagens de erro é uma parte normal de programar.",
+    "Cada instrução acaba em ;. O texto vai entre aspas. Os nomes escrevem-se exatamente, com as maiúsculas.",
+    "Escreve um programa que mostra o teu nome numa linha e o número 2026 na seguinte. Para o verificador, usa o nome Ana.",
+    "O ficheiro já tem a classe e o main. Escreve dentro do main.",
+    "System.out.println(\"Ana\");",
+  ],
+};

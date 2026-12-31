@@ -1,0 +1,23 @@
+module.exports = {
+  source: "bb44f8378214",
+  texts: [
+    "Um programa é uma lista de instruções para o computador, escrita num ficheiro de texto. C# é uma linguagem para as escrever.",
+    "O comando dotnet verifica o teu ficheiro, traduz-o e corre-o, num só passo:",
+    "Cada exemplo deste curso corre mesmo enquanto o lês. O que vês em \"Resultado\" é o que ele mostrou agora.",
+    "Console.WriteLine mostra uma linha. O texto vai entre aspas, e cada instrução acaba com um ponto e vírgula. Essa única linha é um programa em C# completo:",
+    "O programa corre da primeira linha para baixo.",
+    "Os números não precisam de aspas, e uma conta é feita primeiro. Console.Write (sem Line) não acaba a linha. // começa um comentário, que o C# ignora:",
+    "Entre aspas, 2 + 3 é só texto.",
+    "O que mostra Console.WriteLine(\"10 + 5\");?",
+    "15",
+    "10 + 5",
+    "um erro",
+    "Entre aspas, é texto, mostrado tal como está escrito.",
+    "Um ponto e vírgula em falta para o C# antes de correr seja o que for:",
+    "As maiúsculas também contam: console.writeline não é Console.WriteLine. Ler mensagens de erro é uma parte normal de programar.",
+    "Cada instrução acaba em ;. O texto vai entre aspas. Os nomes escrevem-se exatamente, com as maiúsculas.",
+    "Escreve um programa que mostra o teu nome numa linha e o número 2026 na seguinte. Para o verificador, usa o nome Ana.",
+    "Duas linhas de Console.WriteLine.",
+    "Console.WriteLine(\"Ana\");",
+  ],
+};

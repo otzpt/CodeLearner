@@ -1,0 +1,20 @@
+module.exports = {
+  source: "52d4eaf6e442",
+  texts: [
+    "Uma string guarda texto. Um $ antes das aspas deixa-te pôr valores dentro de { }. .Length conta os carateres:",
+    "O que está dentro de { } é calculado primeiro, até uma conta. Sem o $, as chavetas são só texto.",
+    "Console.ReadLine() espera que o utilizador escreva uma linha e devolve-a. ?? \"\" quer dizer \"ou texto vazio, se não havia nada para ler\":",
+    "A parte a negrito é o que foi escrito.",
+    "O que ReadLine devolve é sempre uma string, mesmo quando o utilizador escreve um número. int.Parse transforma-a num número:",
+    "text + 1 juntou a string e o número. Se o texto não for um número, int.Parse para o programa; int.TryParse verifica primeiro (lição 9).",
+    "Um utilizador escreve 10 e o programa mostra answer + 5, em que answer é a string lida. O que aparece?",
+    "15",
+    "105",
+    "Uma string + um número junta-os. Usa int.Parse(answer) + 5.",
+    "Cada caráter tem uma posição, a começar em 0. [ ] lê um, e Substring(start, length) tira um pedaço. == compara o texto de duas strings:",
+    "Console.ReadLine() dá sempre texto; int.Parse faz dele um número. As posições começam em 0.",
+    "Pergunta \"Your name? \" e depois \"Your age? \". Mostra: Hi NAME, next year you will be AGE+1.",
+    "string name = Console.ReadLine() ?? \"\";",
+    "int.Parse(age) + 1 dentro de { } numa string com $.",
+  ],
+};

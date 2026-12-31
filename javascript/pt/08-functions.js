@@ -1,0 +1,21 @@
+module.exports = {
+  source: "c13e01cbfb04",
+  texts: [
+    "Uma função é um bloco de código com um nome. Escreves uma vez e corre-la quando quiseres, escrevendo o nome e ( ):",
+    "Escrever a função não a corre. Só greet() a corre, e corre uma vez por cada vez que o escreves.",
+    "Uma função pode receber valores com que trabalhar, chamados parâmetros. Vão entre ( ), separados por vírgulas:",
+    "Dentro da função, name e mood guardam o que foi passado dessa vez, pela mesma ordem.",
+    "return manda um valor de volta para onde a função foi chamada, para o poderes guardar ou usar em mais código:",
+    "console.log só mostra um valor no ecrã. return entrega-o de volta ao programa. Uma função sem return devolve undefined, por isso guardar o resultado dela não te serve de nada.",
+    "Queres usar mais tarde o resultado de uma função numa conta. O que deve fazer a função?",
+    "mostrar o resultado com console.log",
+    "devolver o resultado com return",
+    "Só o return entrega o valor ao teu código.",
+    "Há uma forma mais curta de escrever funções pequenas, chamada arrow function (função seta). Estas duas são iguais:",
+    "A forma com seta é comum em funções muito pequenas passadas a outras funções, como a regra do sort() na lição 7: (a, b) => a - b devolve um número negativo quando a deve vir primeiro.",
+    "Uma função só corre quando é chamada com (). Usa return quando quem chama precisa do resultado.",
+    "Escreve uma função area(width, height) que devolve width vezes height. Mostra area(3, 4) e area(10, 2). Depois escreve isEven(n), que devolve true para números pares, e mostra isEven(7).",
+    "function area(width, height) { return width * height; }",
+    "isEven devolve n % 2 === 0.",
+  ],
+};

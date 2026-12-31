@@ -1,0 +1,22 @@
+module.exports = {
+  source: "5bb9145c96cc",
+  texts: [
+    "Um programa é uma lista de instruções para o computador, escrita num ficheiro de texto. O C é uma linguagem para as escrever.",
+    "O computador não consegue ler C diretamente. Um programa chamado compilador traduz primeiro o teu ficheiro para um programa que o computador sabe correr. Depois corres esse programa. Num terminal, são dois passos:",
+    "-Wall -Wextra pedem ao compilador que te avise de erros prováveis. Cada exemplo deste curso é compilado e corrido enquanto o lês. O que vês em \"Resultado\" é o que ele mostrou mesmo.",
+    "Aqui está um programa em C completo. Todos os programas em C têm esta forma:",
+    "#include <stdio.h> traz as ferramentas de escrita no ecrã. main é onde o programa começa. Tudo o que está entre { e } é o seu corpo. return 0 diz \"acabou bem\".",
+    "printf mostra texto. O texto vai entre aspas, e cada instrução acaba com um ponto e vírgula. \\n quer dizer \"linha nova\": sem ele, o que se mostra a seguir continua na mesma linha:",
+    "O que faz \\n dentro do texto do printf?",
+    "mostra uma barra e um n",
+    "começa uma linha nova",
+    "acaba o programa",
+    "\\n é o caráter de linha nova.",
+    "Um ponto e vírgula em falta para o compilador. O programa nunca chega a correr:",
+    "O compilador indica a linha onde reparou no problema, que muitas vezes é a linha a seguir ao erro. Ler estas mensagens é uma parte normal de programar. // começa um comentário, que o compilador ignora.",
+    "Cada instrução acaba em ;. O texto vai entre aspas. \\n para uma linha nova.",
+    "Escreve um programa que mostra o teu nome numa linha e o número 2026 na seguinte. Para o verificador, usa o nome Ana.",
+    "O ficheiro já tem o #include e o main. Escreve duas linhas de printf dentro do main.",
+    "printf(\"Ana\\n\"); mostra o nome e uma linha nova.",
+  ],
+};

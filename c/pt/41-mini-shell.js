@@ -1,0 +1,22 @@
+module.exports = {
+  source: "a14616431ec9",
+  texts: [
+    "A shell é o programa que mostra um prompt no teu terminal e corre o que escreves. Já tens todas as suas partes: fork, exec e wait (33), pipe e dup2 (34).",
+    "É um só ciclo que nunca acaba sozinho, while (1), muitas vezes escrito for (;;):",
+    "1. Mostra o prompt e lê uma linha.\n2. Corta a linha em palavras.\n3. É um comando da própria shell, como cd?\n4. Se não: fork, exec no filho, espera no pai.",
+    "Porque não é cd um programa? Um filho recebe uma cópia, e mudar o filho para outra pasta deixa a shell onde estava. É a própria shell que tem de chamar chdir.",
+    "O que acontecia se a shell chamasse execvp sem fork?",
+    "era mais rápido",
+    "a shell era substituída, e desaparecia depois do comando",
+    "nada",
+    "exec fica com o lugar do programa que o chama.",
+    "strtok corta uma string em palavras. A primeira chamada recebe o texto, as seguintes NULL, e dá NULL quando não há mais:",
+    "Escreve '\\0' por cima dos separadores, por isso muda o texto, e as palavras apontam para dentro dele. O array acaba em NULL, pronto para execvp. Uma linha vazia dá 0 palavras: nesse caso não corras words[0], porque é NULL.",
+    "Escreve a shell. O prompt é \"$ \". Corre qualquer programa com as suas palavras. cd muda para uma pasta (mostra o erro se não conseguir), e exit acaba a shell, tal como o fim do que há para ler. Depois de um comando que dá um código de saída diferente de 0, mostra \"[code N]\". Um programa que não existe é o código 127. Uma linha vazia não faz nada. As linhas têm até 199 carateres e 19 palavras.",
+    "O prompt não tem \\n, por isso usa fflush(stdout) depois dele. Isso também evita que o fork o mostre duas vezes.",
+    "Mostra os erros com perror, que escreve na saída de erros. O verificador só olha para a saída padrão.",
+    "Mais duas coisas, numa cópia da tua shell. As palavras vêm separadas por espaços, por isso > e | são palavras sozinhas.",
+    "Junta \"command > file\", que escreve o resultado num ficheiro, e \"command | command\", um pipe entre dois programas. Só um dos dois numa linha. A shell tem de continuar a fazer tudo o que já fazia.",
+    "Encontra o > ou o | em words e põe lá NULL: o que vem antes é um comando, e o que vem depois é o ficheiro ou o segundo comando.",
+  ],
+};

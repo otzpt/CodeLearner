@@ -1,0 +1,22 @@
+module.exports = {
+  source: "6c942e1c741b",
+  texts: [
+    "O editor abre um ficheiro, mostra-o, deixa-te mudá-lo com o teclado, e guarda-o. Tem o mesmo ciclo do jogo (39): desenha, espera por uma tecla, muda o estado.",
+    "O estado: as linhas do texto, quantas são, e o cursor, como um número de linha e uma posição nessa linha. Linhas em arrays de tamanho fixo chegam para começar:",
+    "char lines[100][200];\nint count;       quantas linhas\nint row, col;    o cursor",
+    "Tudo se resume a quatro mudanças ao texto: pôr um caráter, tirar um caráter, partir uma linha em duas (Enter), e juntar duas linhas (Backspace no início de uma linha). Escreve cada uma como uma função, e testa-as sem nenhum teclado. Mais duas funções de string.h ajudam: strcspn(line, \"\\n\") é a posição do primeiro \\n, ou o comprimento se não houver nenhum, e strcat(a, b) junta b ao fim de a, se a tiver lugar.",
+    "Pôr um caráter numa linha é um memmove (lição 16), e tirar um também. O + 1 move também o '\\0':",
+    "Há mais teclas que chegam como números: Backspace é 127, e Ctrl com uma letra é o lugar da letra no alfabeto, por isso Ctrl+S é 19 e Ctrl+Q é 17. A armadilha: por norma, o terminal guarda essas duas para si, para parar e retomar o que é mostrado. Desliga IXON em c_iflag para as receberes:",
+    "now.c_iflag &= ~(tcflag_t)IXON;",
+    "Guardar diretamente por cima do ficheiro é perigoso: se o disco encher a meio, o texto antigo desapareceu e o novo não está completo. A ordem segura: escreve para outro ficheiro, verifica que fclose correu bem, e faz rename dele para cima do antigo. Aqui, o facto de rename substituir é o que queres.",
+    "Porquê verificar fclose ao guardar?",
+    "liberta memória",
+    "muitas vezes a última parte do texto só é escrita nessa altura",
+    "por nenhuma razão",
+    "fprintf guarda texto na memória. Um disco cheio pode só se notar no fclose.",
+    "Edita \"note.txt\", que o ficheiro deste exercício cria por ti com duas linhas. Teclas: setas, letras, Enter (parte a linha), Backspace (no início de uma linha, junta-a à anterior), Ctrl+S (guarda) e Ctrl+Q (sai sem guardar). Subir ou descer para uma linha mais curta põe o cursor no fim dela. Ao sair, limpa o ecrã, põe o terminal como estava, e mostra o que está no ficheiro.",
+    "Escreve e testa primeiro load, save, put_in, take_out, split e join, com um main que só as chama.",
+    "Já faz o que importa. O que os editores a sério juntam: deslizar o texto quando o ficheiro é mais comprido do que o ecrã, um aviso ao sair sem guardar, desfazer (uma stack de mudanças, lição 23), e linhas que crescem com realloc.",
+    "Para experimentares o teu em qualquer ficheiro, recebe o nome de argv e tira make_note. Usa uma cópia do ficheiro até confiares nele.",
+  ],
+};

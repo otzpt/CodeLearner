@@ -1,0 +1,22 @@
+module.exports = {
+  source: "463255bf41b1",
+  texts: [
+    "Para encontrar um nome num array, podes ter de olhar para todos. Uma tabela de hash vai quase direta a ele. Transforma o texto num número, o hash, e o número num lugar de um array:",
+    "O mesmo texto dá sempre o mesmo número, por isso procuras no mesmo lugar onde o guardaste. 5381 e 33 são uma escolha bem conhecida, que espalha bem os nomes.",
+    "A armadilha: dois nomes diferentes podem calhar no mesmo lugar, uma colisão. Não é raro, e nenhum hash o evita. Por isso, cada lugar tem uma lista ligada, e comparas os nomes que lá estão:",
+    "Cinco nomes em quatro lugares: pelo menos dois têm de partilhar um.",
+    "A tabela toda: um array de listas. find percorre uma lista curta. put muda o valor se o nome lá estiver, e junta um nó se não estiver:",
+    "main liberta as duas entradas que fez; o exercício liberta uma tabela inteira com um ciclo.",
+    "É rápida? Com poucos nomes por lugar, uma procura olha para um ou dois, sejam quantos forem os nomes no total. Quando a tabela enche, as listas ficam compridas e ela fica lenta. As tabelas a sério fazem então um array maior e voltam a pôr lá tudo.",
+    "O que ela não te dá é ordem: percorrer a tabela dá os nomes baralhados. Se os precisares ordenados, junta-os e usa qsort.",
+    "Dois nomes têm o mesmo hash. O que faz uma tabela correta?",
+    "substitui o primeiro",
+    "guarda os dois e compara os nomes",
+    "para com um erro",
+    "O hash diz onde procurar; strcmp diz se é o nome certo.",
+    "O hash encontra o lugar, strcmp confirma o nome. Uma tabela não tem ordem.",
+    "Lê palavras até à palavra \"end\", e conta quantas vezes aparece cada uma, com uma tabela de hash. Depois lê mais uma palavra e mostra quantas vezes ela apareceu. Liberta a tabela toda antes de o programa acabar.",
+    "find(table, word): se lá estiver, soma 1 ao seu valor; se não, put(table, word, 1).",
+    "Para libertar: em cada lugar, percorre a sua lista, guardando next antes do free.",
+  ],
+};

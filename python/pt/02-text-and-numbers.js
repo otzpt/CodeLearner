@@ -1,0 +1,22 @@
+module.exports = {
+  source: "37186c2ca6ee",
+  texts: [
+    "Os programas trabalham com valores. Os dois que mais vais usar são números e texto. O texto chama-se string (uma sequência de carateres).",
+    "Os sinais de contas habituais funcionam: + soma, - subtrai, * multiplica, / divide. ** é uma potência: 2 ** 3 é 2 vezes 2 vezes 2. Os parênteses mudam a ordem, como nas aulas de matemática:",
+    "/ dá sempre um número decimal, mesmo quando a divisão é exata. // divide e deita fora os decimais. % dá o resto, que é como os programas veem se um número é par:",
+    "Os números inteiros chamam-se int, os decimais chamam-se float. Os decimais nem sempre são exatos dentro de um computador: 0.1 + 0.2 dá 0.30000000000000004. Para dinheiro, trabalha com cêntimos inteiros.",
+    "As strings podem usar aspas simples ou duplas, desde que as duas pontas sejam iguais. + junta strings, e * repete uma:",
+    "A primeira não tem espaço porque nenhuma das strings tinha um. + junta exatamente o que lá está.",
+    "Texto e números não se misturam com +. O Python recusa, em vez de adivinhar o que querias dizer:",
+    "int(...) transforma uma string num número inteiro, float(...) num decimal, e str(...) transforma um número em texto. Por isso int(\"5\") + 1 é 6, e \"5\" + str(1) é \"51\".",
+    "O que mostra print(int(\"3\") + 4)?",
+    "7",
+    "34",
+    "um erro",
+    "int(\"3\") é o número 3, por isso + soma.",
+    "type(...) diz-te que tipo de valor é: type(42) é int, type(4.2) é float e type(\"42\") é str.",
+    "Quando uma conta falha ou parece errada, vê se um dos valores é uma string.",
+    "Mostra 12 vezes 5, depois 17 a dividir por 5 sem os decimais, e depois o resto de 17 a dividir por 5.",
+    "Usa *, // e % dentro de três linhas de print.",
+  ],
+};

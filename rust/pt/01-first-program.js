@@ -1,0 +1,23 @@
+module.exports = {
+  source: "c366ce3c9dc7",
+  texts: [
+    "Um programa é uma lista de instruções para o computador, escrita num ficheiro de texto. Rust é uma linguagem para as escrever.",
+    "O computador não consegue ler Rust diretamente. O compilador, rustc, traduz primeiro o teu ficheiro para um programa que o computador sabe correr, e depois corres esse programa. Num terminal, são dois passos:",
+    "O compilador de Rust é exigente e explica os seus erros com detalhe. Cada exemplo deste curso é compilado e corrido enquanto o lês.",
+    "Aqui está um programa em Rust completo. fn main é onde ele começa, e o seu corpo está entre { e }. println! mostra uma linha:",
+    "O ! quer dizer que println! é uma macro, uma ferramenta que escreve código por ti. Por agora, lembra-te só de que o ! faz parte do nome.",
+    "{} dentro do texto é um espaço, preenchido pelos valores que vêm depois, por ordem. Os números não precisam de aspas, e uma conta é feita primeiro:",
+    "Entre aspas, 2 + 3 é só texto. // começa um comentário, que o Rust ignora.",
+    "O que mostra println!(\"{}\", 10 + 5);?",
+    "15",
+    "10 + 5",
+    "{}",
+    "O espaço é preenchido com o valor de 10 + 5, que é calculado primeiro.",
+    "Cada instrução acaba com um ponto e vírgula. Sem ele, o compilador recusa e aponta para o sítio exato:",
+    "Ler as mensagens do compilador é uma parte normal de programar. As do Rust costumam dizer o que mudar.",
+    "fn main() { } é onde começa. println!(\"{}\", value) preenche o espaço.",
+    "Escreve um programa que mostra o teu nome numa linha e o número 2026 na seguinte. Para o verificador, usa o nome Ana.",
+    "O ficheiro já tem fn main. Escreve duas linhas de println! lá dentro.",
+    "println!(\"{}\", 2026); ou println!(\"2026\");",
+  ],
+};

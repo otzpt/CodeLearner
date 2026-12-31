@@ -1,0 +1,21 @@
+module.exports = {
+  source: "aa5de3baa6dd",
+  texts: [
+    "Um grafo é um conjunto de coisas com ligações entre algumas delas: salas e portas, cidades e estradas, pessoas e amigos. A forma mais simples de o guardar é uma tabela: a linha a, coluna b diz se a e b estão ligados.",
+    "    0 --- 1\n    |     |\n    2 --- 3 --- 4       5",
+    "A sala 5 não tem portas. Os ecrãs seguintes usam este mesmo mapa. const diz que a tabela nunca muda, e static à frente de um nome fora de qualquer função mantém-no privado deste ficheiro.",
+    "A pesquisa em profundidade (DFS) vai o mais longe que consegue por uma porta, depois volta atrás e experimenta a seguinte. É a recursão que volta atrás. A armadilha: as salas dão voltas, por isso marca cada uma que já visitaste, senão nunca acaba:",
+    "Responde a \"consigo lá chegar?\". À sala 5 não se consegue chegar.",
+    "A DFS encontra um caminho, não o mais curto. A pesquisa em largura (BFS) encontra: primeiro todas as salas a uma porta de distância, depois todas as que estão a duas, e assim por diante. Usa uma fila (lição 23):",
+    "-1 quer dizer que ainda não se chegou lá, por isso distance é também a lista das salas visitadas. Cada sala entra na fila no máximo uma vez, por isso ROOMS lugares chegam. (Útil no exercício: continue, dentro de um ciclo, passa logo à volta seguinte.)",
+    "Queres o menor número de portas de uma sala até outra. Qual usas?",
+    "DFS",
+    "BFS",
+    "qualquer uma",
+    "A BFS chega às salas por ordem de distância, por isso a primeira vez que lá chega é pelo caminho mais curto.",
+    "Marca como visitada quando pões uma sala na fila, não quando a tiras, senão pode entrar duas vezes.",
+    "Um labirinto também é um grafo: cada quadrado livre está ligado aos de cima, de baixo, da esquerda e da direita. O ficheiro tem um labirinto de 5 por 5 em que # é uma parede, S o início e E o fim. Lê as 5 linhas e mostra o menor número de passos de S a E, ou \"no way\".",
+    "Numera os quadrados: square = y * SIZE + x, e depois y = square / SIZE e x = square % SIZE. A fila tem no máximo 25.",
+    "As quatro direções: int dx[] = {1, -1, 0, 0}, dy[] = {0, 0, 1, -1}; verifica que x e y ficam entre 0 e 4 antes de olhares para maze[y][x].",
+  ],
+};

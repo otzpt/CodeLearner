@@ -1,0 +1,23 @@
+module.exports = {
+  source: "74209e3c6ee8",
+  texts: [
+    "Esta lição e as seguintes falam com o próprio sistema, o Linux. (Também funcionam em macOS e em WSL, mas não em Windows simples.) Um pedido ao sistema é uma chamada de sistema. fopen e printf fazem-nas por ti; aqui és tu que as fazes.",
+    "Um ficheiro aberto é um número pequeno, um descritor de ficheiro. Cada programa começa com três: 0 é o que se escreve no teclado (entrada padrão), 1 é o ecrã (saída padrão), 2 é para mensagens de erro:",
+    "write recebe o descritor, um endereço e quantos bytes. Não há formato nem '\\0': só bytes. ssize_t é um tamanho que também pode ser -1, para um erro.",
+    "open dá-te um descritor novo. As palavras juntas com | dizem como: só para escrever, criar se for preciso, e esvaziar primeiro. 0644 é quem o pode usar: tu lês e escreves, os outros só leem:",
+    "0644 começa por 0, o que em C quer dizer base 8. read não junta um '\\0', por isso não mostres buffer com %s. %zd mostra um ssize_t.",
+    "Quando uma chamada de sistema falha, dá -1 e põe em errno um número que diz porquê. strerror transforma esse número em palavras, e perror mostra-as por ti:",
+    "Olha para errno só depois de uma chamada dizer que falhou, e antes de fazeres outra, que o pode mudar.",
+    "A armadilha: read pode dar-te menos do que pediste, e isso não é um erro. De um teclado ou de outro programa, dá o que lá está agora. 0 quer dizer o fim. Por isso, ler tudo precisa de um ciclo:",
+    "Nove letras e o Enter são 10 bytes.",
+    "read dá 0. O que quer dizer?",
+    "um erro",
+    "o fim: não vem mais nada",
+    "tenta outra vez",
+    "-1 é um erro, e qualquer número acima de 0 é quantos bytes vieram.",
+    "Abaixo de 0: vê errno. 0: o fim. Acima de 0: usa exatamente esse número de bytes.",
+    "Usando só open, read, write e close (printf só para mensagens): copia o ficheiro \"source.txt\" para \"copy.txt\" e mostra quantos bytes foram copiados. O ficheiro do exercício já cria source.txt por ti. A cópia tem de funcionar com um ficheiro de qualquer tamanho, com um buffer de 64 bytes. No fim, tenta abrir \"missing.txt\" e mostra porque falha.",
+    "while ((n = read(from, buffer, sizeof buffer)) > 0) write(to, buffer, n): n, e não sizeof buffer, senão o último pedaço fica comprido de mais.",
+    "printf(\"missing.txt: %s\\n\", strerror(errno));",
+  ],
+};

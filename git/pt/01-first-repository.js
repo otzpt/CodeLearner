@@ -1,0 +1,21 @@
+module.exports = {
+  source: "cf951c8da2d6",
+  texts: [
+    "O Git guarda um histórico dos teus ficheiros. Sempre que ficas satisfeito com uma mudança, guardas uma fotografia do projeto todo, chamada commit. Mais tarde podes ver o que mudou, quando, e voltar atrás.",
+    "Dás comandos ao Git num terminal. Neste curso, cada exemplo é um pequeno script: comandos que correm uns a seguir aos outros, numa pasta nova e vazia. echo mostra texto, e echo text > file escreve-o num ficheiro:",
+    "cat mostra o que está dentro de um ficheiro. ls mostra a lista dos ficheiros da pasta.",
+    "git init faz da pasta atual um repositório: uma pasta cujo histórico o Git guarda. git status diz o que o Git vê:",
+    "-q quer dizer quiet (calado). notes.txt está untracked (não seguido): está na pasta, mas o Git ainda não guarda o seu histórico.",
+    "git status --short dá uma linha por ficheiro. ?? quer dizer não seguido:",
+    "O que faz git init?",
+    "guarda uma fotografia",
+    "faz da pasta atual um repositório",
+    "descarrega o Git",
+    "Começa um repositório na pasta; ainda não fica nada guardado.",
+    "Os comandos do Git só funcionam dentro de um repositório. Se correres um numa pasta normal, o Git avisa:",
+    "git init uma vez por projeto; git status em qualquer altura, para veres o que o Git vê.",
+    "Escreve um script que faz um repositório, cria um ficheiro todo.txt com a palavra milk, e mostra git status --short.",
+    "git init -q",
+    "echo \"milk\" > todo.txt, e depois git status --short",
+  ],
+};

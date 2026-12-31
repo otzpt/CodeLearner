@@ -1,0 +1,22 @@
+module.exports = {
+  source: "68e3dd6ab434",
+  texts: [
+    "Uma stack é uma pilha: pões valores em cima (push) e tira-los de cima (pop). O último a entrar é o primeiro a sair. Um array e uma contagem chegam:",
+    "count++ dá o valor antigo e depois soma 1, por isso push guarda no primeiro lugar livre. --count tira 1 primeiro, por isso pop lê o último lugar usado.",
+    "As duas funções devolvem 1 quando correram bem e 0 quando não puderam: uma stack cheia, ou uma vazia. O valor em si volta através de um ponteiro. Sem essas verificações, tirar de uma stack vazia lia items[-1].",
+    "As stacks usam-se para o desfazer, para o botão de voltar atrás, e para ver se os parênteses batem certo: push de cada um que abre, e pop quando vem um que fecha.",
+    "Fazes push de 5, 6, 7 e depois dois pop. Qual foi o segundo valor?",
+    "5",
+    "6",
+    "7",
+    "Sai primeiro o 7, depois o 6.",
+    "Uma queue é uma fila de pessoas: a primeira a entrar é a primeira a sair. A forma óbvia, mandar todos avançar sempre que um sai, é lenta para filas compridas. Em vez disso, lembra-te de onde está a frente e deixa-a andar, voltando ao início do array quando chega ao fim:",
+    "% 4 transforma a posição 4 outra vez em 0. Passaram seis valores por um array de quatro lugares.",
+    "Quando não sabes quantos valores vão vir, guarda o array em memória do malloc e fá-lo crescer quando está cheio. Duplica-o de cada vez, para raramente ter de crescer:",
+    "realloc(NULL, size) funciona como malloc. %zu mostra um size_t. sizeof *bigger é o tamanho daquilo para onde bigger aponta, um int.",
+    "Stack: o último a entrar sai primeiro. Queue: o primeiro a entrar sai primeiro. Vê se está vazia antes de tirares.",
+    "Pergunta \"Text? \" e lê uma palavra (até 99 carateres). Usa uma stack para ver se os parênteses ( ) [ ] { } estão aos pares e fecham pela ordem certa. Mostra \"balanced\" ou \"not balanced\". Ignora os outros carateres.",
+    "Faz push de cada um que abre. Quando um fecha, faz pop, e vê se os dois são um par.",
+    "Duas formas de falhar a meio: não há nada para tirar, ou o par está errado. Uma no fim: a stack não está vazia.",
+  ],
+};

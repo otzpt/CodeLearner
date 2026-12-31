@@ -1,0 +1,20 @@
+module.exports = {
+  source: "deea043fa43d",
+  texts: [
+    "Um ciclo for repete um bloco um certo número de vezes:",
+    "As três partes entre ( ): int i = 1 corre uma vez no início; i <= 3 é verificado antes de cada volta e o ciclo para quando é falso; i++ soma 1 depois de cada volta.",
+    "Começar em 0 com < é a forma mais comum de o escrever. Trocar < e <= é o erro mais comum nos ciclos: uma volta a mais ou a menos:",
+    "Quantas vezes corre for (int i = 1; i < 5; i++)?",
+    "4",
+    "5",
+    "6",
+    "i é 1, 2, 3, 4. Em 5, i < 5 é falso.",
+    "Um ciclo serve muitas vezes para ir construindo um resultado. Cria uma variável antes do ciclo e muda-a lá dentro. x += y é uma forma curta de x = x + y:",
+    "while repete enquanto a condição for verdadeira. break sai logo de um ciclo:",
+    "Se a condição nunca passar a falsa, o ciclo nunca para. Ctrl+C para um programa preso num terminal.",
+    "< ou <= decide se o último número conta. Algo dentro de um while tem de mudar a sua condição.",
+    "Mostra os números de 1 a 5, um por linha. Depois mostra a soma dos números de 1 a 100.",
+    "for (int i = 1; i <= 5; i++)",
+    "Para a soma: int total = 0; antes de um segundo ciclo, total += i; lá dentro, e mostra-o depois.",
+  ],
+};

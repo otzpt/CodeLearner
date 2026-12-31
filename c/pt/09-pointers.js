@@ -1,0 +1,21 @@
+module.exports = {
+  source: "fc94dd31adff",
+  texts: [
+    "Cada variável vive nalgum sítio da memória, num endereço. &x dá o endereço de x. Um ponteiro é uma variável que guarda um endereço. int *p quer dizer \"p guarda o endereço de um int\":",
+    "*p quer dizer \"o valor que está no endereço guardado em p\". Por isso, *p é x.",
+    "Mudar *p muda o próprio x, porque são o mesmo sítio da memória:",
+    "Depois de int x = 1; int *p = &x; *p = 5; quanto vale x?",
+    "1",
+    "5",
+    "o endereço de x",
+    "*p é x, por isso *p = 5 guarda 5 em x.",
+    "É assim que uma função pode mudar a variável de quem a chama. A lição 7 mostrou que os parâmetros são cópias. Passa antes o endereço, e a função escreve através dele:",
+    "É também por isso que o scanf precisa de &age: tem de saber onde vive age para a preencher.",
+    "Um ponteiro que não aponta para lado nenhum escreve-se NULL. Ler através dele rebenta o programa, porque o endereço 0 nunca é teu:",
+    "fflush(stdout) garante que \"before\" aparece antes do crash. Verifica sempre um ponteiro que possa ser NULL antes de o usares.",
+    "&x é o endereço de x; *p é o valor no endereço guardado em p.",
+    "Escreve void min_max(int a, int b, int *smaller, int *bigger), que guarda o menor de a e b em *smaller e o maior em *bigger. No main, chama-a com 9 e 4 e mostra: smaller 4 bigger 9",
+    "Lá dentro: if (a < b) { *smaller = a; *bigger = b; } else { ... }",
+    "No main: int s, b; min_max(9, 4, &s, &b);",
+  ],
+};

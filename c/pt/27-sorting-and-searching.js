@@ -1,0 +1,23 @@
+module.exports = {
+  source: "5b1d11c6ae89",
+  texts: [
+    "qsort ordena por ti. Escreveres tu uma ordenação mostra porque umas formas são rápidas e outras lentas. A ordenação por inserção funciona como ordenar cartas na mão: pega na seguinte e empurra-a para a esquerda, passando pelas maiores:",
+    "place > 0 tem de vir antes de a[place - 1]: && para no primeiro falso, por isso a[-1] nunca é lido.",
+    "O merge sort divide o array em dois, ordena cada metade chamando-se a si próprio, e depois junta-as, tirando sempre o menor dos dois valores da frente. Isto conta as comparações dos dois:",
+    "Os números começam pela ordem contrária, o pior caso para a ordenação por inserção: compara cada valor com todos os anteriores. a + half é o endereço da segunda metade. static à frente de uma variável dentro de uma função mantém-na durante o programa todo e fora da stack, o que é certo para arrays grandes.",
+    "As pessoas escrevem este crescimento como O(...), \"big O\". Diz o que acontece ao trabalho quando o número de valores, n, cresce:",
+    "O(1)        sempre o mesmo trabalho: a[5]\nO(log n)    mais um passo quando n duplica\nO(n)        o dobro dos valores, o dobro do trabalho\nO(n log n)  merge sort, e as boas ordenações em geral\nO(n * n)    o dobro dos valores, quatro vezes o trabalho",
+    "A ordenação por inserção é O(n * n) e o merge sort O(n log n). Com dez valores, ninguém nota. Com um milhão, é menos de um segundo contra minutos.",
+    "Uma ordenação O(n * n) demora 1 segundo com 10000 valores. Quanto demora, mais ou menos, com 100000?",
+    "10 segundos",
+    "100 segundos",
+    "2 segundos",
+    "Dez vezes mais valores são 10 * 10 vezes mais trabalho.",
+    "Num array ordenado, a pesquisa binária olha para o meio e põe de parte metade de cada vez. Um milhão de valores precisa de cerca de 20 passos:",
+    "Três erros fáceis: low < high falha o último valor; low = middle pode repetir para sempre; e (low + high) / 2 pode ser grande de mais para um int num array enorme.",
+    "A pesquisa binária só funciona com valores ordenados. Com outros dá respostas erradas, sem nenhum erro.",
+    "Com int a[] = {1, 3, 3, 3, 7, 9}, pergunta \"Find? \" e mostra a primeira posição desse número, usando pesquisa binária: quando o encontrares, não pares, continua a procurar à esquerda. Mostra \"not found\" se não estiver lá.",
+    "Guarda a resposta numa variável que começa em -1.",
+    "Quando a[middle] == wanted: found = middle; high = middle - 1;",
+  ],
+};

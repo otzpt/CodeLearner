@@ -1,0 +1,20 @@
+module.exports = {
+  source: "f4beb3d4b656",
+  texts: [
+    "Os problemas em C são de três tipos. O compilador recusa o código (um erro). O compilador constrói-o mas avisa (muitas vezes um erro a sério). Ou compila bem e corre mal, que é o tipo mais difícil.",
+    "Um erro de compilação diz a linha e o que era esperado. Corrige primeiro o primeiro: um engano causa muitas vezes várias mensagens a seguir.",
+    "Passar do fim de um array normalmente não dá mensagem nenhuma. Compilar com -fsanitize=address junta verificações que param o programa na linha exata e dizem o que aconteceu:",
+    "O erro é <= 3: o ciclo também lê scores[3]. Para compilares assim: cc -g -fsanitize=address -o program main.c",
+    "A mesma ferramenta apanha memória usada depois do free, e memória nunca libertada:",
+    "Um programa compila sem avisos e mostra um número errado. O que pode encontrar uma leitura fora do array?",
+    "nada, está bom",
+    "compilar com -fsanitize=address",
+    "juntar mais printf",
+    "O sanitizer verifica cada acesso a arrays e à memória enquanto o programa corre.",
+    "Quando o resultado está errado mas nada rebenta, mostra os valores enquanto o programa corre, para veres onde deixam de ser o que esperavas:",
+    "Primeiro o primeiro erro. Lê os avisos. Compila com -fsanitize=address enquanto aprendes.",
+    "Este programa devia mostrar a média de 4, 8 e 16 com duas casas decimais, 9.33, mas mostra 9.00. Copia-o para o main do teu ficheiro, corre-o e corrige-o:\n\n    int numbers[] = {4, 8, 16};\n    int total = 0;\n    for (int i = 0; i < 3; i++) total += numbers[i];\n    printf(\"%.2f\\n\", (double)(total / 3));",
+    "Mostra total e total / 3 sozinhos, para veres onde desaparecem os decimais.",
+    "total / 3 é um int a dividir por um int, por isso os decimais perdem-se antes de (double) ser aplicado. Converte primeiro o total: (double)total / 3.",
+  ],
+};

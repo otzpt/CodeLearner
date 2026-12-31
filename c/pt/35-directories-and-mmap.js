@@ -1,0 +1,21 @@
+module.exports = {
+  source: "2470496f5b8b",
+  texts: [
+    "stat preenche uma struct com o que o sistema sabe sobre um ficheiro, sem o abrir. st_size é o seu tamanho em bytes, e S_ISDIR(st_mode) diz se é uma pasta:",
+    "opendir abre uma pasta e readdir dá os seus nomes um a um, e depois NULL. A armadilha: os nomes não vêm por uma ordem útil, e dois deles, . e .., são a própria pasta e a de cima:",
+    "Um programa que entra em cada pasta que encontra, e não salta . e .., nunca acaba. Se a ordem importa, junta os nomes e usa qsort.",
+    "d_name é só o nome, não o caminho até ele. stat(entry->d_name) procurava na pasta em que estás, não em box. Junta os dois com snprintf, e verifica que cabe:",
+    "Um caminho que foi cortado é outro caminho. Para um programa que apaga ou move ficheiros, isso é perigoso.",
+    "mmap faz um ficheiro aparecer na memória, como se fosse um array. O sistema lê as partes em que tocas, quando lhes tocas:",
+    "PROT_READ: só para ler. MAP_PRIVATE: qualquer mudança seria só tua. A falha é MAP_FAILED, não NULL. Não há '\\0' no fim, e não se pode mapear um ficheiro vazio (tamanho 0 é um erro).",
+    "Como sabes que mmap falhou?",
+    "dá NULL",
+    "dá MAP_FAILED",
+    "dá 0 bytes",
+    "MAP_FAILED é um endereço diferente de NULL, por isso == NULL não o apanhava.",
+    "Salta . e .. . Junta a pasta e o nome. Compara mmap com MAP_FAILED.",
+    "O ficheiro cria uma pasta \"shelf\" com ficheiros e uma pasta lá dentro. Mostra cada ficheiro que está diretamente nela na forma \"name size\", por ordem de nome, e as pastas na forma \"name/\". Depois mostra o tamanho total dos ficheiros.",
+    "Copia primeiro os nomes para um array de char[256] (aqui 32 chegam), ordena-o com qsort e strcmp, e só depois faz stat de cada um.",
+    "stat precisa de \"shelf/\" à frente do nome.",
+  ],
+};

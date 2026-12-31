@@ -1,0 +1,22 @@
+module.exports = {
+  source: "efe956619ba1",
+  texts: [
+    "let faz uma variável: um nome para um valor. Por norma, nunca pode mudar. Para permitir mudanças, escreve let mut:",
+    "= quer dizer \"guarda isto\", não \"é igual a\". Mudar uma variável que não foi feita com mut é recusado, como mostra o ecrã seguinte.",
+    "Isto é o que acontece quando uma variável sem mut recebe um valor novo:",
+    "O compilador até diz que linha mudar e como. Teres de pedir para poder mudar evita uma família inteira de erros.",
+    "Cada valor tem um tipo. O Rust descobre-o, ou escreve-lo depois de dois pontos. i32 é um número inteiro, f64 um número com decimais. Dividir dois números inteiros perde os decimais; % dá o resto:",
+    "O Rust nunca mistura tipos sem avisar: a / 2.0 com a do tipo i32 é recusado. Converte com as: a as f64 / 2.0.",
+    "Quanto é 9 / 4 quando os dois são i32?",
+    "2.25",
+    "2",
+    "3",
+    "A divisão de números inteiros perde os decimais.",
+    "Cada tipo tem um intervalo. Passar dele chama-se overflow, e enquanto aprendes, o Rust para o programa em vez de dar um número errado:",
+    "u8 guarda de 0 a 255, por isso somar 1 dez vezes a 250 não cabe, e o programa entra em panic: a palavra do Rust para parar num problema de que não consegue continuar. O _ no ciclo quer dizer que a contagem em si não é precisa.",
+    "let é fixo; let mut pode mudar. i32 números inteiros, f64 decimais; as converte.",
+    "Faz price = 20 e quantity = 3 e mostra price vezes quantity. Depois muda price para 25 e mostra outra vez. Depois mostra 17 a dividir por 5 como número inteiro, e como f64 com os decimais (3.4).",
+    "price muda, por isso precisa de let mut.",
+    "17.0 / 5.0 mantém os decimais.",
+  ],
+};

@@ -1,0 +1,21 @@
+module.exports = {
+  source: "02dba14cdda6",
+  texts: [
+    "Uma lista guarda muitos valores por ordem, numa só variável. Escreve-os entre [ ], separados por vírgulas. len() conta-os, e as posições começam em 0, tal como numa string:",
+    "Pedir uma posição que não existe é um erro:",
+    "Uma lista de 3 tem as posições 0, 1 e 2. Passar um além do fim é um erro muito comum.",
+    "append junta um valor ao fim. Também podes substituir um valor pela sua posição:",
+    "for passa por uma lista um valor de cada vez. in pergunta se um valor lá está:",
+    "O que mostra print([\"a\", \"b\", \"c\"][1])?",
+    "a",
+    "b",
+    "c",
+    "A posição 1 é o segundo valor; a contagem começa em 0.",
+    "b = a não copia uma lista. Dá um segundo nome à mesma lista, por isso uma mudança através de b também aparece em a. a.copy() faz uma cópia a sério:",
+    "sorted(list) dá uma lista nova ordenada; list.sort() ordena a própria lista.",
+    "As posições vão de 0 a len - 1. = dá um segundo nome a uma lista; copy() copia-a.",
+    "Cria uma lista com \"rice\", \"beans\", \"oil\". Junta \"salt\" ao fim. Mostra quantos valores há, e depois mostra cada um na sua linha, a começar por \"- \".",
+    "append junta o salt. len() dá a quantidade.",
+    "for item in items: print(\"- \" + item)",
+  ],
+};

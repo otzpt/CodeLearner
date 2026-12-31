@@ -1,0 +1,23 @@
+module.exports = {
+  source: "63bfe5a06472",
+  texts: [
+    "Uma função também tem um endereço, e um ponteiro pode guardá-lo. Assim podes escolher que função correr enquanto o programa corre:",
+    "Lê int (*work)(int, int) a partir do nome: work é um ponteiro para uma função que recebe dois ints e dá um int. Os parênteses à volta de *work são precisos. O nome de uma função sem ( ) é o seu endereço.",
+    "O uso principal é entregar uma função a outra função. qsort, de stdlib.h, ordena qualquer array, mas não pode saber o que quer dizer \"menor\" para os teus valores. Dás-lhe uma função que compara dois deles:",
+    "qsort recebe o array, quantos valores são, o tamanho de um, e a função. Ela tem de dar um número negativo quando a vai primeiro, positivo quando b vai primeiro, e 0 quando são iguais.",
+    "qsort funciona com qualquer tipo, por isso passa cada valor como um void *: um endereço sem tipo. const quer dizer que a função não o pode mudar. (const int *)a diz \"isto é o endereço de um int\", e o * à frente lê-o.",
+    "Muitos programas comparam com return x - y. É curto, e corre mal com números muito afastados:",
+    "A diferença não cabe num int, por isso a ordenação punha-os pela ordem errada. Usa < e >.",
+    "Para ordenar structs, só muda a função que compara. strcmp já dá negativo, 0 ou positivo, que é o que qsort quer:",
+    "strtol, também de stdlib.h, transforma texto num número e diz-te onde parou de ler. É assim que reparas em texto que não é um número:",
+    "end == text quer dizer que não leu nada; *end != '\\0' quer dizer que sobrou alguma coisa. char *texts[] é um array de strings, cada uma um ponteiro para o seu primeiro caráter. O 10 é a base: números decimais normais. atoi é mais curto, mas dá 0 para \"abc\", o mesmo que para \"0\".",
+    "O que dá atoi(\"abc\")?",
+    "um erro",
+    "0",
+    "-1",
+    "Não o consegues distinguir de um 0 a sério, e é por isso que strtol é melhor.",
+    "Faz uma struct com um name e points, e um array com ana 40, rui 75, eva 40 e tom 90. Ordena-o com qsort: primeiro quem tem mais pontos, e por nome quando os pontos são iguais. Mostra um por linha.",
+    "Primeiro quem tem mais pontos: quando a tem mais pontos, a vai primeiro, por isso devolve um número negativo.",
+    "Só quando os pontos são iguais, devolve o strcmp dos nomes.",
+  ],
+};

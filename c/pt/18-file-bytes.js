@@ -1,0 +1,22 @@
+module.exports = {
+  source: "dbd9eceaf3e5",
+  texts: [
+    "fprintf escreve um número como texto: 1000000 ocupa 7 carateres. fwrite escreve os bytes do valor tal como estão na memória. \"wb\" e \"rb\" abrem um ficheiro para bytes (em Windows, sem o b, alguns bytes eram mudados):",
+    "fwrite recebe o endereço, o tamanho de um valor, quantos são, e o ficheiro. Devolve quantos escreveu; menos do que pediste quer dizer que algo falhou, como um disco cheio.",
+    "fread é o contrário. Devolve quantos valores leu mesmo, que podem ser menos do que pediste:",
+    "Só os primeiros count lugares de in têm valores. Usar in[5], aqui, lia algo que nunca foi guardado.",
+    "Um ficheiro tem uma posição: onde acontece a próxima leitura ou escrita. fseek muda-a e ftell diz-te onde está. Ir ao fim e perguntar a posição dá o tamanho do ficheiro:",
+    "SEEK_SET conta a partir do início, SEEK_END a partir do fim, SEEK_CUR a partir de onde estás. fgetc lê um caráter e avança um. \"wb+\" faz um ficheiro novo que também pode ser lido.",
+    "A armadilha: ler com while (!feof(f)). feof só é verdadeiro depois de uma leitura já ter falhado, por isso o ciclo corre uma vez a mais:",
+    "Deixa a própria leitura decidir: while (fread(&n, sizeof(int), 1, f) == 1).",
+    "Qual está certo para ler todos os ints de um ficheiro?",
+    "while (!feof(f))",
+    "while (fread(&n, sizeof(int), 1, f) == 1)",
+    "while (n != 0)",
+    "O ciclo só continua enquanto um valor foi mesmo lido.",
+    "Verifica o que fread devolve. É a única contagem em que podes confiar.",
+    "Faz uma struct Item com um int id e um int price. Escreve 1 50, 2 75, 3 20 e 4 90 em items.bin com fwrite. Depois abre-o para leitura, pergunta \"Which? \", e usa fseek para saltar logo para esse item e ler só esse. Se não houver tal item, mostra \"not found\".",
+    "O item n começa no byte (n - 1) * sizeof(Item).",
+    "Verifica primeiro n < 1. Depois: fseek(f, (n - 1) * (long)sizeof(Item), SEEK_SET) e verifica que fread dá 1.",
+  ],
+};

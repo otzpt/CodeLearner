@@ -1,0 +1,20 @@
+module.exports = {
+  source: "27b04933cde5",
+  texts: [
+    "Até agora, todos os programas mostravam sempre o mesmo. Para reagir à pessoa que o usa, um programa tem de ler o que ela escreve.",
+    "input(...) mostra uma pergunta, espera que a pessoa escreva uma linha e carregue em ENTER, e devolve o que ela escreveu:",
+    "No resultado acima, a parte a negrito é o que foi escrito.",
+    "O que input devolve é sempre uma string, mesmo quando a pessoa escreve um número. Lembra-te, da lição 2, do que + faz com uma string:",
+    "int(...) transforma o texto escrito num número. text * 2 repetiu a string.",
+    "Um utilizador escreve 10. O que faz print(answer + 5)?",
+    "mostra 15",
+    "mostra 105",
+    "para com um erro",
+    "answer é a string \"10\", e uma string + um número é um TypeError. Usa int(answer) + 5.",
+    "Se o texto não for um número, int() para o programa com um ValueError. A lição 12 mostra como o apanhar em vez de rebentar:",
+    "input() dá sempre uma string. Converte com int() ou float() antes de fazeres contas.",
+    "Pergunta \"Your name? \" e depois \"Your age? \". Mostra: Hi NAME, next year you will be AGE+1.",
+    "name = input(\"Your name? \")",
+    "int(age) + 1 dentro da f-string.",
+  ],
+};
