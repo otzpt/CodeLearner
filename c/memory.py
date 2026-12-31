@@ -248,10 +248,18 @@ def main():
             ended = "crash"
             break
         steps.append(take_step(types))
+        before, line = frame, frame.find_sal().line
         gdb.execute("step", to_string=True)
         # Where the C library has debug symbols, step goes into printf too.
         while not stopped.get("ended") and not stopped.get("signal") and called_from_program():
             gdb.execute("finish", to_string=True)
+            if stopped.get("ended") or stopped.get("signal"):
+                break
+            # The rest of a line with a call in it is not a step of its own.
+            frame = gdb.newest_frame()
+            where = frame.find_sal()
+            if in_program(frame) and (frame.pc() != where.pc or (frame == before and where.line == line)):
+                gdb.execute("step", to_string=True)
     # The last step shows everything that was printed.
     if ended != "crash" and steps:
         if gdb.selected_inferior().pid and ended == "end":
