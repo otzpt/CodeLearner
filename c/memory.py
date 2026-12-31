@@ -198,6 +198,16 @@ def heap(step, types):
     return [boxes[b[0]] for b in blocks]
 
 
+def called_from_program():
+    """True inside a library function that the program is waiting for."""
+    frame = gdb.newest_frame()
+    if in_program(frame):
+        return False
+    while frame is not None and not in_program(frame):
+        frame = frame.older()
+    return frame is not None
+
+
 def main():
     for setting in ("pagination off", "confirm off", "debuginfod enabled off", "print address off",
                     "disable-randomization on", "print repeats 0"):
@@ -239,6 +249,9 @@ def main():
             break
         steps.append(take_step(types))
         gdb.execute("step", to_string=True)
+        # Where the C library has debug symbols, step goes into printf too.
+        while not stopped.get("ended") and not stopped.get("signal") and called_from_program():
+            gdb.execute("finish", to_string=True)
     # The last step shows everything that was printed.
     if ended != "crash" and steps:
         if gdb.selected_inferior().pid and ended == "end":
