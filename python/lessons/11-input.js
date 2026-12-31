@@ -25,6 +25,10 @@ module.exports = {
         exercise: "ask",
         task: 'Ask "Your name? " and then "Your age? ". Print: Hi NAME, next year you will be AGE+1.',
         expected: ["Your name? {Rita}", "Your age? {20}", "Hi Rita, next year you will be 21."],
+        also: [
+          { expected: ["Your name? {Ana Maria}", "Your age? {99}", "Hi Ana Maria, next year you will be 100."], why: "A name can have a space in it.", whyPt: "Um nome pode ter um espaço." },
+          { expected: ["Your name? {Leo}", "Your age? {0}", "Hi Leo, next year you will be 1."] },
+        ],
         hints: ['name = input("Your name? ")', "int(age) + 1 inside the f-string."],
         solution: 'name = input("Your name? ")\nage = input("Your age? ")\nprint(f"Hi {name}, next year you will be {int(age) + 1}.")',
       },

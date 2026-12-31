@@ -22,6 +22,10 @@ module.exports = {
         exercise: "ask",
         task: 'Ask "Width? " and "Height? " (whole numbers) and print: Area: W*H',
         expected: ["Width? {4}", "Height? {5}", "Area: 20"],
+        also: [
+          { expected: ["Width? {12}", "Height? {3}", "Area: 36"], why: "Other numbers must work too.", whyPt: "Outros números também têm de funcionar." },
+          { expected: ["Width? {0}", "Height? {7}", "Area: 0"] },
+        ],
         hints: ["Two int variables, each with a cout prompt and a cin >> read.", 'std::cout << "Area: " << width * height << "\\n";'],
         solution: '#include <iostream>\n\nint main()\n{\n    int width, height;\n    std::cout << "Width? ";\n    std::cin >> width;\n    std::cout << "Height? ";\n    std::cin >> height;\n    std::cout << "Area: " << width * height << "\\n";\n    return 0;\n}',
       },

@@ -24,6 +24,10 @@ module.exports = {
         exercise: "ask",
         task: 'Ask "Width? " and "Height? " (whole numbers) and print: Area: W*H',
         expected: ["Width? {4}", "Height? {5}", "Area: 20"],
+        also: [
+          { expected: ["Width? {12}", "Height? {3}", "Area: 36"], why: "Other numbers must work too.", whyPt: "Outros números também têm de funcionar." },
+          { expected: ["Width? {0}", "Height? {7}", "Area: 0"] },
+        ],
         hints: ["Make one Scanner, then print a prompt and call nextInt() for each.", 'System.out.println("Area: " + (width * height));'],
         solution: 'import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        System.out.print("Width? ");\n        int width = in.nextInt();\n        System.out.print("Height? ");\n        int height = in.nextInt();\n        System.out.println("Area: " + (width * height));\n    }\n}',
       },

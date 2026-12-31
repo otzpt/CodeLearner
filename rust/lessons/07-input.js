@@ -22,6 +22,10 @@ module.exports = {
         exercise: "ask",
         task: 'Ask "Width? " and "Height? " (whole numbers) and print: Area: W*H',
         expected: ["Width? {4}", "Height? {5}", "Area: 20"],
+        also: [
+          { expected: ["Width? {12}", "Height? {3}", "Area: 36"], why: "Other numbers must work too.", whyPt: "Outros números também têm de funcionar." },
+          { expected: ["Width? {0}", "Height? {7}", "Area: 0"] },
+        ],
         starter: "use std::io::{self, Write};\n\nfn main() {\n    // your code here\n}",
         hints: ["For each: print!, flush, read_line into a new String, then trim().parse().unwrap() into an i32.", 'println!("Area: {}", width * height);'],
         solution: 'use std::io::{self, Write};\n\nfn ask(question: &str) -> i32 {\n    print!("{}", question);\n    io::stdout().flush().unwrap();\n    let mut text = String::new();\n    io::stdin().read_line(&mut text).unwrap();\n    text.trim().parse().unwrap()\n}\n\nfn main() {\n    let width = ask("Width? ");\n    let height = ask("Height? ");\n    println!("Area: {}", width * height);\n}',
