@@ -5,6 +5,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const app = require("./app.js");
+const { translate } = require("./translation.js");
 const { conceptState } = require("./remember-state.js");
 
 function loadCourse(dir) {
@@ -14,7 +15,15 @@ function loadCourse(dir) {
     .readdirSync(lessonDir)
     .filter((name) => name.endsWith(".js"))
     .sort()
-    .map((name) => require(path.join(lessonDir, name)));
+    .map((name) => {
+      const lesson = require(path.join(lessonDir, name));
+      const translated = path.join(dir, "pt", name);
+      return { ...lesson, translation: fs.existsSync(translated) ? require(translated) : null };
+    });
+  // Without a translation, the lesson stays in English.
+  if (app.PT) {
+    course.lessons = course.lessons.map((lesson) => (lesson.translation ? translate(lesson, lesson.translation.texts) : lesson));
+  }
   return course;
 }
 

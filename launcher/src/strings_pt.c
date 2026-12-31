@@ -1,6 +1,7 @@
 /*
  * Portuguese (PT-PT) text for the menus, prompts and module summaries.
- * CODELEARNER_LANG=pt-pt turns it on. The lessons themselves stay in English.
+ * CODELEARNER_LANG=pt-pt turns it on. The lessons have their own translation,
+ * in each course's pt/ folder.
  */
 #ifndef _WIN32
 #define _POSIX_C_SOURCE 200809L

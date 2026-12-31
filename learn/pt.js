@@ -1,7 +1,7 @@
 // Portuguese (PT-PT) for the engine's menus, prompts and feedback. Lesson
-// titles and summaries are translated in each lesson (titlePt, recapPt).
-// CODELEARNER_LANG=pt-pt turns it on. The lesson text stays in English, and
-// every piece of code stays exactly as it is.
+// titles and summaries are translated in each lesson (titlePt, recapPt), and
+// the rest of a lesson's text in <course>/pt/ (see translation.js).
+// CODELEARNER_LANG=pt-pt turns it on. Code stays exactly as it is.
 
 const PT = process.env.CODELEARNER_LANG === "pt-pt";
 
@@ -85,6 +85,11 @@ const TEXT = {
   "Now run it and check that the window does what the task asks.": "Agora corre-o e confirma que a janela faz o que a tarefa pede.",
   "exited with code": "terminou com o código",
   "(the helper above goes here)": "(aqui vai o código de apoio do ecrã anterior)",
+  "(one_key_at_a_time goes here)": "(aqui vai one_key_at_a_time)",
+  "(the database setup from the previous screen goes here)": "(aqui vai a preparação da base de dados do ecrã anterior)",
+  "(the list functions go here)": "(aqui vão as funções da lista)",
+  "(the map from the first screen goes here)": "(aqui vai o mapa do primeiro ecrã)",
+  "(the types and the commands go here)": "(aqui vão os tipos e os comandos)",
   "Not run here: ": "Não corre aqui: ",
   "this needs": "isto precisa de",
   "Linux (on Windows, WSL works)": "Linux (no Windows, o WSL serve)",

@@ -10,6 +10,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const app = require("./app.js");
+const { textsOf, fingerprint, translate, problems } = require("./translation.js");
 const { conceptState, record, dueDay, lessonState } = require("./remember-state.js");
 
 // A course whose "programs" are node scripts, so no compiler is needed.
@@ -69,6 +70,26 @@ assert.strictEqual(lessonState(progress, lesson, at(2027, 1, 1)), "due");
 assert.strictEqual(lessonState(progress, lesson, at(2027, 3, 1)), "due");
 record(progress, lesson, fopen, true, at(2027, 1, 1));
 assert.strictEqual(lessonState(progress, lesson, at(2027, 1, 1)), "known");
+
+// Translations: every text in order, code left alone, and a changed lesson or
+// a lost quote noticed.
+const english = {
+  screens: [
+    ["One.", { code: "x" }, { tip: "Two." }],
+    [{ quiz: "Q?", choices: ["a", "b"], answer: 1, why: "W." }, { exercise: "e", task: 'Print "hi".', hints: ["H."], solution: "s" }],
+  ],
+};
+assert.deepStrictEqual(textsOf(english), ["One.", "Two.", "Q?", "a", "b", "W.", 'Print "hi".', "H."]);
+const texts = ["Um.", "Dois.", "P?", "a", "b", "Q.", 'Mostra "hi".', "D."];
+const portuguese = translate(english, texts);
+assert.deepStrictEqual(textsOf(portuguese), texts);
+assert.deepStrictEqual(portuguese.screens[0][1], { code: "x" });
+assert.strictEqual(portuguese.screens[1][0].answer, 1);
+const source = fingerprint(english);
+assert.deepStrictEqual(problems(english, { source, texts }), []);
+assert.match(problems(english, { source, texts: texts.slice(1) })[0], /7 texts, not 8/);
+assert.match(problems(english, { source, texts: texts.with(6, "Mostra oi.") })[0], /lost "hi"/);
+assert.match(problems({ screens: [["Changed."]] }, { source, texts })[0], /English text changed/);
 
 // The real program: the C course, lesson 2 of 3 questions, one forgotten.
 const practice = fs.mkdtempSync(path.join(os.tmpdir(), "codelearner-test-"));
