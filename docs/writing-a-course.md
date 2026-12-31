@@ -13,6 +13,7 @@ python/
   learn.js       the entry: require("../learn/main.js").start(__dirname)
   course.js      how this language builds and runs code, and reads its errors
   lessons/       one file per lesson, as plain data, run in file-name order
+  pt/            the same files, with the lesson's text in Portuguese
 ```
 
 The launcher starts a course with `node <folder>/learn.js`. The engine draws
@@ -175,10 +176,26 @@ Show the real error, with the line, and explain it in one plain sentence from
 
 ## The Portuguese text
 
-`CODELEARNER_LANG=pt-pt` translates the engine's menus, prompts and feedback
-(`learn/pt.js`), and each lesson's `titlePt` and `recapPt`. The lesson text
-and every piece of code stay as they are. `learn/check.js` fails a lesson
-without them.
+`CODELEARNER_LANG=pt-pt` translates three things:
+
+- The engine's menus, prompts and feedback, in `learn/pt.js`.
+- `titlePt`, `recapPt` and the `Pt` fields of `remember` and `also`, next to
+  their English in the lesson. `learn/check.js` fails a lesson without them.
+- The rest of a lesson's text, in `<course>/pt/`, in a file with the lesson's
+  name. A lesson without one is shown in English.
+
+To translate a lesson, start from its texts and replace each one, keeping the
+order:
+
+```bash
+node learn/translation.js python/lessons/05-decisions.js
+```
+
+The file is `module.exports = { source, texts }`. `source` identifies the
+English text it was made from, so when a lesson changes, `check.js` fails until
+its translation has been looked at. Code, names in the code, and quoted text
+that a program must print stay as they are. In Portuguese, say what a quoted
+English word means where the reader needs it to follow.
 
 ## Adding a lesson or a course
 
