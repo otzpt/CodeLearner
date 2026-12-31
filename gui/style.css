@@ -1,0 +1,186 @@
+/* The window's style. The cl_ colours come from the program: they follow the
+ * light or dark theme and the accent colour (see gui.conf). To change
+ * something, write it in ~/.config/codelearner/style.css instead of here.
+ * Distances are steps of 4px. */
+
+window.codelearner,
+window.codelearner headerbar {
+    background: @cl_page;
+    color: @cl_text;
+}
+
+window.codelearner headerbar {
+    box-shadow: none;
+    border-bottom: 1px solid @cl_line;
+}
+
+.side {
+    background: @cl_side;
+    border-right: 1px solid @cl_line;
+    padding: 12px 8px;
+}
+
+.side list {
+    background: none;
+}
+
+.side row {
+    border-radius: 4px;
+    padding: 8px;
+    color: @cl_text;
+}
+
+.side row:hover {
+    background: @cl_block;
+}
+
+.side row:selected {
+    background: @cl_line;
+}
+
+.side .heading {
+    padding: 0 8px;
+}
+
+.content {
+    padding: 32px 32px 64px 32px;
+}
+
+.content .title {
+    font-size: 1.75em;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.heading {
+    font-size: 1.2em;
+    font-weight: 700;
+}
+
+.small {
+    font-size: 0.85em;
+    color: @cl_dim;
+}
+
+.question {
+    font-weight: 700;
+}
+
+.tip {
+    font-style: italic;
+}
+
+.code {
+    font-size: 0.95em;
+}
+
+.small.done {
+    color: @cl_good;
+}
+
+.block,
+.editor,
+.output {
+    border-radius: 4px;
+    background: @cl_block;
+}
+
+.block label,
+.output label {
+    padding: 12px;
+}
+
+.output {
+    background: none;
+    border: 1px solid @cl_line;
+}
+
+.editor {
+    border: 1px solid @cl_line;
+}
+
+.editor:focus-within {
+    border-color: @cl_accent;
+}
+
+.editor textview,
+.editor textview text {
+    background: @cl_block;
+    color: @cl_text;
+    caret-color: @cl_text;
+}
+
+.diagram {
+    background: @cl_page;
+    border: 1px solid @cl_line;
+    border-radius: 4px;
+    margin-left: 8px;
+}
+
+.memory {
+    padding: 16px;
+}
+
+.success {
+    color: @cl_good;
+    font-weight: 700;
+}
+
+.error {
+    color: @cl_bad;
+    font-weight: 700;
+}
+
+.warning {
+    color: @cl_dim;
+}
+
+window.codelearner button {
+    border-radius: 4px;
+    padding: 8px 16px;
+}
+
+window.codelearner headerbar button {
+    padding: 4px 8px;
+}
+
+button.main {
+    background: @cl_accent;
+    color: @cl_on_accent;
+    border-color: @cl_accent;
+}
+
+button.main:hover {
+    background: mix(@cl_accent, @cl_on_accent, 0.12);
+}
+
+button.main:disabled {
+    opacity: 0.5;
+}
+
+button.choice {
+    background: none;
+    border: 1px solid @cl_line;
+    color: @cl_text;
+    font-weight: 400;
+}
+
+button.choice:hover {
+    background: @cl_block;
+}
+
+button.choice.right {
+    border: 2px solid @cl_good;
+    font-weight: 700;
+    opacity: 1;
+}
+
+button.choice.wrong {
+    border: 2px solid @cl_bad;
+    text-decoration: line-through;
+}
+
+.footer {
+    border-top: 1px solid @cl_line;
+    padding: 12px 32px;
+}

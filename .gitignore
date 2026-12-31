@@ -31,3 +31,5 @@ __pycache__/
 .vscode/
 .idea/
 *.swp
+gui/codelearner-gui
+gui/test_highlight
