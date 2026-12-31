@@ -138,7 +138,7 @@ mv "$tmp/$BUNDLE_DIR" "$SHARE_DIR"
 # filesystem without an exec bit (a FAT-formatted stick, say) can still
 # arrive here without them, and every one of these is useless unless
 # executable.
-for exe in launcher/launcher libraries/libraries "$SHARE_DIR"/*/learn.js; do
+for exe in launcher/launcher gui/codelearner-gui libraries/libraries "$SHARE_DIR"/*/learn.js; do
     exe=${exe#"$SHARE_DIR/"}
     [ -f "$SHARE_DIR/$exe" ] && chmod +x "$SHARE_DIR/$exe"
 done
@@ -165,12 +165,21 @@ if [ -f "$SHARE_DIR/desktop/$APP_ID.desktop" ]; then
     # Desktop Entry spec: inside quotes \ " ` $ take a backslash, the value as
     # a whole then takes string escaping (\ becomes \\), and % is written %%.
     exec_path="$(printf '%s' "$WRAPPER" | sed -e 's/[\\"`$]/\\&/g' -e 's/\\/\\\\/g' -e 's/%/%%/g')"
+    # The entry opens the window. Started from a menu, a window that cannot
+    # open says nothing, so without GTK 4 the terminal's entry takes its place.
+    entry="$APP_ID"
+    if [ -f "$SHARE_DIR/desktop/$APP_ID.terminal.desktop" ] &&
+       ldd "$SHARE_DIR/gui/codelearner-gui" 2>/dev/null | grep -q "not found"; then
+        entry="$APP_ID.terminal"
+        echo "GTK 4 is not installed, so the menu entry opens CodeLearner in a terminal."
+        echo "For the window, install it (libgtk-4-1, or gtk4 on Arch) and run this again."
+    fi
     while IFS= read -r line || [ -n "$line" ]; do
         case "$line" in
-            Exec=*) printf 'Exec="%s"\n' "$exec_path" ;;
+            "Exec=codelearner"*) printf 'Exec="%s"%s\n' "$exec_path" "${line#Exec=codelearner}" ;;
             *)      printf '%s\n' "$line" ;;
         esac
-    done < "$SHARE_DIR/desktop/$APP_ID.desktop" > "$APPS_DIR/$APP_ID.desktop"
+    done < "$SHARE_DIR/desktop/$entry.desktop" > "$APPS_DIR/$APP_ID.desktop"
     cp "$SHARE_DIR/desktop/$APP_ID.png" "$ICON_DIR/$APP_ID.png"
 
     # GTK trusts an existing icon-theme.cache and does not see an icon added
