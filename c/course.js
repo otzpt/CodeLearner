@@ -2,6 +2,7 @@
 // warnings on, then run the program.
 
 const path = require("node:path");
+const memory = require("./memory.js");
 
 const WINDOWS = process.platform === "win32";
 const CC = process.env.CC || (WINDOWS ? "gcc" : "cc");
@@ -41,6 +42,10 @@ module.exports = {
       steps.push(opts.command || [PROGRAM]);
     }
     return steps;
+  },
+  // What is in memory at each line, for the GUI's diagram.
+  trace(code, input) {
+    return memory.trace(CC, module.exports.parseError, code, input);
   },
   howToRun: (name, opts = {}) => {
     const flags = [...(opts.flags || []), ...(opts.sanitize ? SANITIZE.slice(0, 2) : [])];
