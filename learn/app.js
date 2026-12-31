@@ -106,23 +106,27 @@ function showCode(code) {
 // user types in braces at the end of a line: "Name? {Ana}". A pipe does not
 // echo typed text, so the program's real output is "Name? " followed
 // directly by its next line. This turns a transcript into the typed input,
-// the text to show, and the raw output to compare against.
+// the text to show (typed[i] is what is typed on line i, or null), and the raw
+// output to compare against.
 function transcript(lines) {
   const input = [];
   const shown = [];
+  const typed = [];
   let raw = "";
   for (const line of lines) {
     const m = line.match(/^(.*)\{(.*)\}$/);
     if (m) {
       input.push(m[2]);
       shown.push(m[1] + bold(m[2]));
+      typed.push(m[2]);
       raw += m[1];
     } else {
       shown.push(line);
+      typed.push(null);
       raw += line + "\n";
     }
   }
-  return { input, shown, raw: splitOutput(raw) };
+  return { input, shown, typed, raw: splitOutput(raw) };
 }
 
 function splitOutput(text) {
@@ -414,6 +418,25 @@ function keyName(key) {
   return KEY_NAMES[key] || (key < " " ? `Ctrl+${String.fromCharCode(key.charCodeAt(0) + 64)}` : key);
 }
 
+// The practice file, made with its starter the first time.
+function startExercise(course, block, lessonNumber) {
+  const file = exerciseFile(course, block, lessonNumber);
+  if (!fs.existsSync(file)) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, (block.starter || course.starter || "") + "\n");
+  }
+  return file;
+}
+
+function markPassed(course, lesson, exercise) {
+  const progress = loadProgress(course);
+  const name = `${lesson.id}/${exercise.exercise}`;
+  if (!progress.passed.includes(name)) {
+    progress.passed.push(name);
+    saveProgress(course, progress);
+  }
+}
+
 async function exerciseBlock(course, block, lessonNumber, lesson) {
   const need = missingNeed(lesson, block);
   if (need) {
@@ -423,11 +446,7 @@ async function exerciseBlock(course, block, lessonNumber, lesson) {
     sayNotRun(need);
     return;
   }
-  const file = exerciseFile(course, block, lessonNumber);
-  if (!fs.existsSync(file)) {
-    fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, (block.starter || course.starter || "") + "\n");
-  }
+  const file = startExercise(course, block, lessonNumber);
   const shownPath = file.replace(os.homedir(), "~");
   const t = transcript(block.expected);
 
@@ -472,12 +491,7 @@ async function exerciseBlock(course, block, lessonNumber, lesson) {
     }
     const { passed, result, t: failedAt, extra } = checkExercise(course, file, block);
     if (passed) {
-      const progress = loadProgress(course);
-      const name = `${lesson.id}/${block.exercise}`;
-      if (!progress.passed.includes(name)) {
-        progress.passed.push(name);
-        saveProgress(course, progress);
-      }
+      markPassed(course, lesson, block);
       if (result.built) {
         console.log("  " + green(tr("It builds! ")) + tr("Now run it and check that the window does what the task asks."));
       } else {
@@ -536,6 +550,18 @@ function lessonTitle(lesson) {
   return PT && lesson.titlePt ? lesson.titlePt : lesson.title;
 }
 
+function lessonRecap(lesson) {
+  return PT && lesson.recapPt ? lesson.recapPt : lesson.recap;
+}
+
+function markDone(course, lesson) {
+  const progress = loadProgress(course);
+  if (!progress.done.includes(lesson.id)) {
+    progress.done.push(lesson.id);
+    saveProgress(course, progress);
+  }
+}
+
 // Play one lesson. Returns when the student finishes it or asks for the menu.
 async function playLesson(course, lesson, number) {
   let screen = 0;
@@ -549,15 +575,11 @@ async function playLesson(course, lesson, number) {
     if (screen === lesson.screens.length) {
       console.log("  " + bold(tr("WHAT YOU LEARNED")));
       console.log();
-      for (const line of PT && lesson.recapPt ? lesson.recapPt : lesson.recap) {
+      for (const line of lessonRecap(lesson)) {
         console.log(wrap("- " + line, "    ").replace(/^ {4}/, "  "));
       }
       console.log();
-      const progress = loadProgress(course);
-      if (!progress.done.includes(lesson.id)) {
-        progress.done.push(lesson.id);
-        saveProgress(course, progress);
-      }
+      markDone(course, lesson);
       await ask(tr("  [ENTER] back to the lessons: "));
       return;
     }
@@ -597,6 +619,12 @@ module.exports = {
   saveProgress,
   lessonTitle,
   codeBlock,
+  explainError,
+  keyName,
+  lessonRecap,
+  markDone,
+  markPassed,
+  startExercise,
   say,
   yellow,
   playLesson,

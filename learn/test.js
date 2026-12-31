@@ -91,6 +91,61 @@ assert.match(problems(english, { source, texts: texts.slice(1) })[0], /7 texts, 
 assert.match(problems(english, { source, texts: texts.with(6, "Mostra oi.") })[0], /lost "hi"/);
 assert.match(problems({ screens: [["Changed."]] }, { source, texts })[0], /English text changed/);
 
+// What the GUI asks for. Every course must be in its list, and its answers
+// must be GVariant text: strings with no NUL, and no empty untyped list.
+const root = path.join(__dirname, "..");
+const { NAMES, variant, answer } = require("./gui.js");
+const folders = fs.readdirSync(root).filter((name) => fs.existsSync(path.join(root, name, "learn.js")));
+assert.deepStrictEqual(Object.keys(NAMES).sort(), folders.sort());
+assert.strictEqual(
+  variant({ a: "x\0\n\"", b: [], c: null, d: [1, true] }),
+  '{"a": <"x\\n\\"">, "b": <@av []>, "d": <[<1>, <true>]>}',
+);
+
+const guiPractice = fs.mkdtempSync(path.join(os.tmpdir(), "codelearner-test-"));
+process.env.CODELEARNER_PRACTICE_DIR = guiPractice;
+try {
+  const request = (...parts) => answer(JSON.stringify(parts));
+  assert.match(request("nothing").failed, /unknown request/);
+  assert.match(request("lesson", "../c", "1").failed, /no course/);
+  assert.match(request("lesson", "javascript", "99").failed, /no lesson/);
+  const screens = request("lesson", "javascript", "1").screens;
+  const screen = screens.findIndex((s) => s.some((b) => b.kind === "exercise"));
+  const index = screens[screen].findIndex((b) => b.kind === "exercise");
+  const where = ["javascript", "1", String(screen), String(index)];
+  const { path: file } = request("open", ...where);
+  request("save", ...where, "console.log(1);\n", "");
+  assert.strictEqual(request("check", ...where).passed, false);
+  request("save", ...where, `${screens[screen][index].solution}\n`, "");
+  assert.strictEqual(request("check", ...where).passed, true);
+  // Changed outside: saving must not write over it until told to.
+  fs.writeFileSync(file, "outside\n");
+  assert.strictEqual(request("save", ...where, "mine\n", "").conflict, true);
+  assert.strictEqual(fs.readFileSync(file, "utf8"), "outside\n");
+  request("save", ...where, "mine\n", "force");
+  assert.strictEqual(fs.readFileSync(file, "utf8"), "mine\n");
+} finally {
+  fs.rmSync(guiPractice, { recursive: true, force: true });
+  delete process.env.CODELEARNER_PRACTICE_DIR;
+}
+
+// The memory diagram, where gdb is: a pointer, a block and its shape, a block
+// given back, and a crash.
+if (process.platform === "linux" && !spawnSync("gdb", ["--version"]).error) {
+  const { trace } = require("../c/course.js");
+  const head = "#include <stdio.h>\n#include <stdlib.h>\nstruct P { int x; struct P *next; };\n";
+  const good = trace(`${head}int main(void)\n{\n    struct P *p = malloc(sizeof *p);\n    p->x = 7;\n    p->next = NULL;\n    printf("%d\\n", p->x);\n    free(p);\n    return 0;\n}\n`, []);
+  assert.strictEqual(good.ended, "end", JSON.stringify(good).slice(0, 500));
+  const step = good.steps.find((s) => s.line === 9);
+  const [x, next] = step.heap[0].cells;
+  assert.strictEqual(step.frames[0].boxes[0].cells[0].to, x.at);
+  assert.deepStrictEqual([x.label, x.value, next.label, next.value], ["x", "7", "next", "NULL"]);
+  const last = good.steps.at(-1);
+  assert.deepStrictEqual([last.heap[0].freed, last.output], [true, "7\n"]);
+  const bad = trace(`${head}int main(void)\n{\n    struct P *p = NULL;\n    return p->x;\n}\n`, []);
+  assert.deepStrictEqual([bad.ended, bad.steps.at(-1).signal, bad.steps.at(-1).line], ["crash", "SIGSEGV", 7]);
+}
+
 // The real program: the C course, lesson 2 of 3 questions, one forgotten.
 const practice = fs.mkdtempSync(path.join(os.tmpdir(), "codelearner-test-"));
 try {
