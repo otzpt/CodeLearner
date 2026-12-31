@@ -1,9 +1,15 @@
 // How the C course runs code: compile with the system C compiler, with
 // warnings on, then run the program.
 
+const path = require("node:path");
+
 const WINDOWS = process.platform === "win32";
 const CC = process.env.CC || (WINDOWS ? "gcc" : "cc");
 const PROGRAM = WINDOWS ? "program.exe" : "./program";
+
+// Exercises marked `sanitize` stop on memory errors, undefined behaviour and
+// leaks. MinGW ships without the sanitizers, so Windows builds without them.
+const SANITIZE = WINDOWS ? [] : ["-g", "-fsanitize=address,undefined", "-fno-sanitize-recover=all"];
 
 const STARTER = `#include <stdio.h>
 
@@ -19,11 +25,27 @@ module.exports = {
   titlePt: "C DO ZERO",
   file: "main.c",
   starter: STARTER,
-  steps: (file, dir, opts = {}) => [
-    [CC, "-std=c17", "-Wall", "-Wextra", ...(opts.flags || []), "-o", WINDOWS ? "program.exe" : "program", file, "-lm"],
-    [PROGRAM],
-  ],
-  howToRun: (name) => `${CC} -Wall -Wextra -o program ${name} && ${PROGRAM}`,
+  // The tools speak the system's language; parseError and the lessons
+  // describe the English messages.
+  env: { LC_ALL: "C" },
+  // opts, beyond the engine's own: `sanitize` builds with the sanitizers;
+  // `command` is run instead of the program (gdb, valgrind, objdump); `tty`
+  // runs the program in a pseudo-terminal and prints its screen (terminal.c).
+  steps: (file, dir, opts = {}) => {
+    const flags = [...(opts.flags || []), ...(opts.sanitize ? SANITIZE : [])];
+    const steps = [[CC, "-std=gnu17", "-Wall", "-Wextra", ...flags, "-o", WINDOWS ? "program.exe" : "program", file, "-lm"]];
+    if (opts.tty) {
+      steps.push([CC, "-o", "terminal", path.join(__dirname, "terminal.c")]);
+      steps.push(["./terminal", ...(opts.tty.frames ? ["-f"] : []), PROGRAM]);
+    } else {
+      steps.push(opts.command || [PROGRAM]);
+    }
+    return steps;
+  },
+  howToRun: (name, opts = {}) => {
+    const flags = [...(opts.flags || []), ...(opts.sanitize ? SANITIZE.slice(0, 2) : [])];
+    return `${[CC, "-Wall", "-Wextra", ...flags].join(" ")} -o program ${name} && ${PROGRAM}`;
+  },
 
   // The compiler writes "file.c:LINE:COL: error: message". AddressSanitizer
   // reports "ERROR: AddressSanitizer: kind ..." and a stack with file:line.
@@ -32,6 +54,15 @@ module.exports = {
     if (asan) {
       const where = text.match(/main\.c:(\d+)/) || text.match(/\.c:(\d+)/);
       return { errorLine: `${asan[1]}: ${asan[2]}`, line: where ? Number(where[1]) : null };
+    }
+    const ub = text.match(/\.c:(\d+):\d+: (runtime error: .*)/);
+    if (ub) {
+      return { errorLine: ub[2], line: Number(ub[1]) };
+    }
+    const race = text.match(/ThreadSanitizer: (data race)/);
+    if (race) {
+      const where = text.match(/main\.c:(\d+)/);
+      return { errorLine: `ThreadSanitizer: ${race[1]}`, line: where ? Number(where[1]) : null };
     }
     const m = text.match(/:(\d+):\d+: (?:fatal )?error: (.*)/);
     if (m) {
@@ -45,6 +76,13 @@ module.exports = {
     [...text.matchAll(/:(\d+):\d+: warning: (.*)/g)].map((m) => `warning (line ${m[1]}): ${m[2]}`),
 
   errors: [
+    [/runtime error: signed integer overflow/, "the result does not fit in an int. C does not say what happens then.", "o resultado não cabe num int. O C não diz o que acontece nesse caso."],
+    [/runtime error: index .* out of bounds/, "an array position that does not exist.", "uma posição do array que não existe."],
+    [/runtime error: .*null pointer/, "the program followed a pointer that is NULL.", "o programa seguiu um ponteiro que é NULL."],
+    [/runtime error: shift/, "a shift by a negative number, or by more bits than the type has.", "um deslocamento negativo, ou de mais bits do que o tipo tem."],
+    [/data race/, "two threads used the same variable at the same time, and at least one was changing it.", "duas threads usaram a mesma variável ao mesmo tempo, e pelo menos uma estava a alterá-la."],
+    [/stack-overflow/, "a function called itself too many times: it never reached the case that stops.", "uma função chamou-se a si própria vezes a mais: nunca chegou ao caso que para."],
+    [/SEGV/, "the program read or wrote memory it does not own, often through a NULL pointer.", "o programa leu ou escreveu memória que não é dele, muitas vezes por um ponteiro NULL."],
     [/buffer-overflow/, "the program read or wrote past the end of an array.", "o programa leu ou escreveu para lá do fim de um array."],
     [/use-after-free/, "the program used memory after giving it back with free.", "o programa usou memória depois de a devolver com free."],
     [/double-free/, "the same memory was given back with free twice.", "a mesma memória foi devolvida com free duas vezes."],

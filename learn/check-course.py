@@ -16,6 +16,9 @@ import re
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+
+LESSONS_AT_ONCE = 3
 
 
 def run(entry, lines, practice):
@@ -63,7 +66,7 @@ def check(folder):
         print("no lessons in the menu:\n" + menu)
         return 1
 
-    for number in range(1, count + 1):
+    def play(number):
         with tempfile.TemporaryDirectory() as practice:
             text, code = run(entry, [str(number)] + ["k"] * 150 + ["q"], practice)
             try:
@@ -73,10 +76,16 @@ def check(folder):
                 saved = False
         ok = (code == 0 and "WHAT YOU LEARNED" in text and "See you next time." in text
               and "Something went wrong" not in text and saved)
-        print("{} lesson {:2d}: {}".format(os.path.basename(folder), number, "ok" if ok else "FAILED"))
-        if not ok:
-            failed += 1
-            print("  exit", code, "saved", saved, "| tail:", repr(text[-500:]))
+        return number, ok, "exit {} saved {} | tail: {!r}".format(code, saved, text[-500:])
+
+    # Each lesson has its own practice folder and spends its time in other
+    # programs, so a few can be played at once.
+    with ThreadPoolExecutor(max_workers=LESSONS_AT_ONCE) as pool:
+        for number, ok, detail in pool.map(play, range(1, count + 1)):
+            print("{} lesson {:2d}: {}".format(os.path.basename(folder), number, "ok" if ok else "FAILED"))
+            if not ok:
+                failed += 1
+                print("  " + detail)
 
     found = first_exercise(folder)
     if found:
