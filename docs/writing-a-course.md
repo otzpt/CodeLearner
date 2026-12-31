@@ -201,7 +201,7 @@ English word means where the reader needs it to follow.
 
 A lesson is one more file in `lessons/`, named so it sorts into place. A new
 course is a folder with the three parts above, and one `COURSE(...)` line in
-`launcher/src/main.c`, plus its name in `COURSES` in
+`launcher/src/main.c`, one name in `NAMES` in `learn/gui.js`, plus its name in `COURSES` in
 `.github/workflows/release.yml`.
 
 ## Verifying before committing

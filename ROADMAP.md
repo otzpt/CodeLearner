@@ -101,8 +101,9 @@ same module skeleton as C.
 
 **A desktop entry, so the launcher appears in application menus.** Done for
 Linux: `assets/com.otzpt.codelearner.desktop` is the one tracked definition
-(`Terminal=true`, because this is a TUI and a launcher that starts it without a
-terminal runs it headless with nothing on screen). The release bundle carries it
+(it opens the window; `com.otzpt.codelearner.terminal.desktop` opens the menu,
+with `Terminal=true`, because without a terminal it runs with nothing on
+screen). The release bundle carries it
 and `install.sh` places it, with the icon, under `PREFIX/share/applications`
 and rewrites `Exec=` to the wrapper's full path; the `.deb` and the Arch
 package install it under `/usr/share`, and the AppImage uses the same file. CI

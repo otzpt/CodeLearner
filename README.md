@@ -215,6 +215,8 @@ examples, and your programs, with that language's own tools:
 | Assembly | `nasm` and `ld`, on 64-bit x86 Linux |
 | Git | `bash` and `git` |
 
+The window needs GTK 4.6 or later, and `gdb` for the C course's memory diagram.
+
 A course whose tools are missing still opens; its examples say which program
 is not installed. On Arch, for example: `sudo pacman -S nodejs gcc python
 jdk-openjdk dotnet-sdk rust nasm git gtk4 raylib`.
@@ -231,9 +233,9 @@ Every artifact is on the [Releases page](https://github.com/otzpt/CodeLearner/re
 | `codelearner-linux-x86_64.tar.gz` | the plain bundle, extract and run `codelearner.sh` |
 | `codelearner-windows-x86_64.zip` | the plain bundle, extract and run `codelearner.bat` |
 
-The `.deb` and Arch packages install to `/opt/codelearner`, depend on Node, and
-put the same `codelearner` command on PATH system-wide. The AppImage does not
-touch PATH at all. Assembly, Arduino, Git and Libraries are Linux only.
+The `.deb` and Arch packages install to `/opt/codelearner`, depend on Node and
+GTK 4, and put the same `codelearner` command on PATH system-wide. The AppImage does not
+touch PATH at all, and uses the system's GTK 4 for the window. Assembly, Arduino, Git and Libraries are Linux only.
 
 ### Updating
 
@@ -269,6 +271,26 @@ language's name or its file extension, in any case: `codelearner --c`,
 `codelearner --python` or `--py`, `codelearner --remember`. `--lib` opens the
 Libraries reference, and `--lib-c` or `--lib-py` one of its manuals. `--help`
 lists them all.
+
+## The window
+
+On Linux, the entry in the applications menu, or `codelearner --gui`, opens the
+same courses in a window instead of the terminal. Progress and practice files
+are shared, so you can go from one to the other.
+
+- Exercises have a small editor. It saves to the same file in
+  `~/codelearner/<course>/`; if you change that file in your own editor, the
+  window picks it up.
+- In the C course, **See the memory** follows a program line by line, an
+  example or your own exercise, and draws its variables, its pointers as arrows
+  and its blocks from `malloc`.
+- `Alt+Left` and `Alt+Right` change the screen, `Ctrl+Enter` checks an
+  exercise, `F9` hides the list, and `Ctrl+Tab` leaves the editor.
+- Language, colours and text size are in the menu at the top right. The accent
+  colour and the fonts are in `~/.config/codelearner/gui.conf`, and a
+  `style.css` in that folder changes any part of the look.
+
+From the source, `make -C gui` builds it.
 
 ## Portuguese
 
@@ -326,6 +348,7 @@ machine that has them, since the CI runner has an older GTK and no raylib.
 learn/        the shared lesson engine, the two checks, and web.js
 <course>/     learn.js, course.js and lessons/ for each course
 launcher/     the menu that starts every course (C)
+gui/          the window (C, GTK 4)
 libraries/    the reference manual
 arduino/shim  the PC stand-in for the Arduino core
 micropython/  sim.py, the PC stand-in for a Pico
