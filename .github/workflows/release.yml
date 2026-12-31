@@ -164,7 +164,7 @@ jobs:
           out=$(printf '19\nq\n0\n' | timeout 30 ./launcher)
           grep -q "REMEMBER" <<<"$out" || { echo "::error::launcher did not reach Remember"; exit 1; }
           sh check-flags.sh
-          cd .. && sh gui/check-window.sh
+          sh ../gui/check-window.sh
 
           # [u] Check for updates is reachable and returns to the menu. What it
           # prints depends on the network and on GitHub's rate limit for shared
