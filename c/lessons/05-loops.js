@@ -45,4 +45,25 @@ module.exports = {
     "total += i; is total = total + i;",
     "while (condition) { } repeats until it is false; break leaves the loop.",
   ],
+  remember: {
+    questions: [
+      { concept: "for loops", conceptPt: "ciclos for", q: "How many times does for (int i = 0; i < 5; i++) run?", qPt: "Quantas vezes corre for (int i = 0; i < 5; i++)?", a: "5 times: i goes from 0 to 4.", aPt: "5 vezes: i vai de 0 a 4." },
+      { concept: "break", conceptPt: "break", q: "What does break do?", qPt: "O que faz o break?", a: "It leaves the loop at once.", aPt: "Sai logo do ciclo." },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int total = 0;
+    for (int i = 1; i <= 4; i++) {
+        total += i;
+    }
+    printf("%d\n", total);
+    return 0;
+}`,
+    },
+    trap: "< and <= differ by one round. Check the last number.",
+    trapPt: "< e <= diferem numa volta. Confirma o último número.",
+  },
 };

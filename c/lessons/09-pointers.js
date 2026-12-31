@@ -46,4 +46,28 @@ module.exports = {
     "Pass addresses (&x) to a function to let it change your variables.",
     "NULL points nowhere; reading through it crashes the program.",
   ],
+  remember: {
+    questions: [
+      { concept: "& and *", conceptPt: "& e *", q: "int *p = &x; What is p, and what is *p?", qPt: "int *p = &x; O que é p, e o que é *p?", a: "p is the address of x; *p is the value of x.", aPt: "p é o endereço de x; *p é o valor de x." },
+      { concept: "changing through a pointer", conceptPt: "mudar por um ponteiro", q: "How can a function change the caller's variable?", qPt: "Como pode uma função mudar a variável de quem a chamou?", a: "It takes its address (&x) and writes to *p.", aPt: "Recebe o endereço (&x) e escreve em *p." },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+
+void add_one(int *n)
+{
+    *n = *n + 1;
+}
+
+int main(void)
+{
+    int x = 5;
+    add_one(&x);
+    printf("%d\n", x);
+    return 0;
+}`,
+    },
+    trap: "Following a NULL pointer crashes. Check before using *p.",
+    trapPt: "Seguir um ponteiro NULL rebenta. Verifica antes de usares *p.",
+  },
 };

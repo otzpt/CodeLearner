@@ -19,6 +19,10 @@ module.exports = {
         exercise: "game",
         task: 'Write the game with the secret number 42, so the checker knows the answer. Ask with "Guess: ". Print Too low, Too high, or at the end Correct! It took N guesses.',
         expected: ["Guess: {50}", "Too high", "Guess: {25}", "Too low", "Guess: {42}", "Correct! It took 3 guesses."],
+        also: [
+          { expected: ["Guess: {42}", "Correct! It took 1 guesses."], why: "Right on the first guess.", whyPt: "Certo à primeira." },
+          { expected: ["Guess: {41}", "Too low", "Guess: {43}", "Too high", "Guess: {-5}", "Too low", "Guess: {42}", "Correct! It took 4 guesses."], why: "One below, one above, and a negative number.", whyPt: "Um abaixo, um acima, e um número negativo." },
+        ],
         hints: [
           "int secret = 42, guess, guesses = 0; then while (1) { ... }",
           'Inside: printf("Guess: "); if (scanf("%d", &guess) != 1) break; guesses++;',
@@ -45,4 +49,28 @@ module.exports = {
     "Check what scanf gives back, so text cannot trap the loop.",
     "srand(time(NULL)) once, then rand() % 100 + 1 gives 1 to 100.",
   ],
+  remember: {
+    questions: [
+      { concept: "while (1)", conceptPt: "while (1)", q: "How do you leave a while (1) loop?", qPt: "Como sais de um ciclo while (1)?", a: "With break.", aPt: "Com break." },
+      { concept: "random numbers", conceptPt: "números aleatórios", q: "What does rand() % 100 + 1 give?", qPt: "O que dá rand() % 100 + 1?", a: "A number from 1 to 100.", aPt: "Um número de 1 a 100." },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int n = 0;
+    while (1) {
+        n++;
+        if (n * n > 50) {
+            break;
+        }
+    }
+    printf("%d\n", n);
+    return 0;
+}`,
+    },
+    trap: "srand(time(NULL)) goes once, at the start, not before each rand().",
+    trapPt: "srand(time(NULL)) é uma vez, no início, não antes de cada rand().",
+  },
 };

@@ -45,4 +45,25 @@ module.exports = {
     "-fsanitize=address catches out-of-range reads and memory used after free.",
     "When output is wrong, print the values along the way with printf.",
   ],
+  remember: {
+    questions: [
+      { concept: "AddressSanitizer", conceptPt: "AddressSanitizer", q: "Which build option finds reads past the end of an array?", qPt: "Que opção de compilação encontra leituras fora do fim de um array?", a: "-fsanitize=address", aPt: "-fsanitize=address" },
+      { concept: "first error", conceptPt: "primeiro erro", q: "The compiler prints ten errors. Which do you fix first?", qPt: "O compilador mostra dez erros. Qual corriges primeiro?", a: "The first: it often causes the others.", aPt: "O primeiro: muitas vezes causa os outros." },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+
+int main(void)
+{
+    int total = 0;
+    for (int i = 1; i <= 3; i++) {
+        total += i * i;
+        printf("debug: i=%d total=%d\n", i, total);
+    }
+    return 0;
+}`,
+    },
+    trap: "A program that prints the right answer can still read memory it does not own.",
+    trapPt: "Um programa que mostra a resposta certa pode ler memória que não é dele.",
+  },
 };

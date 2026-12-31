@@ -28,6 +28,11 @@ module.exports = {
         exercise: "strings",
         task: 'Ask "Word? " and read one word (up to 49 characters). Print how many letters it has, then print "palindrome" if it reads the same backwards, or "not a palindrome".',
         expected: ["Word? {level}", "5 letters", "palindrome"],
+        also: [
+          { expected: ["Word? {noon}", "4 letters", "palindrome"], why: "An even number of letters has no middle one.", whyPt: "Um número par de letras não tem letra do meio." },
+          { expected: ["Word? {ab}", "2 letters", "not a palindrome"] },
+          { expected: ["Word? {x}", "1 letters", "palindrome"], why: "One letter reads the same both ways.", whyPt: "Uma letra lê-se igual dos dois lados." },
+        ],
         hints: ["char word[50]; scanf(\"%49s\", word); then strlen(word).", "Compare word[i] with word[length - 1 - i] for each i in the first half."],
         solution: '#include <stdio.h>\n#include <string.h>\n\nint main(void)\n{\n    char word[50];\n    printf("Word? ");\n    scanf("%49s", word);\n    int length = strlen(word);\n    printf("%d letters\\n", length);\n    int same = 1;\n    for (int i = 0; i < length / 2; i++) {\n        if (word[i] != word[length - 1 - i]) {\n            same = 0;\n        }\n    }\n    if (same) {\n        printf("palindrome\\n");\n    } else {\n        printf("not a palindrome\\n");\n    }\n    return 0;\n}',
       },
@@ -45,4 +50,24 @@ module.exports = {
     "Compare text with strcmp(a, b) == 0, never ==.",
     "scanf(\"%19s\", name) reads one word with a size limit; an array needs no &.",
   ],
+  remember: {
+    questions: [
+      { concept: "'\\0'", conceptPt: "'\\0'", q: "How does C know where a string ends?", qPt: "Como sabe o C onde acaba um texto?", a: "A '\\0' comes after the last character.", aPt: "Há um '\\0' depois do último caráter." },
+      { concept: "strcmp", conceptPt: "strcmp", q: "How do you check that two strings are equal?", qPt: "Como verificas se dois textos são iguais?", a: "strcmp(a, b) == 0", aPt: "strcmp(a, b) == 0" },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+#include <string.h>
+
+int main(void)
+{
+    char word[] = "cat";
+    printf("%d letters\n", (int)strlen(word));
+    printf("%d\n", strcmp(word, "cat") == 0);
+    return 0;
+}`,
+    },
+    trap: "== on two strings compares addresses, not letters.",
+    trapPt: "== em dois textos compara endereços, não letras.",
+  },
 };
