@@ -18,9 +18,10 @@ rather than one shared list of topics.
 Rewritten from zero on 2026-11-14; the old courses went further in places.
 Next topics, roughly in order:
 
-- **C** (14 lessons, to structs, files and AddressSanitizer): function
-  pointers, bit operations, variadic functions, the preprocessor, inline
-  assembly. Issues #1-#14.
+- **C** (46 lessons, to data structures, processes, terminal programs, a
+  shell, an editor and the kernel's style of C): programs in several files
+  with `make`, variadic functions, sockets, inline assembly. See
+  [`c/ROADMAP.md`](c/ROADMAP.md).
 - **C++** (12, to inheritance, exceptions and files): templates, RAII and
   smart pointers, std::map and algorithms, move semantics.
 - **Python** (14, to classes, files and a project): modules and packages,
@@ -119,8 +120,6 @@ change in an unverified script. It needs someone with a Windows machine.
 
 ## C-specific backlog
 
-Filed as tracked issues rather than left in a file, since they're scoped
-enough to work individually: [issues #1-#14](https://github.com/otzpt/CodeLearner/issues).
-`c/ROADMAP.md` places them in the C course's next steps. All 14 are still
-open. The Libraries reference covers the headers named in #4 as reference
-pages.
+Issues #1-#14 are lessons 15 to 46 of the C course, plus the checks with
+further input, Remember and the progress view. What is left is in
+[`c/ROADMAP.md`](c/ROADMAP.md).
