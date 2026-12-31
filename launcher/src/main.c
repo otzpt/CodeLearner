@@ -12,6 +12,9 @@
  * binary was built as. It never downloads or installs anything and never
  * runs on its own.
  *
+ * With an option (--c, --py, --lib, --remember; --help lists them) it opens
+ * that entry directly and ends with it.
+ *
  * Build:  make
  * Run:    ./launcher     (from inside this directory, so the relative
  *                          paths to ../c, ../cpp, ... resolve)
@@ -20,6 +23,7 @@
 /* popen() is POSIX, and -std=c11 hides it unless asked. */
 #define _POSIX_C_SOURCE 200809L
 
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -68,6 +72,10 @@ struct Language {
      * entry is in LANGUAGES. A heading is printed whenever the group changes,
      * so the rows of one group have to be next to each other. */
     const char *section;
+    /* The names that open this entry from the command line, after "--",
+     * separated by spaces: the language, then its file extension. Never
+     * gui, gui-debug, lib, help or version. */
+    const char *flags;
 };
 
 #ifdef _WIN32
@@ -77,54 +85,57 @@ struct Language {
 #endif
 
 #define LEARN(dir) ".." SEP dir SEP "learn.js"
-#define COURSE(name, dir, group) { name, LEARN(dir), "node " LEARN(dir), group }
-#define LINUX_ONLY(name, group) { name, NULL, NULL, group }
+#define COURSE(name, dir, group, flags) { name, LEARN(dir), "node " LEARN(dir), group, flags }
+#define LINUX_ONLY(name, group, flags) { name, NULL, NULL, group, flags }
 
 #define LIBRARIES_BIN "../libraries/libraries"
+#define REMEMBER_JS ".." SEP "learn" SEP "remember.js"
 
 #define GROUP_SYSTEMS "LOW-LEVEL AND SYSTEMS"
 
 static const struct Language LANGUAGES[] = {
-    COURSE("C", "c", GROUP_SYSTEMS),
-    COURSE("C++", "cpp", GROUP_SYSTEMS),
+    COURSE("C", "c", GROUP_SYSTEMS, "c"),
+    COURSE("C++", "cpp", GROUP_SYSTEMS, "cpp"),
 #ifdef _WIN32
     /* Linux system calls (write, exit) have no Windows equivalent. */
-    LINUX_ONLY("Assembly", GROUP_SYSTEMS),
+    LINUX_ONLY("Assembly", GROUP_SYSTEMS, "assembly asm"),
 #else
-    COURSE("Assembly", "assembly", GROUP_SYSTEMS),
+    COURSE("Assembly", "assembly", GROUP_SYSTEMS, "assembly asm"),
 #endif
-    COURSE("Rust", "rust", GROUP_SYSTEMS),
+    COURSE("Rust", "rust", GROUP_SYSTEMS, "rust rs"),
 #ifdef _WIN32
     /* arduino/shim/Arduino.h reads Serial input with poll() and read(),
      * which Windows does not have. */
-    LINUX_ONLY("Arduino", GROUP_SYSTEMS),
+    LINUX_ONLY("Arduino", GROUP_SYSTEMS, "arduino ino"),
 #else
-    COURSE("Arduino", "arduino", GROUP_SYSTEMS),
+    COURSE("Arduino", "arduino", GROUP_SYSTEMS, "arduino ino"),
 #endif
-    COURSE("MicroPython", "micropython", GROUP_SYSTEMS),
-    COURSE("Python", "python", NULL),
-    COURSE("JavaScript", "javascript", NULL),
-    COURSE("Java", "java", NULL),
-    COURSE("C#", "csharp", NULL),
-    COURSE("HTML", "html", "WEB"),
-    COURSE("CSS", "css", "WEB"),
-    COURSE("Web JavaScript", "webjs", "WEB"),
-    COURSE("Security", "security", "SECURITY"),
-    COURSE("GTK", "gtk", "GUI"),
-    COURSE("raylib", "raylib", "GUI"),
+    COURSE("MicroPython", "micropython", GROUP_SYSTEMS, "micropython mpy"),
+    COURSE("Python", "python", NULL, "python py"),
+    COURSE("JavaScript", "javascript", NULL, "javascript js"),
+    COURSE("Java", "java", NULL, "java"),
+    COURSE("C#", "csharp", NULL, "csharp cs"),
+    COURSE("HTML", "html", "WEB", "html"),
+    COURSE("CSS", "css", "WEB", "css"),
+    COURSE("Web JavaScript", "webjs", "WEB", "webjs"),
+    COURSE("Security", "security", "SECURITY", "security"),
+    COURSE("GTK", "gtk", "GUI", "gtk"),
+    COURSE("raylib", "raylib", "GUI", "raylib"),
 #ifdef _WIN32
     /* The examples are bash scripts; a stock Windows machine has no bash. */
-    LINUX_ONLY("Git", "TOOLING"),
+    LINUX_ONLY("Git", "TOOLING", "git"),
 #else
-    COURSE("Git", "git", "TOOLING"),
+    COURSE("Git", "git", "TOOLING", "git"),
 #endif
 #ifdef _WIN32
     /* Not a course: a man-page style reference manual for the C and Python
      * libraries. Some pages read /proc and /sys, which Windows does not have. */
-    { "Libraries",  NULL, NULL, "REFERENCE" },
+    { "Libraries",  NULL, NULL, "REFERENCE", "lib" },
 #else
-    { "Libraries",  LIBRARIES_BIN, LIBRARIES_BIN, "REFERENCE" },
+    { "Libraries",  LIBRARIES_BIN, LIBRARIES_BIN, "REFERENCE", "lib" },
 #endif
+    /* Not a course either: short questions about lessons already done. */
+    { "Remember", REMEMBER_JS, "node " REMEMBER_JS, "REFERENCE", "remember" },
 };
 
 #define LANGUAGE_COUNT (int)(sizeof LANGUAGES / sizeof LANGUAGES[0])
@@ -302,7 +313,7 @@ static void show_menu(void)
             shown_section = section;
         }
         if (LANGUAGES[i].run_command != NULL) {
-            printf("   [%d]  %s\n", i + 1, LANGUAGES[i].name);
+            printf("   [%d]  %s\n", i + 1, tr(LANGUAGES[i].name));
         } else {
             printf("   [%d]  %s %s\n", i + 1, LANGUAGES[i].name, tr("(coming soon)"));
         }
@@ -313,11 +324,139 @@ static void show_menu(void)
     printf("  ------------------------------------------------------\n");
 }
 
-int main(void)
+/* Runs an entry's program and waits for it to end. Its own menu has a way to
+ * quit; when it does, system() returns, which is the launcher's "go back".
+ * Gives back the program's exit code, or 1 if it could not be started. */
+static int run_entry(const struct Language *lang)
+{
+    if (lang->run_command == NULL) {
+        printf("\n  %s does not have a course yet.\n", lang->name);
+        return 1;
+    }
+    if (!file_exists(lang->path)) {
+        printf("\n  %s's course has not been built yet.\n", lang->name);
+        printf("  Run `make` inside its folder first.\n");
+        return 1;
+    }
+    fflush(stdout);
+    int status = system(lang->run_command);
+    return status == -1 ? 1 : exit_code(status);
+}
+
+/* True if `word` is one of the space-separated `names`, in any case. */
+static int has_name(const char *names, const char *word)
+{
+    size_t length = strlen(word);
+
+    while (*names != '\0') {
+        size_t name_length = strcspn(names, " ");
+        size_t i = 0;
+
+        while (i < name_length && i < length &&
+               tolower((unsigned char)names[i]) == tolower((unsigned char)word[i])) {
+            i++;
+        }
+        if (i == name_length && i == length) {
+            return 1;
+        }
+        names += name_length;
+        names += strspn(names, " ");
+    }
+    return 0;
+}
+
+static void show_help(void)
+{
+    printf("Usage: codelearner [option]\n\n");
+    printf("Without an option, it opens the menu.\n\n");
+    for (int i = 0; i < LANGUAGE_COUNT; i++) {
+        char names[64];
+
+        snprintf(names, sizeof names, "--%s", LANGUAGES[i].flags);
+        char *space = strchr(names, ' ');
+        if (space != NULL) {
+            char second[32];
+
+            snprintf(second, sizeof second, "%s", space + 1);
+            snprintf(space, sizeof names - (size_t)(space - names), ", --%s", second);
+        }
+        printf("  %-24s %s\n", names, LANGUAGES[i].name);
+    }
+    printf("  %-24s %s\n", "--lib-c, --lib-python", "Libraries, open at that manual (also --lib-py,");
+    printf("  %-24s %s\n", "", "--lib-raylib and --lib-raygui)");
+    printf("  %-24s %s\n", "--help", "this text");
+    printf("  %-24s %s\n", "--version", "the version");
+}
+
+/* Opens one Libraries manual: "c", "py"... The manuals are checked against
+ * this list, so nothing typed by the user reaches the shell. */
+static int run_manual(const char *manual)
+{
+    static const char *const MANUALS[][2] = {
+        { "c", "c" }, { "python py", "python" }, { "raylib", "raylib" }, { "raygui", "raygui" },
+    };
+
+    for (size_t i = 0; i < sizeof MANUALS / sizeof MANUALS[0]; i++) {
+        if (has_name(MANUALS[i][0], manual)) {
+            struct Language lib = { "Libraries", NULL, NULL, "REFERENCE", "lib" };
+#ifndef _WIN32
+            char command[64];
+
+            snprintf(command, sizeof command, LIBRARIES_BIN " %s", MANUALS[i][1]);
+            lib.path = LIBRARIES_BIN;
+            lib.run_command = command;
+#endif
+            return run_entry(&lib);
+        }
+    }
+    return -1;
+}
+
+/* Does what a command-line option asks and gives back the exit code. */
+static int run_option(const char *option)
+{
+    if (strncmp(option, "--", 2) == 0) {
+        const char *word = option + 2;
+        char start[5];
+
+        snprintf(start, sizeof start, "%s", word);
+
+        if (has_name("help", word)) {
+            show_help();
+            return 0;
+        }
+        if (has_name("version", word)) {
+            printf("codelearner %s\n", CODELEARNER_VERSION);
+            return 0;
+        }
+        for (int i = 0; i < LANGUAGE_COUNT; i++) {
+            if (has_name(LANGUAGES[i].flags, word)) {
+                return run_entry(&LANGUAGES[i]);
+            }
+        }
+        if (has_name("lib-", start)) {
+            int code = run_manual(word + 4);
+            if (code >= 0) {
+                return code;
+            }
+        }
+    }
+    fprintf(stderr, "codelearner: unknown option %s (try --help)\n", option);
+    return 2;
+}
+
+int main(int argc, char *argv[])
 {
     char choice[16];
 
     use_chosen_language();
+    if (argc > 2) {
+        fprintf(stderr, "codelearner: one option at a time (try --help)\n");
+        return 2;
+    }
+    if (argc == 2) {
+        return run_option(argv[1]);
+    }
 
     for (;;) {
         show_menu();
@@ -350,23 +489,13 @@ int main(void)
 
         const struct Language *lang = &LANGUAGES[n - 1];
 
-        if (lang->run_command == NULL) {
-            printf("\n  %s does not have a course yet.\n", lang->name);
+        /* An entry that cannot run says why, and needs time to be read. */
+        if (lang->run_command == NULL || !file_exists(lang->path)) {
+            run_entry(lang);
             wait_enter();
             continue;
         }
-
-        if (!file_exists(lang->path)) {
-            printf("\n  %s's course has not been built yet.\n", lang->name);
-            printf("  Run `make` inside its folder first.\n");
-            wait_enter();
-            continue;
-        }
-
-        /* Blocks until the course process exits. Its own menu already has
-         * [0] Quit; choosing it ends the process, system() returns, and the
-         * loop redraws this menu -- the "go back" option, for free. */
-        system(lang->run_command);
+        run_entry(lang);
     }
 
     printf("\n  %s\n\n", tr("See you next time."));

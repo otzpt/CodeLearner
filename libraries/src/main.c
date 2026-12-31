@@ -968,7 +968,9 @@ static void show_tracks(void)
     rule();
 }
 
-int main(void)
+/* With the name of a manual (its folder: c, python, raylib, raygui), opens
+ * that one first. */
+int main(int argc, char *argv[])
 {
     char choice[16];
     ssize_t length = readlink("/proc/self/exe", program_directory, sizeof program_directory - 1);
@@ -981,6 +983,20 @@ int main(void)
     *strrchr(program_directory, '/') = '\0';
 
     colour_init();
+    if (argc > 1) {
+        int found = 0;
+
+        for (int i = 0; i < TRACK_COUNT; i++) {
+            if (strcmp(TRACKS[i].directory, argv[1]) == 0) {
+                run_track(&TRACKS[i]);
+                found = 1;
+            }
+        }
+        if (!found) {
+            fprintf(stderr, "libraries: no manual called %s\n", argv[1]);
+            return 2;
+        }
+    }
     for (;;) {
         show_tracks();
         printf("\n  %s ", tr("Pick a manual:"));

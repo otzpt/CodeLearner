@@ -152,7 +152,7 @@ rm -f "$SHARE_DIR/codelearner.sh"     # the wrapper below replaces it
 # Single quotes keep every character of the path literal; a ' inside it is
 # closed, escaped and reopened.
 quoted_dir="'$(printf '%s' "$SHARE_DIR/launcher" | sed "s/'/'\\\\''/g")'"
-printf '#!/bin/sh\ncd %s && exec ./launcher\n' "$quoted_dir" > "$WRAPPER"
+printf '#!/bin/sh\ncd %s && exec ./launcher "$@"\n' "$quoted_dir" > "$WRAPPER"
 chmod +x "$WRAPPER"
 
 # An application menu entry, so CodeLearner can be started without a terminal

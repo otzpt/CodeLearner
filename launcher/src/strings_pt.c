@@ -38,6 +38,7 @@ static const char *const TEXT[][2] = {
     { "GUI", "GUI" },
     { "TOOLING", "FERRAMENTAS" },
     { "REFERENCE", "REFERENCIA" },
+    { "Remember", "Relembrar" },
     { "Press ENTER to continue...", "Prime ENTER para continuar..." },
     { "Not a valid option.", "Opção inválida." },
     { "See you next time.", "Até à próxima." },
