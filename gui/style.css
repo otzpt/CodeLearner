@@ -100,7 +100,7 @@ window.codelearner headerbar {
 }
 
 .editor:focus-within {
-    border-color: @cl_accent;
+    border-color: @cl_focus;
 }
 
 .editor textview,

@@ -507,9 +507,29 @@ static void show_memory(App *app, GVariant *answer, GVariant *steps)
     gtk_widget_grab_focus(memory->next);
 }
 
+/* The page that asked. `content` is emptied for every page, so its first
+ * child tells them apart. */
+typedef struct {
+    App *app;
+    GtkWidget *page;
+} Trace;
+
+static void trace_free(gpointer pointer)
+{
+    Trace *trace = pointer;
+
+    g_object_unref(trace->page);
+    g_free(trace);
+}
+
 static void got_trace(GVariant *answer, gpointer data)
 {
-    App *app = data;
+    Trace *trace = data;
+    App *app = trace->app;
+
+    if (gtk_widget_get_first_child(app->content) != trace->page) {
+        return;     /* the student went on to another page */
+    }
     GVariant *steps = field_list(answer, "steps");
 
     if (g_variant_n_children(steps) > 0) {
@@ -534,5 +554,7 @@ void memory_open(App *app, int screen, int index)
     g_snprintf(number, sizeof number, "%d", app->number);
     g_snprintf(screen_text, sizeof screen_text, "%d", screen);
     g_snprintf(index_text, sizeof index_text, "%d", index);
-    engine_ask(app->engine, got_trace, app, NULL, "trace", app->course, number, screen_text, index_text, NULL);
+    Trace *trace = g_new(Trace, 1);
+    *trace = (Trace){ app, g_object_ref(gtk_widget_get_first_child(app->content)) };
+    engine_ask(app->engine, got_trace, trace, trace_free, "trace", app->course, number, screen_text, index_text, NULL);
 }

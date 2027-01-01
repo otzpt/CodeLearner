@@ -349,6 +349,7 @@ static void add_quiz(GtkWidget *box, GVariant *block)
 
 struct Exercise {
     App *app;
+    guint id;               /* a page built again has another one */
     GVariant *block;
     char *course, *number, *screen, *index;
     GtkWidget *editor, *path, *result, *check;
@@ -387,6 +388,7 @@ static char *exercise_text(struct Exercise *exercise)
  * the student may leave the exercise before the answer comes. */
 typedef struct {
     App *app;
+    guint exercise;
     char *course, *number, *screen, *index, *text;
     gboolean then_check;
 } Save;
@@ -407,17 +409,16 @@ static Save *save_copy(const Save *save)
 {
     Save *copy = g_new(Save, 1);
 
-    *copy = (Save){ save->app, g_strdup(save->course), g_strdup(save->number), g_strdup(save->screen),
+    *copy = (Save){ save->app, save->exercise, g_strdup(save->course), g_strdup(save->number), g_strdup(save->screen),
                     g_strdup(save->index), g_strdup(save->text), save->then_check };
     return copy;
 }
 
-static gboolean still_open(App *app, const char *course, const char *number, const char *screen, const char *index)
+/* An answer may come after the page is gone, or was built again with a new
+ * editor that has not read the file yet. */
+static gboolean still_open(App *app, guint exercise)
 {
-    struct Exercise *open = app->exercise;
-
-    return open != NULL && strcmp(open->course, course) == 0 && strcmp(open->number, number) == 0 &&
-           strcmp(open->screen, screen) == 0 && strcmp(open->index, index) == 0;
+    return app->exercise != NULL && app->exercise->id == exercise;
 }
 
 static void got_check(GVariant *answer, gpointer data);
@@ -437,7 +438,7 @@ static void conflict_answered(GtkDialog *dialog, int answer, gpointer data)
     save->app->asking = FALSE;
     if (answer == GTK_RESPONSE_ACCEPT) {
         send_save(save_copy(save), "force");
-    } else if (still_open(save->app, save->course, save->number, save->screen, save->index)) {
+    } else if (still_open(save->app, save->exercise)) {
         g_clear_pointer(&save->app->exercise->stored, g_free);
         lesson_reload_file(save->app);
     }
@@ -477,7 +478,7 @@ static void got_save(GVariant *answer, gpointer data)
 
     if (field_true(answer, "conflict")) {
         ask_which(save);
-        if (still_open(app, save->course, save->number, save->screen, save->index)) {
+        if (still_open(app, save->exercise)) {
             gtk_widget_set_sensitive(app->exercise->check, TRUE);
         }
         return;
@@ -486,7 +487,8 @@ static void got_save(GVariant *answer, gpointer data)
         gtk_window_destroy(app->window);
         return;
     }
-    if (!still_open(app, save->course, save->number, save->screen, save->index)) {
+    if (!still_open(app, save->exercise)) {
+        lesson_reload_file(app);    /* in case the open one shows this file */
         return;
     }
     g_free(app->exercise->stored);
@@ -511,7 +513,7 @@ static void save_exercise(struct Exercise *exercise, gboolean then_check)
     if (then_check || strcmp(text, exercise->stored) != 0) {
         Save *save = g_new(Save, 1);
 
-        *save = (Save){ exercise->app, g_strdup(exercise->course), g_strdup(exercise->number),
+        *save = (Save){ exercise->app, exercise->id, g_strdup(exercise->course), g_strdup(exercise->number),
                         g_strdup(exercise->screen), g_strdup(exercise->index), g_strdup(text), then_check };
         send_save(save, "");
     }
@@ -543,7 +545,7 @@ static void got_file(GVariant *answer, gpointer data)
     Run *where = data;
     App *app = where->app;
 
-    if (!still_open(app, where->course, where->number, where->screen, where->index)) {
+    if (app->exercise == NULL || where->box != app->exercise->editor) {
         return;
     }
     struct Exercise *exercise = app->exercise;
@@ -552,7 +554,7 @@ static void got_file(GVariant *answer, gpointer data)
     gboolean first = exercise->stored == NULL;
 
     if (exercise->stored != NULL && strcmp(here, exercise->stored) != 0 && strcmp(text, exercise->stored) != 0) {
-        Save save = { app, exercise->course, exercise->number, exercise->screen, exercise->index, here, FALSE };
+        Save save = { app, exercise->id, exercise->course, exercise->number, exercise->screen, exercise->index, here, FALSE };
         ask_which(&save);
     } else if (strcmp(here, text) != 0 && (exercise->stored == NULL || strcmp(text, exercise->stored) != 0)) {
         gtk_text_buffer_begin_irreversible_action(exercise->buffer);
@@ -570,6 +572,7 @@ static void got_file(GVariant *answer, gpointer data)
     if (first) {
         GtkTextIter start;
 
+        gtk_widget_set_sensitive(exercise->editor, TRUE);
         gtk_text_buffer_get_start_iter(exercise->buffer, &start);
         gtk_text_buffer_place_cursor(exercise->buffer, &start);
         gtk_widget_grab_focus(g_object_get_data(G_OBJECT(exercise->editor), "view"));
@@ -665,7 +668,7 @@ static void got_check(GVariant *answer, gpointer data)
     if (field_true(answer, "passed")) {
         app_refresh_sidebar(app);
     }
-    if (!still_open(app, check->course, check->number, check->screen, check->index)) {
+    if (!still_open(app, check->exercise)) {
         return;
     }
     GtkWidget *box = app->exercise->result;
@@ -772,7 +775,10 @@ static void add_exercise(App *app, GtkWidget *box, GVariant *block, int index)
     }
 
     struct Exercise *exercise = g_new0(struct Exercise, 1);
+    static guint last_id;
+
     exercise->app = app;
+    exercise->id = ++last_id;
     exercise->block = g_variant_ref(block);
     exercise->course = g_strdup(app->course);
     exercise->number = g_strdup_printf("%d", app->number);
@@ -785,6 +791,7 @@ static void add_exercise(App *app, GtkWidget *box, GVariant *block, int index)
     gtk_scrolled_window_set_min_content_height(scroller, 260);
     gtk_scrolled_window_set_max_content_height(scroller, 520);
     gtk_scrolled_window_set_propagate_natural_height(scroller, TRUE);
+    gtk_widget_set_sensitive(exercise->editor, FALSE);      /* until the file is in it */
     add(box, exercise->editor);
     exercise->path = add_text(box, "", "small");
 

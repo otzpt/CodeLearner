@@ -226,6 +226,9 @@ static void apply_style(App *app)
     if (contrast(&app->accent, &app->page) < 3) {
         app->accent = app->text;
     }
+    char *focus = gdk_rgba_to_string(&app->accent);
+    g_string_append_printf(css, "@define-color cl_focus %s;\n", focus);
+    g_free(focus);
 
     g_string_append_printf(css, "window.codelearner { font-size: %dpt; %s%s%s }\n", settings->text_size,
                            settings->font[0] != '\0' ? "font-family: \"" : "", settings->font, settings->font[0] != '\0' ? "\";" : "");
