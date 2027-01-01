@@ -167,7 +167,9 @@ def leave_during_a_trace():
     window.wait_for('engine > {"course": <"c">')
     window.keys("Right", held="Alt_L")
     window.wait_for('engine > {"warnings"')
-    window.click(386, 461)      # See the memory
+    for y in range(400, 540, 12):       # See the memory: fonts change its place
+        if 'engine < ["trace"' not in window.log.read_text():
+            window.click(330, y)
     window.wait_for('engine < ["trace"')
     window.click(70, 82)        # All courses
     window.wait_for('"steps": ', seconds=40)
