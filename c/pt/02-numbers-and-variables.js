@@ -1,0 +1,22 @@
+module.exports = {
+  source: "f59514000abc",
+  texts: [
+    "Uma variável é uma caixa com nome para um valor. Em C, cada caixa tem um tipo fixo, escrito antes do nome. int guarda números inteiros:",
+    "%d no texto do printf é um espaço para um número inteiro. Os valores depois do texto preenchem os espaços, por ordem.",
+    "double guarda números decimais, e o seu espaço é %f. %.2f mostra duas casas decimais:",
+    "Os decimais nem sempre são exatos dentro de um computador. Para dinheiro, conta cêntimos inteiros num int.",
+    "Aqui está a surpresa. Dividir um int por outro dá um int: os decimais são deitados fora, não arredondados. % dá o resto:",
+    "Escrever 7.0 faz dele um double, por isso a divisão mantém os decimais.",
+    "Quanto é 9 / 4 quando os dois são int?",
+    "2.25",
+    "2",
+    "3",
+    "A divisão de int perde os decimais: 2.25 passa a 2.",
+    "Uma variável pode receber um valor novo com =, que quer dizer \"guarda\", não \"é igual a\". O tipo continua o mesmo. O compilador avisa de muitos deslizes, como o espaço errado no printf:",
+    "%d esperava um int mas recebeu um double, por isso o que mostra é lixo. Lê todos os avisos: a maioria são erros a sério.",
+    "int para números inteiros (%d), double para decimais (%f). int / int perde os decimais.",
+    "Cria um int price = 20 e um int quantity = 3. Mostra price vezes quantity. Depois mostra 17 a dividir por 5 como int, e como double com uma casa decimal.",
+    "printf(\"%d\\n\", price * quantity);",
+    "Para o decimal, escreve 17.0 / 5 e mostra-o com %.1f.",
+  ],
+};

@@ -1,0 +1,23 @@
+module.exports = {
+  source: "9d1a65107a06",
+  texts: [
+    "Todos os programadores veem erros o dia todo. O que importa é lê-los. Uma mensagem de erro tem um tipo, uma descrição e um número de linha:",
+    "ReferenceError: totl is not defined, na linha 2. O nome está mal escrito. O curso explica o tipo por baixo, mas a própria mensagem já diz quase tudo.",
+    "Os três tipos que mais vais encontrar:",
+    "ReferenceError: um nome que não existe (muitas vezes um erro de escrita).\nTypeError: um valor usado de uma forma que ele não permite.\nSyntaxError: código escrito de uma forma que o JavaScript não consegue ler, como um parêntese em falta. O Node encontra estes antes de correr seja o que for.",
+    "price guarda um número, e price() tentou corrê-lo como se fosse uma função. \"is not a function\" (não é uma função) quer dizer exatamente isso.",
+    "O outro TypeError que vais encontrar a toda a hora:",
+    "Ler uma propriedade de undefined é o TypeError mais comum. Normalmente, algo que esperavas que existisse nunca recebeu um valor.",
+    "Às vezes um erro é esperado, e o programa deve continuar em vez de parar. try corre código; se ele der um erro, catch recebe-o e corre em vez dele:",
+    "Assim que acontece um erro dentro do try, o JavaScript salta logo para o catch, sem fazer o resto do try. error.message tem a descrição.",
+    "Num bloco try, acontece um erro na segunda de quatro linhas. As linhas 3 e 4 correm?",
+    "sim",
+    "não",
+    "O erro salta logo para o catch; o resto do try não corre.",
+    "O teu próprio código pode dar um erro com throw, para recusar algo que não faz sentido:",
+    "Lê o tipo do erro, a mensagem e o número da linha antes de mudares seja o que for.",
+    "Escreve divide(a, b), que lança (throw) um Error com a mensagem \"cannot divide by 0\" quando b é 0, e senão devolve a / b. Dentro de um só try, mostra divide(10, 2) e depois divide(1, 0). No catch, mostra \"Error: \" seguido da mensagem. Depois do try/catch, mostra \"done\".",
+    "if (b === 0) { throw new Error(\"cannot divide by 0\"); }",
+    "catch (error) { console.log(\"Error: \" + error.message); }",
+  ],
+};

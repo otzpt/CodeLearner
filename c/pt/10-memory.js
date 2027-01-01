@@ -1,0 +1,20 @@
+module.exports = {
+  source: "a8267ebcdcb7",
+  texts: [
+    "O tamanho de um array fica fixo quando escreves o programa. Quando só sabes o tamanho com o programa a correr, pede memória com malloc, de stdlib.h. Devolve um ponteiro para esse número de bytes, ou NULL se não houver:",
+    "count * sizeof(int) é espaço para count ints. O ponteiro usa-se depois exatamente como um array.",
+    "A memória do malloc é tua até a devolveres com free. Cada malloc precisa de exatamente um free quando acabares:",
+    "- Se te esqueceres do free, a memória fica perdida até o programa acabar (uma fuga de memória).\n- Se fizeres free duas vezes, ou usares a memória depois do free, o programa pode rebentar ou estragar dados sem avisar.",
+    "Depois do free, o ponteiro ainda guarda o endereço antigo, mas não pode ser usado. Pô-lo a NULL torna um erro mais fácil de ver.",
+    "De quantos free precisa um malloc?",
+    "nenhum",
+    "exatamente um",
+    "um por cada valor guardado",
+    "Um free devolve o bloco inteiro que o malloc deu.",
+    "realloc faz um bloco maior (ou menor), mantendo o que lá estava. Pode mudar o bloco de sítio, por isso usa o ponteiro que ele devolve:",
+    "Compara o malloc com NULL. Um free por malloc. Nunca uses memória depois de a libertares.",
+    "Pergunta \"How many? \" e lê uma quantidade n. Usa malloc para n ints, põe na posição i o valor (i + 1) * 10, mostra-os todos numa linha separados por espaços, e depois liberta a memória.",
+    "int *values = malloc(n * sizeof(int)); e verifica que não é NULL.",
+    "Mostra cada um com printf(\"%d\", ...), um espaço entre eles (não depois do último), e depois \"\\n\".",
+  ],
+};

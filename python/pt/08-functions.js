@@ -1,0 +1,20 @@
+module.exports = {
+  source: "500d3f77a989",
+  texts: [
+    "Uma função é um bloco de código com um nome. Defines-a uma vez com def e corre-la quando quiseres, escrevendo o nome e ( ):",
+    "Definir a função não a corre. Só greet() a corre, uma vez por cada vez que o escreves.",
+    "Uma função pode receber valores com que trabalhar, chamados parâmetros. Vão entre ( ), separados por vírgulas:",
+    "Dentro da função, name e mood guardam o que foi passado dessa vez, pela mesma ordem.",
+    "return manda um valor de volta para onde a função foi chamada, para o poderes guardar ou usar em mais código:",
+    "print só mostra um valor no ecrã. return entrega-o de volta ao programa. Uma função sem return devolve None, a palavra do Python para \"nada\".",
+    "Queres usar mais tarde o resultado de uma função numa conta. O que deve fazer a função?",
+    "mostrar o resultado com print",
+    "devolver o resultado com return",
+    "Só o return entrega o valor ao teu código.",
+    "Um parâmetro pode ter um valor por omissão, usado quando quem chama não o dá:",
+    "Uma função só corre quando é chamada com (). Usa return quando quem chama precisa do resultado.",
+    "Escreve uma função area(width, height) que devolve width vezes height. Mostra area(3, 4) e area(10, 2). Depois escreve is_even(n), que devolve True para números pares, e mostra is_even(7).",
+    "def area(width, height):\n    return width * height",
+    "is_even devolve n % 2 == 0.",
+  ],
+};

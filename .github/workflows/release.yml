@@ -197,7 +197,7 @@ jobs:
           for course in $COURSES; do
             mkdir -p "$out/$course"
             cp "$course/learn.js" "$course/course.js" "$out/$course/"
-            cp -r "$course/lessons" "$out/$course/"
+            cp -r "$course/lessons" "$course/pt" "$out/$course/"
           done
           # Files a course needs beyond its lessons: the C course's terminal,
           # the Arduino core stand-in and the MicroPython board stand-in.
@@ -252,6 +252,8 @@ jobs:
           out=$(printf '1\n\n\n\nm\nq\n' | CODELEARNER_PRACTICE_DIR="$RUNNER_TEMP/bundle-practice" timeout 60 node "$RUNNER_TEMP/bundle/codelearner-linux-x86_64/arduino/learn.js")
           grep -q "ARDUINO FROM ZERO" <<<"$out" || { echo "::error::the bundled Arduino course did not start"; exit 1; }
           grep -q "Output:" <<<"$out" || { echo "::error::the bundled Arduino course ran no example"; echo "$out" | tail -20; exit 1; }
+          out=$(printf '1\nm\nq\n' | CODELEARNER_LANG=pt-pt CODELEARNER_PRACTICE_DIR="$RUNNER_TEMP/bundle-pt" timeout 60 node "$RUNNER_TEMP/bundle/codelearner-linux-x86_64/python/learn.js")
+          grep -q "Um programa é uma lista" <<<"$out" || { echo "::error::the bundle has no Portuguese lessons"; exit 1; }
 
       - name: Check the desktop entry (Linux)
         if: runner.os == 'Linux'

@@ -1,0 +1,20 @@
+module.exports = {
+  source: "bad83d4ad8e9",
+  texts: [
+    "Todos os programadores veem erros o dia todo. O que importa é lê-los. O relatório de erro do Python chama-se traceback. Lê-o a partir do fundo: a última linha tem o tipo e a descrição, e as linhas por cima dizem onde:",
+    "NameError: name 'totl' is not defined, na linha 2. O nome está mal escrito. O Python muitas vezes até sugere o certo.",
+    "Os tipos que mais vais encontrar:",
+    "NameError: um nome que não existe (muitas vezes um erro de escrita).\nTypeError: um valor usado de uma forma que o seu tipo não permite.\nValueError: o tipo certo com um valor que não faz sentido.\nIndexError e KeyError: uma posição ou chave que não existe.\nSyntaxError e IndentationError: código que o Python não consegue ler.",
+    "Às vezes um erro é esperado, e o programa deve continuar em vez de parar. try corre código; se ele der um erro, except apanha-o e corre em vez dele:",
+    "Assim que acontece um erro dentro do try, o Python salta logo para o except, sem fazer o resto do try. Diz o tipo de erro que esperas, para os outros enganos continuarem a aparecer.",
+    "Num bloco try, acontece um erro na segunda de quatro linhas. As linhas 3 e 4 correm?",
+    "sim",
+    "não",
+    "O erro salta logo para o except; o resto do try não corre.",
+    "O teu próprio código pode dar um erro, com raise, para recusar algo que não faz sentido:",
+    "Lê um traceback a partir do fundo: tipo, mensagem, e depois a linha.",
+    "Escreve divide(a, b), que dá um ValueError com a mensagem \"cannot divide by 0\" quando b é 0, e senão devolve a / b. Dentro de um só try, mostra divide(10, 2) e depois divide(1, 0). No except, mostra \"Error:\" seguido da mensagem. Depois dele, mostra \"done\".",
+    "if b == 0:\n    raise ValueError(\"cannot divide by 0\")",
+    "except ValueError as error:\n    print(\"Error:\", error)",
+  ],
+};

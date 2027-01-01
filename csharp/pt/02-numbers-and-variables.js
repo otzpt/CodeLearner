@@ -1,0 +1,20 @@
+module.exports = {
+  source: "ec514559ac3e",
+  texts: [
+    "Uma variável é uma caixa com nome para um valor. Cada caixa tem um tipo fixo, escrito antes do nome. int guarda números inteiros, double guarda números com decimais:",
+    "= quer dizer \"guarda isto\", não \"é igual a\". Uma variável pode receber um valor novo mais tarde, mas nunca de outro tipo.",
+    "Aqui está a surpresa. Dividir um int por outro dá um int: os decimais são deitados fora, não arredondados. % dá o resto:",
+    "Escrever 7.0 faz dele um double, por isso a divisão mantém os decimais.",
+    "Quanto é 9 / 4 quando os dois são int?",
+    "2.25",
+    "2",
+    "3",
+    "A divisão de int perde os decimais.",
+    "Um valor com decimais não cabe numa caixa int. O C# recusa, em vez de cortar os decimais sem dizer nada:",
+    "const faz um valor que nunca pode mudar: const int Days = 7; x += 5 é uma forma curta de x = x + 5, e x++ soma 1. var deixa o C# descobrir o tipo pelo valor: var count = 3; é um int.",
+    "int para números inteiros, double para decimais. int / int perde os decimais.",
+    "Cria int price = 20 e int quantity = 3. Mostra price vezes quantity. Depois mostra 17 a dividir por 5 como int, e 17.0 a dividir por 5.",
+    "Console.WriteLine(price * quantity);",
+    "17 / 5 perde os decimais; 17.0 / 5 mantém-nos.",
+  ],
+};

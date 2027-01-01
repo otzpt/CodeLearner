@@ -1,0 +1,21 @@
+module.exports = {
+  source: "97e1c7884cd7",
+  texts: [
+    "Um array guarda muitos valores por ordem, numa só variável. Escreve os valores entre [ ], separados por vírgulas. .length é quantos são, e cada valor tem uma posição, a começar em 0, tal como os carateres de uma string:",
+    "Não há nada na posição 3, por isso recebes undefined, que quer dizer \"aqui não há valor\". Não é um erro, o que o torna fácil de não ver.",
+    "push junta um valor ao fim. Também podes substituir um valor pela sua posição:",
+    "Isto funciona mesmo sendo list um const. const só impede que o nome list passe a apontar para outro array; o conteúdo do array pode mudar na mesma.",
+    "for...of passa por um array um valor de cada vez. Também há for...in, que parece quase igual mas dá as posições, como strings, a começar em \"0\":",
+    "for (const x in [\"a\", \"b\"]) console.log(x);  O que é mostrado primeiro?",
+    "a",
+    "0",
+    "1",
+    "in dá as posições, e as posições começam em 0. of daria \"a\".",
+    "sort() ordena um array, mas compara tudo como texto, até os números. Para ordenar números, dá ao sort uma pequena regra; a lição 8 explica como isto funciona:",
+    "Como texto, \"10\" vem antes de \"9\" porque \"1\" vem antes de \"9\". A regra (a, b) => a - b faz com que os compare como números.",
+    "As posições começam em 0. for...of dá valores, for...in dá posições. sort() ordena como texto.",
+    "Cria um array com \"rice\", \"beans\", \"oil\". Junta \"salt\" ao fim. Mostra quantos valores há, e depois mostra cada um na sua linha, a começar por \"- \".",
+    "push junta o salt. .length dá a quantidade.",
+    "for (const item of list) { console.log(\"- \" + item); }",
+  ],
+};

@@ -1,0 +1,20 @@
+module.exports = {
+  source: "1e93136916d1",
+  texts: [
+    "Guardar tem dois passos. git add escolhe que mudanças entram na próxima fotografia; chama-se a isso staging. git commit guarda as mudanças escolhidas, com uma mensagem a dizer o que fizeste:",
+    "A quer dizer acrescentado ao stage. Depois do commit, o status não mostra nada: todas as mudanças estão guardadas.",
+    "Muda um ficheiro guardado e o status mostra-o como modificado (M). Tem de ser acrescentado outra vez antes do próximo commit:",
+    ">> junta uma linha ao fim de um ficheiro, enquanto > o substituía. git log mostra a lista dos commits, do mais novo para o mais antigo.",
+    "Há dois passos para poderes escolher o que vai junto. Muda dois ficheiros, faz add só de um, e só esse fica guardado:",
+    "git add . põe no stage todas as mudanças da pasta de uma vez.",
+    "Mudaste um ficheiro mas não fizeste git add. O que guarda git commit?",
+    "a mudança",
+    "nada de novo desse ficheiro",
+    "Só as mudanças que estão no stage entram num commit.",
+    "Um commit sem nada no stage é recusado:",
+    "git add para pôr no stage, git commit -m \"message\" para guardar. Escreve mensagens que digam o que mudou.",
+    "Num repositório novo, faz poem.txt com a linha \"roses\", e guarda-o num commit com a mensagem \"First line\". Depois junta-lhe a linha \"violets\" e faz um commit com \"Second line\". No fim, mostra as mensagens com git log --format=\"%s\".",
+    "echo \"roses\" > poem.txt, git add poem.txt, git commit -q -m \"First line\"",
+    "echo \"violets\" >> poem.txt, e depois add e commit outra vez.",
+  ],
+};

@@ -1,0 +1,22 @@
+module.exports = {
+  source: "41ca469776b4",
+  texts: [
+    "Um array guarda um número fixo de valores de um só tipo, lado a lado. O tamanho vai entre [ ] quando é criado. Cada valor tem uma posição, e a contagem começa em 0:",
+    "Por isso, um array de 3 tem as posições 0, 1 e 2. Não há posição 3.",
+    "Um ciclo for passa por todas as posições. Guarda o tamanho num só sítio, para o ciclo e o array não poderem discordar:",
+    "#define COUNT 4 faz COUNT valer 4 em todo o ficheiro. i < COUNT para na última posição que existe, a 3.",
+    "O C não verifica as posições por ti. Ler scores[3] num array de 3 valores lê a memória que vier a seguir, e escrever lá pode estragar outras variáveis ou rebentar o programa. Pode até parecer que funciona, o que é pior. O compilador às vezes avisa, mas nem sempre.",
+    "Este curso não corre código assim: o que ele faz não está definido, por isso o resultado não te diz nada. A lição 13 mostra uma ferramenta que o apanha.",
+    "Um array é criado com int a[5]. Qual é a última posição válida?",
+    "5",
+    "4",
+    "6",
+    "As posições vão de 0 a tamanho - 1.",
+    "sizeof dá o tamanho em bytes. Dividir o tamanho do array todo pelo tamanho de um valor dá quantos valores ele tem:",
+    "Deixar os [ ] vazios faz o compilador contar os valores. Este truque com sizeof só funciona onde o array foi criado, não dentro de uma função a que foi passado.",
+    "As posições vão de 0 a tamanho - 1, e o C não te impede de passar do fim.",
+    "Cria um array de int com os valores 4, 8, 15, 16, 23, 42. Mostra o primeiro e o último valor numa linha, separados por um espaço, depois mostra o maior valor e o total.",
+    "A última posição é count - 1.",
+    "Começa largest com o primeiro valor; num ciclo, troca-o quando aparecer um maior.",
+  ],
+};

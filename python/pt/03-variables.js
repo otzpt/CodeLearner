@@ -1,0 +1,21 @@
+module.exports = {
+  source: "d44b888ce95c",
+  texts: [
+    "Uma variável é um nome que guarda um valor, para o poderes usar mais tarde. Pensa numa caixa com uma etiqueta. Crias uma com um nome, = e o valor:",
+    "Aqui, = não quer dizer \"igual\" como na matemática. Quer dizer \"põe este valor na caixa\". A partir daí, o nome age vale 25.",
+    "Dar um valor novo a uma variável substitui o antigo:",
+    "score = score + 5 parece estranho ao início. Lê da direita para a esquerda: pega em score (10), soma 5, põe o resultado (15) de volta em score. score += 5 é uma forma mais curta de escrever o mesmo.",
+    "Uma variável pode guardar qualquer tipo de valor, e pode até mudar de tipo. type() mostra o que ela guarda neste momento:",
+    "Depois de x = 3 e de x = x * 2, quanto vale x?",
+    "3",
+    "6",
+    "x * 2",
+    "x * 2 é calculado (6) e guardado de volta em x.",
+    "Os nomes podem ter letras, algarismos e _, mas não podem começar por um algarismo nem ter espaços. Quando um nome tem várias palavras, o costume é juntá-las com _: total_price, first_name.",
+    "As maiúsculas contam. total e Total são dois nomes diferentes. Usar um nome que nunca recebeu um valor é um erro:",
+    "A maioria dos erros de quem começa é um nome escrito de duas formas diferentes. Lê o nome na mensagem de erro letra a letra.",
+    "Cria uma variável price com o valor 20 e uma variável quantity com o valor 3. Mostra price vezes quantity. Depois muda price para 25 e mostra outra vez price vezes quantity.",
+    "Duas linhas: price = 20 e quantity = 3.",
+    "Depois do primeiro print, escreve price = 25 e mostra outra vez.",
+  ],
+};

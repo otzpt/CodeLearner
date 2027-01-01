@@ -1,0 +1,21 @@
+module.exports = {
+  source: "d66be6a743c9",
+  texts: [
+    "Numa árvore binária de pesquisa, cada nó tem dois ponteiros. Tudo o que é menor está à esquerda, tudo o que é maior à direita:",
+    "        50\n       /  \\\n     30    70\n    /  \\\n  20    40",
+    "Para encontrar o 40: é menor do que 50, vai para a esquerda; maior do que 30, vai para a direita; lá está ele. Cada passo põe de parte um dos lados. Precisa de recursão (lição 22), porque cada lado também é uma árvore.",
+    "Onde ficava o 60 nesta árvore?",
+    "à direita do 40",
+    "à esquerda do 70",
+    "à direita do 70",
+    "Maior do que 50, por isso à direita; menor do que 70, por isso à esquerda dele.",
+    "insert desce até encontrar um lugar vazio, NULL, e põe lá o nó. Mostrar a esquerda, depois o nó, depois a direita dá os valores por ordem:",
+    "calloc é um malloc que também põe todos os bytes a 0, por isso left e right começam como NULL. Um valor que já lá está não é acrescentado outra vez.",
+    "Para libertar uma árvore, liberta os dois lados antes do próprio nó, senão perdes o caminho para eles. height conta os níveis:",
+    "A armadilha é esta. Os valores que chegam já ordenados vão todos para a direita, e a árvore passa a ser uma lista: 7 níveis para 7 valores. Os programas a sério usam árvores que se reequilibram sozinhas; uma red-black tree é uma delas.",
+    "Menor à esquerda, maior à direita. Esquerda, nó, direita é a ordem certa. Liberta primeiro os lados.",
+    "Lê números inteiros até 0 e põe-nos numa árvore binária de pesquisa. Mostra-os por ordem numa linha, com um espaço depois de cada um, e depois o menor, o maior e quantos diferentes há. Liberta a árvore. Se não houver nenhum, mostra só \"empty\".",
+    "O menor está o mais à esquerda possível; o maior, o mais à direita possível.",
+    "count(tree) é 0 para NULL, senão 1 + count(left) + count(right).",
+  ],
+};

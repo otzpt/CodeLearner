@@ -1,0 +1,22 @@
+module.exports = {
+  source: "4b3c1b6f1837",
+  texts: [
+    "Uma função pode chamar-se a si própria, com uma versão mais pequena do mesmo problema. Isto é recursão. Precisa de um caso que para, chamado caso base:",
+    "sum_to(4) é 4 + sum_to(3), que é 4 + 3 + sum_to(2), e por aí abaixo até sum_to(0), que é 0. Cada chamada tem o seu próprio n.",
+    "Para veres as chamadas, mostra algo à entrada e à saída. O printf depois da chamada só corre quando a chamada de dentro tiver acabado:",
+    "As chamadas esperam umas em cima das outras, e a última a entrar é a primeira a sair. A memória onde esperam chama-se stack.",
+    "A stack é pequena, muitas vezes 8 MB. Se nunca se chega ao caso base, as chamadas acumulam-se até ela ficar cheia, e o programa rebenta. Aqui, n passa por 5, 3, 1, -1 e salta por cima do 0:",
+    "if (n <= 0) para com qualquer número. Pergunta em cada função recursiva: todos os inícios chegam ao caso base?",
+    "O que tem de ter cada função recursiva?",
+    "um ciclo",
+    "um caso em que não se chama a si própria",
+    "uma variável global",
+    "Sem ele, as chamadas nunca param.",
+    "Para uma soma, um ciclo é mais simples e gasta menos memória. A recursão vale a pena quando um problema se divide em outros mais pequenos do mesmo tipo. Aqui, x elevado a n é o quadrado de x elevado a n / 2, por isso 2 elevado a 30 precisa de 6 chamadas em vez de 30:",
+    "long long é um número inteiro de pelo menos 64 bits, mostrado com %lld.",
+    "Primeiro o caso base. Cada chamada tem de ficar mais perto dele.",
+    "Sem nenhum ciclo: escreve void print_binary(unsigned int n), que mostra n em binário, sem zeros à frente, e int digit_sum(unsigned int n), que soma os algarismos decimais. Pergunta \"Number? \" e mostra os dois.",
+    "O último algarismo binário é n % 2; os que vêm antes são os de n / 2. Mostra primeiro os que vêm antes.",
+    "Chama-te a ti própria só se n > 1, e depois mostra n % 2. Assim o 0 também fica certo.",
+  ],
+};

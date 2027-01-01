@@ -1,0 +1,20 @@
+module.exports = {
+  source: "6b7653683406",
+  texts: [
+    "Uma comparação é verdadeira ou falsa. Em C, verdadeiro é 1 e falso é 0:",
+    "== quer dizer \"é igual a\" e != quer dizer \"não é igual a\". Um só = guarda um valor.",
+    "if corre um bloco só quando a condição é verdadeira. A condição vai entre ( ), o bloco entre { }. else if verifica outra condição; else corre quando nenhuma foi verdadeira:",
+    "O C verifica de cima para baixo e corre só o primeiro bloco cuja condição é verdadeira.",
+    "&& quer dizer \"e\": as duas têm de ser verdadeiras. || quer dizer \"ou\": pelo menos uma. ! quer dizer \"não\":",
+    "O que mostra printf(\"%d\", 3 > 1 && 2 > 5)?",
+    "1",
+    "0",
+    "&& precisa das duas: 2 > 5 é falso, por isso tudo é 0.",
+    "Um deslize comum: = em vez de == dentro do if. Guarda o valor e depois testa-o. O compilador avisa, e o programa faz a coisa errada:",
+    "x = 0 guardou 0 em x, e 0 conta como falso, por isso o bloco foi saltado. Nada foi comparado.",
+    "Dentro do if, compara com ==. Um só = muda a variável.",
+    "Cria int points = 64. Mostra \"great\" se points for 80 ou mais, \"good\" se for 50 ou mais, e \"try again\" nos outros casos. Depois mostra 1 se points for par e 0 se não for.",
+    "if / else if / else, verificando primeiro o 80.",
+    "printf(\"%d\\n\", points % 2 == 0);",
+  ],
+};

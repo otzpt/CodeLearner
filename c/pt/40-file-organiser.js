@@ -1,0 +1,22 @@
+module.exports = {
+  source: "20f50284359b",
+  texts: [
+    "O programa percorre uma pasta e move cada ficheiro para uma pasta com o nome da sua extensão: cat.png vai para png/cat.png. Usa pastas e stat (35), texto (15), qsort (17) e erros (32).",
+    "Este é o primeiro programa do curso que podia destruir algo teu. Por isso, decide os casos perigosos antes de escreveres código:",
+    "- Já lá está um ficheiro com o mesmo nome.\n- Um nome sem extensão, como README.\n- Um ficheiro escondido, como .hidden: o ponto não é uma extensão.\n- Uma pasta cujo nome tem um ponto.\n- Um nome tão comprido que o caminho é cortado.",
+    "Para cada um: na dúvida, deixa o ficheiro onde está e di-lo.",
+    "rename move um ficheiro para outro caminho. A armadilha: se já lá estiver um ficheiro, é substituído, sem uma pergunta e sem volta atrás:",
+    "\"important\" desapareceu. Vê primeiro: access(path, F_OK) == 0, de unistd.h, quer dizer que há lá alguma coisa. rename também não consegue mover entre dois discos; falha, e errno é EXDEV.",
+    "As ferramentas a sério como esta têm um modo de ensaio: mostram o que fariam, e não fazem nada. Escreve primeiro essa parte. Quando a lista estiver certa, junta o rename.",
+    "Lê todos os nomes antes de começares a mover. Mover ficheiros enquanto readdir ainda está a percorrer a mesma pasta pode fazê-lo saltar alguns, ou dar alguns duas vezes.",
+    "Qual é a extensão de .hidden?",
+    "hidden",
+    "não tem nenhuma",
+    ".",
+    "Um ponto no início só quer dizer escondido. Procura o último ponto, e ignora-o se for o primeiro caráter.",
+    "Arruma \"inbox\". Percorre os seus ficheiros por ordem de nome (strcmp). Para cada ficheiro com uma extensão (depois do último ponto), cria a pasta se for preciso e move-o, mostrando \"name -> folder/name\". Se já lá houver algo com esse nome, mostra \"name: already there\" e deixa-o. Ignora pastas, ficheiros escondidos e nomes sem extensão. No fim, mostra quantos foram movidos. Nunca trabalhes fora de inbox.",
+    "mkdir falhar com errno == EEXIST está bem: a pasta já lá estava. Qualquer outro erro não está.",
+    "Para o usares numa pasta a sério, recebe o caminho de argv (lição 29), tira make_inbox, e faz do ensaio a forma normal de o correr: move ficheiros só quando --go é dado. Experimenta-o primeiro numa cópia de uma pasta.",
+    "Entre access e rename há um instante em que outro programa podia pôr lá um ficheiro. Para uma ferramenta que corres à mão, isso é aceitável. O Linux tem renameat2 com RENAME_NOREPLACE, que verifica e move num só passo.",
+  ],
+};

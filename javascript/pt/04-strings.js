@@ -1,0 +1,21 @@
+module.exports = {
+  source: "ddeb56f026ba",
+  texts: [
+    "Juntar texto com + funciona, mas fica confuso com muitos bocados. Uma template string é mais fácil: escreve-a entre acentos graves `, e põe qualquer valor dentro de ${ }:",
+    "O que está dentro de ${ } é calculado primeiro, até uma conta como age + 1.",
+    "Isto só funciona com acentos graves. Entre aspas normais, ${name} é só texto:",
+    "Que linha mostra Hi, Ana quando name é \"Ana\"?",
+    "console.log(\"Hi, ${name}\");",
+    "console.log(`Hi, ${name}`);",
+    "as duas",
+    "Só os acentos graves preenchem o ${ }.",
+    "As strings trazem ferramentas incluídas. Chegas a elas com um ponto depois da string:",
+    ".length é quantos carateres há. toUpperCase() e toLowerCase() dão uma cópia alterada; a própria word continua \"Hello\". includes(...) responde true ou false.",
+    "Cada caráter tem um número de posição, e a contagem começa em 0, não em 1. O primeiro caráter está na posição 0:",
+    "Por isso o último caráter está em length - 1. Uma palavra de 5 letras tem as posições 0 a 4. Esta contagem a partir de 0 volta a aparecer com as listas, na lição 7.",
+    "As posições começam em 0. A última é length - 1.",
+    "Cria const name = \"Bruno\". Usa uma template string para mostrar: Hello, Bruno! Your name has 5 letters. Depois mostra o nome em maiúsculas.",
+    "Entre acentos graves, ${name.length} dá o número de letras.",
+    "name.toUpperCase() dá as maiúsculas.",
+  ],
+};

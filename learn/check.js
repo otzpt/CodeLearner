@@ -12,6 +12,7 @@
 const path = require("node:path");
 const app = require("./app.js");
 const { loadCourse } = require("./main.js");
+const { problems } = require("./translation.js");
 
 let failed = 0;
 let checked = 0;
@@ -40,6 +41,7 @@ function checkRemember(course, lesson, name) {
 }
 
 function checkCourse(dir) {
+  if (app.PT) throw new Error("run check.js without CODELEARNER_LANG: it compares against the English text");
   const course = loadCourse(path.resolve(dir));
   const missing = course.unavailable && course.unavailable();
   if (missing) {
@@ -54,6 +56,9 @@ function checkCourse(dir) {
     ids.add(lesson.id);
     if (!lesson.titlePt || !lesson.recapPt || lesson.recapPt.length !== lesson.recap.length) {
       fail(name, "missing or uneven titlePt/recapPt");
+    }
+    if (lesson.translation) {
+      for (const problem of problems(lesson, lesson.translation)) fail(name, `pt: ${problem}`);
     }
     if (lesson.remember) checkRemember(course, lesson, name);
     lesson.screens.forEach((screen, s) => {

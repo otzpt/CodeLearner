@@ -1,0 +1,23 @@
+module.exports = {
+  source: "1b1427fbf8fb",
+  texts: [
+    "Um ciclo repete um bloco de código. O ciclo for usa-se quando sabes quantas vezes são:",
+    "As três partes entre ( ), separadas por pontos e vírgulas:",
+    "1. let i = 1  cria um contador, uma vez, no início.\n2. i <= 3  é verificado antes de cada volta; o ciclo para quando é falso.\n3. i++  corre depois de cada volta; soma 1 a i.",
+    "Mudas as partes e mudas a contagem. Começar em 0 com < em vez de <= é a forma mais comum de o escrever:",
+    "Corre na mesma 3 vezes, mas conta 0, 1, 2. Trocar < e <= é o erro mais comum nos ciclos: corre uma vez a mais ou a menos.",
+    "Quantas vezes corre for (let i = 1; i < 5; i++)?",
+    "4",
+    "5",
+    "6",
+    "i é 1, 2, 3, 4. Em 5, i < 5 é falso e o ciclo para.",
+    "Um ciclo serve muitas vezes para ir construindo um resultado. Cria uma variável antes do ciclo e muda-a lá dentro:",
+    "total passa por 0, 1, 3, 6, 10. O console.log está depois do } que fecha o ciclo, por isso só mostra uma vez, no fim.",
+    "while repete enquanto uma condição for verdadeira. Usa-o quando não sabes à partida quantas vezes são:",
+    "Se a condição nunca passar a falsa, o ciclo nunca para. Se o teu programa parecer congelado num terminal, Ctrl+C para-o.",
+    "Algo dentro de um ciclo while tem de mudar a condição, senão ele corre para sempre.",
+    "Mostra os números de 1 a 5, um por linha. Depois mostra a soma dos números de 1 a 100.",
+    "A primeira parte é um ciclo for a partir de 1 enquanto i <= 5.",
+    "Para a soma: let total = 0 antes de um segundo ciclo, total = total + i lá dentro, console.log(total) depois dele.",
+  ],
+};

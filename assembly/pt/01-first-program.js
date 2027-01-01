@@ -1,0 +1,20 @@
+module.exports = {
+  source: "b07a7f14e8a5",
+  texts: [
+    "O processador corre instruções muito simples: mover um número, somar dois números, saltar para outro sítio. Assembly são essas instruções escritas como palavras, uma por linha. Todas as outras linguagens acabam por ser transformadas nelas.",
+    "O NASM transforma o texto em código máquina, o ld faz dele um programa, e depois ele corre. Este curso é para Linux de 64 bits num processador x86-64:",
+    "Um programa não tem print. Para mostrar texto, pede ao sistema operativo, com uma instrução chamada syscall. Qual é o pedido, e os seus detalhes, vão primeiro em registos: pequenos espaços de armazenamento dentro do processador, com nomes como rax e rdi:",
+    "Linha a linha: section .data tem os dados do programa; message: é uma etiqueta, um nome para um sítio da memória, e db escreve os bytes de \"Hello!\" e 10, o caráter de linha nova. section .text tem as instruções; _start é onde o programa começa, e global torna-o visível para o ld. ; começa um comentário.",
+    "mov rax, 1 põe o número 1 no registo rax. Hello! mais a linha nova são 7 bytes, por isso rdx é 7.",
+    "Em mov rax, 60, em que sentido vai o valor?",
+    "de rax para 60",
+    "60 para rax",
+    "O destino vem primeiro: mov destino, origem.",
+    "Sem o pedido de saída no fim, o processador continua pelos bytes que vierem a seguir, e o programa rebenta:",
+    "Segmentation fault é o sistema operativo a parar um programa que mexeu em memória onde não devia. Em assembly é o erro mais comum.",
+    "mov destino, origem. Os valores vão em registos, e depois syscall. Acaba sempre com exit (rax 60).",
+    "Escreve um programa que mostra Ana numa linha e 2026 na seguinte, e depois sai. (No ficheiro, a rotina de ajuda print_int está no topo; ainda não precisas dela.)",
+    "Em section .data: text: db \"Ana\", 10, \"2026\", 10",
+    "São 9 bytes, por isso um só write com rdx = 9 mostra as duas linhas.",
+  ],
+};

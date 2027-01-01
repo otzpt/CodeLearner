@@ -1,0 +1,21 @@
+module.exports = {
+  source: "1bea36391e8e",
+  texts: [
+    "Comparar dois valores dá True (verdadeiro) ou False (falso). Estes dois valores chamam-se booleanos.",
+    "== quer dizer \"é igual a\" e != quer dizer \"não é igual a\". São dois carateres no ==: um só = guarda um valor, como viste nas variáveis.",
+    "if corre um bloco de código só quando uma condição é verdadeira. A linha acaba com dois pontos, e o bloco são as linhas recuadas por baixo. else corre quando é falsa, e elif verifica outra condição pelo meio:",
+    "O Python verifica de cima para baixo e corre só o primeiro bloco cuja condição é verdadeira. \"done\" não está recuado, por isso não faz parte do if e corre sempre.",
+    "O recuo não é decoração: é assim que o Python sabe que linhas pertencem ao if. O costume são quatro espaços. Um bloco sem nada recuado é um erro:",
+    "Como sabe o Python que linhas pertencem a um if?",
+    "pelos parênteses à volta delas",
+    "estão recuadas por baixo dele",
+    "acabam com dois pontos",
+    "O bloco são as linhas recuadas depois da linha que acaba em dois pontos.",
+    "and quer dizer que os dois lados têm de ser verdadeiros. or quer dizer que pelo menos um tem de ser. not troca True e False:",
+    "Números e strings também se podem comparar com ==, mas um número nunca é igual a um texto: 5 == \"5\" é False.",
+    "A linha do if acaba com dois pontos; o bloco é recuado. == compara, = guarda.",
+    "Cria points = 64. Mostra \"great\" se points for 80 ou mais, \"good\" se for 50 ou mais, e \"try again\" nos outros casos. Depois, numa linha nova, mostra se points é um número par (True ou False).",
+    "Usa if, elif e else, verificando primeiro o 80.",
+    "points % 2 == 0 é True para um número par.",
+  ],
+};

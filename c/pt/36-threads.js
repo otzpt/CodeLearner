@@ -1,0 +1,21 @@
+module.exports = {
+  source: "803ceb0d55cb",
+  texts: [
+    "Um processo pode fazer várias coisas ao mesmo tempo com threads. Depois de um fork, cada processo tem as suas variáveis; as threads partilham-nas todas. pthread_create arranca uma função numa thread nova, e pthread_join espera que ela acabe. Compila com -pthread:",
+    "A função recebe e dá um void *, por isso pode passar-se qualquer endereço. Aqui cada thread tem o seu próprio número, por isso nada corre mal.",
+    "A armadilha: duas threads a mudar a mesma variável. total++ são, na verdade, três passos: lê-la, somar 1, escrevê-la. Se as duas lerem 5, as duas escrevem 6, e perde-se um. Isto é uma race condition (corrida):",
+    "Volta atrás e à frente para o correres outra vez: o número muda. Pode até sair certo por sorte, e é por isso que estes erros chegam aos utilizadores. volatile não ajuda; só impede o compilador de esconder aqui o problema.",
+    "Não consegues excluir uma corrida correndo o programa muitas vezes. -fsanitize=thread encontra-a mesmo numa vez que correu bem. (Não se pode usar com -fsanitize=address.)",
+    "Um mutex é um cadeado que só uma thread de cada vez pode ter. As outras esperam em pthread_mutex_lock até ele ser aberto. Cada uso da variável partilhada fica entre lock e unlock:",
+    "Os cadeados custam tempo. Melhor ainda: deixa cada thread contar na sua própria variável, e soma-as depois do join. Um return entre lock e unlock deixa-o fechado, e a thread seguinte espera para sempre: um deadlock.",
+    "Duas threads só leem o mesmo array. Precisam de um cadeado?",
+    "sim, sempre",
+    "não, se ninguém o mudar",
+    "só para arrays grandes",
+    "Uma corrida precisa de pelo menos uma thread que escreve.",
+    "Partilhada, e pelo menos uma escreve: põe um cadeado em cada uso, ou não a partilhes.",
+    "Este programa tem uma corrida. Quatro threads somam cada uma uma parte de 1 a 1000, e a resposta tem de ser 500500. O verificador compila com -fsanitize=thread. Repara-o de forma a continuar a ser um programa com quatro threads.",
+    "Há duas variáveis partilhadas. Uma é total. Qual é a outra, que o main continua a mudar enquanto as threads a leem?",
+    "Dá a cada thread o endereço do seu próprio número, de um array int parts[4].",
+  ],
+};

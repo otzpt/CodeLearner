@@ -1,0 +1,22 @@
+module.exports = {
+  source: "d9e0646c96ba",
+  texts: [
+    "Num array, pôr um valor no início obriga a mover todos os outros. Uma lista ligada evita isso. Cada valor fica no seu próprio pedaço de memória, um nó, com um ponteiro para o nó seguinte. O último aponta para NULL:",
+    "Dentro da struct, o nome Node ainda não existe, por isso escreve-se struct Node. n = n->next passa ao nó seguinte.",
+    "Normalmente, cada nó vem do malloc. Pôr um à frente tem dois passos: o nó novo aponta para o antigo primeiro, e depois passa a ser o primeiro:",
+    "Uma lista vazia é só NULL. add_front devolve o novo primeiro nó, e quem a chama tem de o guardar.",
+    "Repara como é libertada: next é guardado antes do free. A armadilha é a versão curta, que lê um nó que acabou de ser devolvido:",
+    "n = n->next corre depois de free(n). Sem o sanitizer, muitas vezes parece funcionar, até ao dia em que não funciona.",
+    "Tirar um nó é fazer com que o anterior o salte. O primeiro nó não tem nenhum antes, por isso parece um caso especial. Um ponteiro para o ponteiro que leva ao nó resolve os dois:",
+    "link aponta primeiro para a própria list, e depois para o next de cada nó. *link = node->next muda aquele que for.",
+    "O que é lento numa lista ligada, comparado com o que ela faz bem?",
+    "pôr um valor à frente",
+    "chegar ao valor número 500",
+    "tirar o primeiro",
+    "Não há [500]: tens de passar primeiro por 499 nós.",
+    "Guarda next antes do free. O fim é NULL. Não percas o ponteiro para o primeiro nó.",
+    "Pergunta \"How many? \" e lê essa quantidade de números. Põe cada um numa lista ligada no seu lugar certo, para a lista estar sempre ordenada do menor para o maior. Mostra a lista numa linha, com \"->\" entre os valores, e depois liberta-a. Mostra \"empty\" se não houver nenhum.",
+    "Usa um Node **link que começa em &list. Avança-o enquanto *link não for NULL e (*link)->value for menor do que o valor novo.",
+    "Depois: node->next = *link; *link = node;",
+  ],
+};

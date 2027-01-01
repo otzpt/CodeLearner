@@ -1,0 +1,21 @@
+module.exports = {
+  source: "e5ac1c95bfaf",
+  texts: [
+    "Um ciclo repete um bloco de código. for com range repete-o um certo número de vezes, com um contador que muda em cada volta:",
+    "range(1, 4) conta 1, 2, 3. Para mesmo antes do número final, tal como uma fatia. É a surpresa mais comum nos ciclos.",
+    "range com um só número começa em 0. Um terceiro número é o passo:",
+    "Quantas vezes corre for i in range(1, 5)?",
+    "4",
+    "5",
+    "6",
+    "i é 1, 2, 3, 4. range para antes do 5.",
+    "Um ciclo serve muitas vezes para ir construindo um resultado. Cria uma variável antes do ciclo e muda-a lá dentro:",
+    "total passa por 0, 1, 3, 6, 10. O print não está recuado por baixo do for, por isso corre uma vez, no fim.",
+    "while repete enquanto uma condição for verdadeira. Usa-o quando não sabes à partida quantas vezes são. break sai logo de um ciclo:",
+    "Se a condição nunca passar a falsa, o ciclo nunca para. Se o teu programa parecer congelado num terminal, Ctrl+C para-o.",
+    "range(a, b) para antes de b. Algo dentro de um while tem de mudar a condição.",
+    "Mostra os números de 1 a 5, um por linha. Depois mostra a soma dos números de 1 a 100.",
+    "range(1, 6) dá 1 a 5.",
+    "Para a soma: total = 0 antes de um segundo ciclo com range(1, 101), total += i lá dentro, print(total) depois.",
+  ],
+};

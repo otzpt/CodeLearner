@@ -1,0 +1,23 @@
+module.exports = {
+  source: "1aa4bf32a7c9",
+  texts: [
+    "Os programas trabalham com valores. Os dois que mais vais usar são números e texto. O texto chama-se string (uma sequência de carateres).",
+    "Os números podem ser inteiros ou ter um ponto decimal. Os sinais de contas habituais funcionam: + soma, - subtrai, * multiplica, / divide. Os parênteses mudam a ordem, como nas aulas de matemática:",
+    "% dá o resto de uma divisão. 7 % 2 é 1, porque 7 a dividir por 2 é 3 e sobra 1. Um resto de 0 quer dizer que a divisão é exata, que é como os programas veem se um número é par:",
+    "Os números decimais nem sempre são exatos dentro de um computador: 0.1 + 0.2 dá 0.30000000000000004. Não é um erro no teu código. O computador guarda a maioria dos decimais como uma aproximação muito próxima. Para dinheiro, trabalha com cêntimos inteiros (1050 em vez de 10.50).",
+    "As strings podem usar aspas simples ou duplas, desde que as duas pontas sejam iguais. + também junta strings:",
+    "A primeira não tem espaço porque nenhuma das strings tinha um. + junta exatamente o que lá está.",
+    "Aqui está a surpresa. Quando + encontra uma string e um número, não soma. Transforma o número em texto e junta-os. Number(...) transforma uma string num número quando precisas de fazer contas:",
+    "As aspas fazem de \"5\" uma string, por isso o resultado é a string \"51\". Os valores escritos por um utilizador, ou lidos de um ficheiro, chegam como strings, por isso isto apanha toda a gente pelo menos uma vez.",
+    "O que mostra console.log(\"3\" + 4);?",
+    "7",
+    "34",
+    "um erro",
+    "\"3\" é uma string, por isso + junta em vez de somar.",
+    "typeof diz-te que tipo de valor é: typeof 42 dá \"number\" e typeof \"42\" dá \"string\".",
+    "Quando uma conta parece errada, vê se um dos valores é uma string: typeof mostra-o.",
+    "Mostra o resultado de 12 vezes 5, depois o resto de 17 a dividir por 5, e depois \"12\" junto com 5 usando +.",
+    "Usa *, % e + dentro de três linhas de console.log.",
+    "A última é console.log(\"12\" + 5);",
+  ],
+};

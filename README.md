@@ -272,15 +272,16 @@ lists them all.
 
 ## Portuguese
 
-The menus, prompts, lesson titles and lesson summaries are also available in
-European Portuguese. Press `l` in the launcher to switch, and every course
+Every course is also available in European Portuguese: menus, lessons, quizzes,
+exercises and summaries. Press `l` in the launcher to switch, and every course
 started from it follows. To run a course directly, set the variable yourself:
 
 ```bash
 CODELEARNER_LANG=pt-pt node python/learn.js
 ```
 
-The lessons themselves are still in English, and code is never translated.
+Code, and what programs print, is never translated. The Libraries reference is
+in English, apart from its menus.
 
 ## The Libraries reference
 

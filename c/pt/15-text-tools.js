@@ -1,0 +1,21 @@
+module.exports = {
+  source: "3aa491e2289a",
+  texts: [
+    "Uma string é um array, e = não consegue copiar um array. strcpy, de string.h, copia os carateres um a um, e o '\\0' que os acaba:",
+    "Duas cópias separadas: mudar uma não mexe na outra. strcpy não sabe que tamanho tem second. Se o texto for mais comprido do que o array, escreve para lá do fim.",
+    "strncpy recebe um limite, por isso parece a escolha segura. A armadilha: quando o texto não cabe, copia até ao limite e para, sem um '\\0'. Este programa procura um:",
+    "small tem agora e l e p e nenhum fim. Mostrá-lo com %s continuava a ler o que viesse depois do array. size_t é o tipo dos tamanhos: um número inteiro que nunca é negativo.",
+    "snprintf escreve como o printf, mas para um array. Nunca escreve para lá do tamanho que lhe dás, e põe sempre o '\\0'. Devolve o comprimento que o texto completo teria, para poderes saber quando foi cortado:",
+    "small tem lugar para 4 chars. Porque é que snprintf só guarda 3 letras?",
+    "conta a partir de 0",
+    "um lugar é para o '\\0'",
+    "é um erro",
+    "Uma string precisa sempre de um lugar a mais para o seu fim.",
+    "strchr encontra um caráter numa string, e strstr encontra um pedaço de texto. Os dois devolvem um ponteiro para o sítio, ou NULL quando não está lá:",
+    "O ponteiro aponta para dentro do mesmo texto, por isso mostrá-lo mostra o resto da string. Subtrair o início dá a posição. strrchr é o strchr a partir do fim: aqui encontrava o último ponto.",
+    "strcpy: garante que cabe. strncpy: pode não deixar um fim. strchr e strstr: compara com NULL.",
+    "Pergunta \"Email? \" e lê uma palavra (até 99 carateres). Se tiver um @, mostra a parte antes dele e a parte depois dele. Se não, mostra \"not an email\".",
+    "char *at = strchr(email, '@'); e compara-o primeiro com NULL.",
+    "Guarda '\\0' em *at: o texto passa a acabar onde estava o @. A segunda parte começa em at + 1.",
+  ],
+};

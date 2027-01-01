@@ -1,0 +1,21 @@
+module.exports = {
+  source: "823cd167af04",
+  texts: [
+    "Juntar texto com + fica confuso com muitos bocados, e os números precisam de str(). Uma f-string é mais fácil: põe f antes das aspas, e qualquer valor dentro de { }:",
+    "O que está dentro de { } é calculado primeiro, até uma conta como age + 1, e os números não precisam de str().",
+    "Sem o f, as chavetas são só texto:",
+    "Que linha mostra Hi, Ana quando name é \"Ana\"?",
+    "print(\"Hi, {name}\")",
+    "print(f\"Hi, {name}\")",
+    "as duas",
+    "Só uma f-string preenche o { }.",
+    "As strings trazem ferramentas incluídas. len(...) conta os carateres, e às outras chega-se com um ponto depois da string:",
+    "upper() e lower() dão uma cópia alterada; a própria word continua \"Hello\". in responde True ou False.",
+    "Cada caráter tem um número de posição, e a contagem começa em 0, não em 1. -1 quer dizer o último caráter. Uma fatia [start:end] tira um pedaço, até end mas sem o incluir:",
+    "Por isso uma palavra de 5 letras tem as posições 0 a 4, e word[1:3] são as posições 1 e 2. Esta contagem a partir de 0 volta a aparecer com as listas, na lição 7.",
+    "As posições começam em 0. Uma fatia para mesmo antes do número final.",
+    "Cria name = \"Bruno\". Usa uma f-string para mostrar: Hello, Bruno! Your name has 5 letters. Depois mostra o nome em maiúsculas, e depois a sua primeira letra.",
+    "Dentro da f-string, {len(name)} dá o número de letras.",
+    "name.upper() dá as maiúsculas e name[0] a primeira letra.",
+  ],
+};

@@ -1,0 +1,22 @@
+module.exports = {
+  source: "ec2fdbdfdbaa",
+  texts: [
+    "Um pipe junta dois descritores: o que se escreve num sai no outro. pipe preenche um array: [0] é a ponta de onde se lê, [1] a ponta onde se escreve. Feito antes do fork, os dois processos partilham-no:",
+    "%.*s mostra um certo número de carateres, para texto sem um '\\0'.",
+    "Fecha a ponta que não usas. read só dá 0, o fim, quando todas as cópias da ponta de escrita estão fechadas. Se o pai mantiver ends[1] aberto, fica à espera de si próprio para sempre.",
+    "dup2(a, b) faz o descritor b ir para onde a vai. Aponta o 1 para um ficheiro, e tudo o que o programa mostra vai para lá. É o que a shell faz com echo hello > out.txt:",
+    "echo não sabe nada do ficheiro. Escreve no 1, como sempre. execlp é o execvp com as palavras escritas uma a uma.",
+    "Um sinal é uma mensagem curta para um processo: Ctrl+C manda SIGINT, que normalmente o acaba. sigaction escolhe uma função para correr em vez disso:",
+    "O handler corre em qualquer momento, até a meio de um printf ou de um malloc, por isso não os pode chamar. O hábito seguro: marca uma flag e deixa o programa olhar para ela. volatile diz ao compilador que o valor pode mudar sem ele dar por isso. SIGKILL não pode ser apanhado. (void)number; não faz nada: diz ao compilador que sabes que number não é usado.",
+    "O pai lê de um pipe e nunca chega ao fim. Qual é a razão habitual?",
+    "o pipe é pequeno de mais",
+    "alguém ainda tem a ponta de escrita aberta",
+    "read é lento",
+    "Muitas vezes é o próprio pai. Fecha ends[1] logo a seguir ao fork.",
+    "Agora os dois juntos: o echo b a | sort da shell é um pipe e dois filhos. O primeiro tem o seu 1 na ponta de escrita, o segundo o seu 0 na ponta de leitura.",
+    "pipe antes do fork. dup2 no filho. Fecha todas as pontas que não usas.",
+    "Faz o que a shell faz com: printf \"pear\\napple\\nfig\\n\" | sort . Arranca os dois programas a partir do teu, juntos por um pipe, espera pelos dois, e depois mostra \"done\".",
+    "Dois forks. No primeiro filho: dup2(ends[1], 1). No segundo: dup2(ends[0], 0). Depois os dois fecham ends[0] e ends[1] e fazem exec.",
+    "O pai tem de fechar as duas pontas antes de esperar, senão o sort nunca vê o fim.",
+  ],
+};

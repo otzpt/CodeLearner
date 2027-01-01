@@ -51,7 +51,8 @@ what it actually produced, and fix the text. No other process required.
 
 A lesson is one data file in the course's `lessons/` folder: screens of
 text, examples, multiple-choice questions and one exercise, with a
-Portuguese title and summary. The format and the rules lessons follow (from
+Portuguese title and summary. Its Portuguese text, in the course's `pt/`
+folder, can come in the same pull request or a later one. The format and the rules lessons follow (from
 zero, no other languages, at most one example per screen, every example run)
 are in `docs/writing-a-course.md`. Two things a review will check:
 
