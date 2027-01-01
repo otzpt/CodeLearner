@@ -22,7 +22,7 @@ install options are under [Installing](#installing)):
   +======================================================+
   |                  CODELEARNER                         |
   +======================================================+
-  version 2.0.0
+  version 2.1.0
 
    -- LOW-LEVEL AND SYSTEMS --
    [1]  C
