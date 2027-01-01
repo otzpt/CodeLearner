@@ -8,6 +8,7 @@ Leaves its files in a new folder under /tmp."""
 
 import concurrent.futures
 import ctypes
+import itertools
 import os
 import pathlib
 import re
@@ -38,6 +39,8 @@ while (item := lines.get()) is not None:
 BUS = """<busconfig><type>session</type><listen>unix:tmpdir=/tmp</listen><auth>EXTERNAL</auth>
 <policy context="default"><allow send_destination="*" eavesdrop="true"/><allow eavesdrop="true"/><allow own="*"/></policy></busconfig>"""
 
+DISPLAYS = itertools.count(100 + os.getpid() % 400)      # each window takes the next free one
+
 
 class Window:
     """The program on its own display, bus, settings and practice folder."""
@@ -52,8 +55,11 @@ class Window:
         node.write_text(f'#!/bin/sh\n"{shutil.which("node")}" "$@" | "{sys.executable}" "{self.folder}/slowly.py" {delay}\n')
         node.chmod(0o755)
 
+        # Left to choose, Xvfb can take the display of a running Xwayland and
+        # remove its socket, and then no X11 program opens on that desktop.
+        number = next(n for n in DISPLAYS if not os.path.exists(f"/tmp/.X{n}-lock") and not os.path.exists(f"/tmp/.X11-unix/X{n}"))
         read, write = os.pipe()
-        self.server = subprocess.Popen(["Xvfb", "-displayfd", str(write), "-screen", "0", "1120x780x24"],
+        self.server = subprocess.Popen(["Xvfb", f":{number}", "-displayfd", str(write), "-screen", "0", "1120x780x24"],
                                        pass_fds=[write], stderr=subprocess.DEVNULL)
         os.close(write)
         self.name = ":" + os.fdopen(read).readline().strip()
