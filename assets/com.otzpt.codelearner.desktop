@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=CodeLearner
-Comment=Command-line programming courses, one per language
-Exec=codelearner
+Comment=Programming courses, one per language
+Comment[pt]=Cursos de programação, um por linguagem
+Exec=codelearner --gui
 Icon=com.otzpt.codelearner
-# A terminal program: without this a menu launcher starts it with nothing
-# visible and the process runs headless.
-Terminal=true
+Terminal=false
+StartupWMClass=com.otzpt.codelearner
 Categories=Education;ComputerScience;
-Keywords=programming;learn;courses;terminal;
+Keywords=programming;learn;courses;

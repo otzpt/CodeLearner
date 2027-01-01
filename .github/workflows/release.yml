@@ -74,7 +74,7 @@ jobs:
           # tools for arduino/avr's checks. raylib has no Ubuntu package; its
           # course is skipped the same way. gdb, and valgrind with the libc
           # symbols it needs to start, are for the C course's debugging lesson.
-          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg
+          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg xvfb dbus-x11
 
       - name: Build the launcher and the Libraries reference
         shell: bash
@@ -91,6 +91,8 @@ jobs:
           make -C launcher CC=gcc VERSION="$version" check
           if [ "${{ runner.os }}" = "Linux" ]; then
             make -C libraries
+            make -C gui CC=gcc
+            make -C gui CC=gcc check
           fi
 
       # Every example runs (or fails where it is meant to), every quiz answer
@@ -162,6 +164,7 @@ jobs:
           out=$(printf '19\nq\n0\n' | timeout 30 ./launcher)
           grep -q "REMEMBER" <<<"$out" || { echo "::error::launcher did not reach Remember"; exit 1; }
           sh check-flags.sh
+          sh ../gui/check-window.sh
 
           # [u] Check for updates is reachable and returns to the menu. What it
           # prints depends on the network and on GitHub's rate limit for shared
@@ -199,9 +202,10 @@ jobs:
             cp "$course/learn.js" "$course/course.js" "$out/$course/"
             cp -r "$course/lessons" "$course/pt" "$out/$course/"
           done
-          # Files a course needs beyond its lessons: the C course's terminal,
-          # the Arduino core stand-in and the MicroPython board stand-in.
-          cp c/terminal.c "$out/c/"
+          # Files a course needs beyond its lessons: the C course's terminal and
+          # what follows a program's memory for the GUI, the Arduino core
+          # stand-in and the MicroPython board stand-in.
+          cp c/terminal.c c/memory.js c/memory.py c/heap.c "$out/c/"
           cp -r arduino/shim "$out/arduino/"
           cp micropython/sim.py "$out/micropython/"
 
@@ -216,11 +220,13 @@ jobs:
             cp libraries/libraries "$out/libraries/"
             cp libraries/c/* "$out/libraries/c/"
             cp libraries/python/* "$out/libraries/python/"
-            # The application menu entry and its icon, for install.sh to place
-            # (the .deb, the Arch package and the AppImage install them
-            # themselves).
+            # The window, then the application menu entries and their icon,
+            # for install.sh to place (the .deb, the Arch package and the
+            # AppImage install them themselves).
+            mkdir -p "$out/gui"
+            cp gui/codelearner-gui gui/style.css "$out/gui/"
             mkdir -p "$out/desktop"
-            cp assets/com.otzpt.codelearner.desktop "$out/desktop/"
+            cp assets/*.desktop "$out/desktop/"
             cp assets/icon.png "$out/desktop/com.otzpt.codelearner.png"
             printf '#!/bin/sh\ncd "$(dirname "$0")/launcher" && exec ./launcher "$@"\n' > "$out/codelearner.sh"
             chmod +x "$out/codelearner.sh" "$out/launcher/launcher" "$out/libraries/libraries"
@@ -260,7 +266,7 @@ jobs:
         run: |
           set -euo pipefail
           command -v desktop-file-validate >/dev/null || sudo apt-get install -y desktop-file-utils
-          desktop-file-validate assets/com.otzpt.codelearner.desktop
+          desktop-file-validate assets/*.desktop
 
       - name: Package Linux (.deb)
         if: runner.os == 'Linux'
@@ -280,7 +286,7 @@ jobs:
           cp -r codelearner-linux-x86_64/* "$pkg/opt/codelearner/"
           rm -f "$pkg/opt/codelearner/codelearner.sh"
           rm -rf "$pkg/opt/codelearner/desktop"
-          install -Dm644 assets/com.otzpt.codelearner.desktop "$pkg/usr/share/applications/com.otzpt.codelearner.desktop"
+          install -Dm644 -t "$pkg/usr/share/applications" assets/*.desktop
           install -Dm644 assets/icon.png "$pkg/usr/share/icons/hicolor/512x512/apps/com.otzpt.codelearner.png"
           cat > "$pkg/usr/bin/codelearner" <<'EOF'
           #!/bin/sh
@@ -292,9 +298,9 @@ jobs:
           Version: $pkgver
           Architecture: amd64
           Maintainer: CodeLearner <noreply@invalid>
-          Depends: nodejs
-          Suggests: gcc, g++, python3, default-jdk, rustc, nasm, git, libgtk-4-dev
-          Description: Programming courses for the terminal, from zero
+          Depends: nodejs, libgtk-4-1
+          Suggests: gcc, gdb, g++, python3, default-jdk, rustc, nasm, git, libgtk-4-dev
+          Description: Programming courses from zero, in a window or the terminal
            Every course runs on Node. Each one runs its examples and checks
            your exercises with that language's own toolchain, so install the
            ones for the courses you take (see Suggests); C#, which needs the
@@ -304,6 +310,7 @@ jobs:
           # The package must actually carry the menu entry and its icon.
           listing="$(dpkg-deb -c codelearner-amd64.deb)"
           echo "$listing" | grep -q ' ./usr/share/applications/com.otzpt.codelearner.desktop$' || { echo "::error::the .deb has no desktop entry"; exit 1; }
+          echo "$listing" | grep -q 'opt/codelearner/gui/codelearner-gui$' || { echo "::error::the .deb has no window"; exit 1; }
           echo "$listing" | grep -q ' ./usr/share/icons/hicolor/512x512/apps/com.otzpt.codelearner.png$' || { echo "::error::the .deb has no icon"; exit 1; }
 
       - name: Package Linux (Arch .pkg.tar.zst)
@@ -324,18 +331,18 @@ jobs:
           pkgname=codelearner
           pkgver=$pkgver
           pkgrel=1
-          pkgdesc="Programming courses for the terminal, from zero"
+          pkgdesc="Programming courses from zero, in a window or the terminal"
           arch=('x86_64')
           url="https://github.com/otzpt/CodeLearner"
           license=('MIT')
-          depends=('nodejs')
+          depends=('nodejs' 'gtk4')
           optdepends=('gcc: the C, C++, GTK and raylib courses'
                       'python: the Python, MicroPython and Security courses'
                       'jdk-openjdk: the Java course'
                       'dotnet-sdk: the C# course (.NET 10 or later)'
                       'rust: the Rust course'
                       'nasm: the Assembly course'
-                      'gtk4: the GTK course'
+                      'gdb: the memory diagram of the C course'
                       'raylib: the raylib course'
                       'git: the Git course')
           options=('!strip' '!debug')
@@ -344,7 +351,7 @@ jobs:
             cp -r "\$startdir/payload/." "\$pkgdir/opt/codelearner/"
             rm -rf "\$pkgdir/opt/codelearner/desktop"
             chmod 755 "\$pkgdir/opt/codelearner/launcher/launcher" "\$pkgdir/opt/codelearner/libraries/libraries"
-            install -Dm644 "\$startdir/payload/desktop/com.otzpt.codelearner.desktop" "\$pkgdir/usr/share/applications/com.otzpt.codelearner.desktop"
+            install -Dm644 -t "\$pkgdir/usr/share/applications" "\$startdir"/payload/desktop/*.desktop
             install -Dm644 "\$startdir/payload/desktop/com.otzpt.codelearner.png" "\$pkgdir/usr/share/icons/hicolor/512x512/apps/com.otzpt.codelearner.png"
             mkdir -p "\$pkgdir/usr/bin"
             cat > "\$pkgdir/usr/bin/codelearner" <<'WRAPPER'
@@ -360,6 +367,7 @@ jobs:
           cp codelearner-*.pkg.tar.zst "$GITHUB_WORKSPACE/codelearner-x86_64.pkg.tar.zst"
           listing="$(zstd -dc "$GITHUB_WORKSPACE/codelearner-x86_64.pkg.tar.zst" | tar -t)"
           echo "$listing" | grep -q 'usr/share/applications/com.otzpt.codelearner.desktop$' || { echo "::error::the Arch package has no desktop entry"; exit 1; }
+          echo "$listing" | grep -q 'opt/codelearner/gui/codelearner-gui$' || { echo "::error::the Arch package has no window"; exit 1; }
           echo "$listing" | grep -q 'usr/share/icons/hicolor/512x512/apps/com.otzpt.codelearner.png$' || { echo "::error::the Arch package has no icon"; exit 1; }
           echo "$listing" | grep -q 'opt/codelearner/learn/app.js$' || { echo "::error::the Arch package has no lesson engine"; exit 1; }
 
@@ -374,13 +382,15 @@ jobs:
           rm -f "$APPDIR/opt/codelearner.sh"
           cp assets/icon.png "$APPDIR/$appid.png"
           cp assets/icon.png "$APPDIR/usr/share/icons/hicolor/512x512/apps/$appid.png"
-          # The same desktop entry the other packages install; see the file
-          # for why it says Terminal=true.
+          # The desktop entry of the window. GTK 4 is not packed: the AppImage
+          # uses the system's, as it does Node and the compilers.
           cp "assets/$appid.desktop" "$APPDIR/$appid.desktop"
           rm -rf "$APPDIR/opt/desktop"
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
+          # Double-clicked, there is no terminal for the menu to appear in.
+          if [ $# = 0 ] && [ ! -t 0 ]; then set -- --gui; fi
           cd "$HERE/opt/launcher" && exec ./launcher "$@"
           EOF
           chmod +x "$APPDIR/AppRun" "$APPDIR/opt/launcher/launcher" "$APPDIR/opt/libraries/libraries"

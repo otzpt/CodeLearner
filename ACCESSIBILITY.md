@@ -1,13 +1,13 @@
 # Accessibility
 
-CodeLearner is a set of terminal programs. This file records what the code
+CodeLearner runs in the terminal, and on Linux also in a window. This file records what the code
 does today, what has not been tested, and how to report a barrier. It is not
 a conformance claim.
 
 ## What the code does
 
-- **Text only.** Everything is plain text on stdout, read from stdin. There is
-  no GUI, no mouse input and no browser. Menus are numbered; you type a
+- **Text only, in the terminal.** Everything is plain text on stdout, read from
+  stdin, with no mouse input and no browser. Menus are numbered; you type a
   number or letter and press Enter.
 - **Color is optional.** The lesson engine (`learn/app.js`) and the library
   reference print color only when stdout is a terminal and `NO_COLOR` is
@@ -23,6 +23,17 @@ a conformance claim.
   availability in Portuguese varies by course.
 - **Editor.** Exercises are written in a normal file you open in any editor,
   so the editor, font, size and screen reader are your own.
+
+## The window
+
+- Every control is a GTK one that takes the keyboard. `Tab` types spaces in the
+  editor, so `Ctrl+Tab` and `Shift+Tab` leave it.
+- Text and code colours were chosen for at least 4.5:1 against their
+  background, in light and dark. An accent colour too close to the background
+  is not used for lines.
+- Right and wrong answers are also said in words.
+- The memory diagram has a text version as its accessible name.
+- Text size goes from 8 to 28 points.
 
 ## Not tested
 
