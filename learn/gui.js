@@ -18,6 +18,14 @@ const NAMES = {
   webjs: "Web JavaScript", security: "Security", gtk: "GTK", raylib: "raylib", git: "Git",
 };
 
+// Headings of the start page, each before the course it is stored under.
+const HEADINGS = {
+  c: ["Low-level and systems", "Baixo nível e sistemas"],
+  python: ["General purpose", "Uso geral"],
+  html: ["Web", "Web"],
+  security: ["Security, graphics and tools", "Segurança, gráficos e ferramentas"],
+};
+
 const pick = (en, pt) => (app.PT && pt ? pt : en);
 
 // ---------------------------------------------------------------- GVariant
@@ -161,14 +169,26 @@ function saveFile(c, block, number, text, force) {
 
 // ---------------------------------------------------------------- requests
 
+// The course used last that still has a lesson to do, and that lesson.
+function recentCourse(courses) {
+  const used = (id) => fs.statSync(path.join(app.practiceDir(course(id)), ".progress.json"), { throwIfNoEntry: false })?.mtimeMs || 0;
+  const [last] = courses.filter((c) => c.done > 0 && c.done < c.total).sort((a, b) => used(b.id) - used(a.id));
+  if (!last) return undefined;
+  const c = course(last.id);
+  const { done } = app.loadProgress(c);
+  const next = c.lessons.findIndex((l) => !done.includes(l.id));
+  return { ...last, heading: undefined, number: next + 1, lesson: app.lessonTitle(c.lessons[next]) };
+}
+
 const requests = {
-  courses: () => ({
-    courses: Object.keys(NAMES).filter((id) => fs.existsSync(path.join(ROOT, id, "course.js"))).map((id) => {
+  courses: () => {
+    const courses = Object.keys(NAMES).filter((id) => fs.existsSync(path.join(ROOT, id, "course.js"))).map((id) => {
       const c = course(id);
       const { done } = app.loadProgress(c);
-      return { id, title: NAMES[id], total: c.lessons.length, done: c.lessons.filter((l) => done.includes(l.id)).length };
-    }),
-  }),
+      return { id, title: NAMES[id], heading: HEADINGS[id] && pick(...HEADINGS[id]), total: c.lessons.length, done: c.lessons.filter((l) => done.includes(l.id)).length };
+    });
+    return { courses, recent: recentCourse(courses) };
+  },
 
   course: (id) => {
     const c = course(id);

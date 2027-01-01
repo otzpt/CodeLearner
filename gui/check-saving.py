@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Types in the real window, on a display nobody sees, while the lesson engine
-is slow to answer, and checks that nothing the student wrote is lost.
+"""Uses the real window, on a display nobody sees: goes through its pages with
+the keyboard, and types while the lesson engine is slow to answer, to check
+that nothing the student wrote is lost.
 
 Needs Xvfb, dbus-daemon and libXtst. Run after `make`. About 20 seconds.
 Leaves its files in a new folder under /tmp."""
@@ -9,7 +10,9 @@ import concurrent.futures
 import ctypes
 import os
 import pathlib
+import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -61,7 +64,7 @@ class Window:
                 "CODELEARNER_PRACTICE_DIR": str(self.folder / "practice"), "PATH": f"{self.folder}/bin:{env['PATH']}"}
         self.log = self.folder / "log"
         self.program = subprocess.Popen(["dbus-run-session", f"--config-file={self.folder}/bus.conf", "--", str(program), "--debug"],
-                                        env=env, stdout=self.log.open("w"), stderr=subprocess.STDOUT)
+                                        env=env, stdout=self.log.open("w"), stderr=subprocess.STDOUT, start_new_session=True)
 
         self.x = ctypes.CDLL("libX11.so.6")
         self.test = ctypes.CDLL("libXtst.so.6")
@@ -117,18 +120,25 @@ class Window:
         time.sleep(0.15)
 
     def close(self):
-        self.program.terminate()
+        # The whole session: dbus-run-session leaves its dbus-daemon behind.
+        if self.program.poll() is None:
+            os.killpg(self.program.pid, signal.SIGTERM)
         self.program.wait()
         self.server.terminate()
         self.server.wait()
 
 
+def first_lesson(window):
+    """The start page has the keyboard on C, and C's page on its first lesson."""
+    window.keys("Return")
+    window.wait_for('engine > {"id": <"c">')
+    window.keys("Return")
+    window.wait_for('engine > {"course": <"c">')
+
+
 def first_exercise(window):
     """Lesson 1 of C ends with one: a screen with the editor and nothing else."""
-    window.click(120, 110)
-    window.wait_for('engine > {"id": <"c">')
-    window.click(480, 194)
-    window.wait_for('engine > {"course": <"c">')
+    first_lesson(window)
     window.keys("Right", "Right", "Right", "Right", held="Alt_L")
 
 
@@ -161,17 +171,14 @@ def leave_and_return():
 def leave_during_a_trace():
     """The memory diagram of a page that is gone must not open."""
     window = Window()
-    window.click(120, 110)
-    window.wait_for('engine > {"id": <"c">')
-    window.click(480, 194)
-    window.wait_for('engine > {"course": <"c">')
+    first_lesson(window)
     window.keys("Right", held="Alt_L")
     window.wait_for('engine > {"warnings"')
-    for y in range(400, 540, 12):       # See the memory: fonts change its place
+    for y in range(380, 640, 14):       # See the memory: fonts change its place
         if 'engine < ["trace"' not in window.log.read_text():
             window.click(330, y)
     window.wait_for('engine < ["trace"')
-    window.click(70, 82)        # All courses
+    window.keys("Up", "Up", held="Alt_L")       # all courses
     window.wait_for('"steps": ', seconds=40)
     time.sleep(1)
     good = check("leaving the page while its program is traced", window.program.poll() is None, window)
@@ -179,8 +186,27 @@ def leave_during_a_trace():
     return good
 
 
+def every_page():
+    """Start page, course, a lesson to its end, the next one, and back up."""
+    window = Window(delay=0)
+    first_lesson(window)
+    for _ in range(6):      # four screens, the exercise, the summary
+        window.keys("Right", held="Alt_L")
+        time.sleep(0.3)
+    window.wait_for('engine > {"course": <"c">, "number": <2>')
+    window.keys("Up", "Up", held="Alt_L")
+    window.wait_for('engine > {"courses"', times=2)
+    window.keys("Return")       # goes on with lesson 2
+    window.wait_for('engine > {"course": <"c">, "number": <2>', times=2)
+    complaints = re.findall(r".*(?:Gtk-WARNING|CRITICAL|Theme parser).*", window.log.read_text())
+    good = check("every page with the keyboard, and GTK complains about nothing", not complaints, window)
+    print("".join(f"      {line}\n" for line in complaints[:5]), end="")
+    window.close()
+    return good
+
+
 if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor() as pool:
-        tests = [pool.submit(test) for test in (leave_and_return, leave_during_a_trace)]
+        tests = [pool.submit(test) for test in (every_page, leave_and_return, leave_during_a_trace)]
         results = [test.result() for test in tests]
     sys.exit(0 if all(results) else 1)

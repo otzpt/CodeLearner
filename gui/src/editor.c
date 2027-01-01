@@ -80,15 +80,67 @@ static void text_changed(GtkTextBuffer *buffer, gpointer data)
     gtk_widget_queue_draw(editor->numbers);
 }
 
+/* A bracket of the program, and not one in a string or a comment. */
+static gboolean is_bracket(const GtkTextIter *at)
+{
+    gunichar c = gtk_text_iter_get_char(at);
+    GtkTextTagTable *tags = gtk_text_buffer_get_tag_table(gtk_text_iter_get_buffer(at));
+
+    return c != 0 && c < 128 && strchr("()[]{}", (int)c) != NULL
+        && !gtk_text_iter_has_tag(at, gtk_text_tag_table_lookup(tags, TAGS[KIND_STRING]))
+        && !gtk_text_iter_has_tag(at, gtk_text_tag_table_lookup(tags, TAGS[KIND_COMMENT]));
+}
+
+static void mark_bracket(GtkTextBuffer *buffer, const GtkTextIter *at)
+{
+    GtkTextIter end = *at;
+
+    gtk_text_iter_forward_char(&end);
+    gtk_text_buffer_apply_tag_by_name(buffer, "bracket", at, &end);
+}
+
+/* Marks the bracket next to the cursor and the one it goes with. */
+static void cursor_moved(GtkTextBuffer *buffer, GParamSpec *what, gpointer data)
+{
+    Editor *editor = data;
+    GtkTextIter start, end, at;
+    int depth = 0;
+
+    (void)what;
+    gtk_widget_queue_draw(editor->numbers);
+    gtk_text_buffer_get_bounds(buffer, &start, &end);
+    gtk_text_buffer_remove_tag_by_name(buffer, "bracket", &start, &end);
+    gtk_text_buffer_get_iter_at_mark(buffer, &at, gtk_text_buffer_get_insert(buffer));
+    if (!is_bracket(&at) && (!gtk_text_iter_backward_char(&at) || !is_bracket(&at))) {
+        return;
+    }
+    gunichar here = gtk_text_iter_get_char(&at);
+    gboolean opens = strchr("([{", (int)here) != NULL;
+    gunichar other = here == '(' ? ')' : here == ')' ? '(' : opens ? here + 2 : here - 2;   /* [ ] and { } in ASCII */
+    start = at;
+    do {
+        if (is_bracket(&at)) {
+            gunichar c = gtk_text_iter_get_char(&at);
+
+            depth += c == here ? 1 : c == other ? -1 : 0;
+            if (depth == 0) {
+                mark_bracket(buffer, &start);
+                mark_bracket(buffer, &at);
+                return;
+            }
+        }
+    } while (opens ? gtk_text_iter_forward_char(&at) : gtk_text_iter_backward_char(&at));
+}
+
 static void draw_numbers(GtkDrawingArea *area, cairo_t *cairo, int width, int height, gpointer data)
 {
     Editor *editor = data;
     PangoLayout *layout = gtk_widget_create_pango_layout(GTK_WIDGET(area), NULL);
-    GtkTextIter line;
+    GtkTextIter line, cursor;
     GdkRectangle seen;
 
     (void)height;
-    gdk_cairo_set_source_rgba(cairo, &editor->app->dim);
+    gtk_text_buffer_get_iter_at_mark(editor->buffer, &cursor, gtk_text_buffer_get_insert(editor->buffer));
     gtk_text_view_get_visible_rect(editor->view, &seen);
     gtk_text_view_get_line_at_y(editor->view, &line, seen.y, NULL);
     for (;;) {
@@ -100,6 +152,7 @@ static void draw_numbers(GtkDrawingArea *area, cairo_t *cairo, int width, int he
             break;
         }
         g_snprintf(number, sizeof number, "%d", gtk_text_iter_get_line(&line) + 1);
+        gdk_cairo_set_source_rgba(cairo, gtk_text_iter_get_line(&line) == gtk_text_iter_get_line(&cursor) ? &editor->app->text : &editor->app->dim);
         pango_layout_set_text(layout, number, -1);
         pango_layout_get_pixel_size(layout, &text_width, NULL);
         gtk_text_view_buffer_to_window_coords(editor->view, GTK_TEXT_WINDOW_LEFT, 0, top, NULL, &y);
@@ -172,6 +225,8 @@ GtkWidget *editor_new(App *app, const char *course, gboolean editable, GtkTextBu
     current.alpha = 0.25f;
     gtk_text_buffer_create_tag(editor->buffer, "current", "paragraph-background-rgba", &current, NULL);
 
+    gtk_text_buffer_create_tag(editor->buffer, "bracket", "background-rgba", &current, "weight", PANGO_WEIGHT_BOLD, NULL);
+
     gtk_widget_add_css_class(view, "code");
     gtk_widget_add_css_class(editor->numbers, "code");
     gtk_text_view_set_editable(editor->view, editable);
@@ -180,6 +235,7 @@ GtkWidget *editor_new(App *app, const char *course, gboolean editable, GtkTextBu
     gtk_text_view_set_bottom_margin(editor->view, 8);
     gtk_text_view_set_left_margin(editor->view, 8);
     gtk_text_view_set_right_margin(editor->view, 8);
+    gtk_text_view_set_pixels_below_lines(editor->view, 2);
     gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(editor->numbers), draw_numbers, editor, NULL);
     gtk_text_view_set_gutter(editor->view, GTK_TEXT_WINDOW_LEFT, editor->numbers);
 
@@ -196,6 +252,9 @@ GtkWidget *editor_new(App *app, const char *course, gboolean editable, GtkTextBu
         gtk_widget_add_controller(view, keys);
     }
     g_signal_connect(editor->buffer, "changed", G_CALLBACK(text_changed), editor);
+    if (editable) {
+        g_signal_connect(editor->buffer, "notify::cursor-position", G_CALLBACK(cursor_moved), editor);
+    }
     text_changed(editor->buffer, editor);
     g_object_set_data(G_OBJECT(scroller), "view", view);
     gtk_widget_set_focusable(scroller, FALSE);      /* only the text takes focus */
