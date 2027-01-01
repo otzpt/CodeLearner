@@ -50,10 +50,10 @@ function checkCourse(dir) {
   }
   const ids = new Set();
   course.lessons.forEach((lesson, n) => {
-    if (n % parts !== part - 1) return;
     const name = `${course.id} lesson ${n + 1}`;
     if (ids.has(lesson.id)) fail(name, `duplicate lesson id ${lesson.id}`);
     ids.add(lesson.id);
+    if (n % parts !== part - 1) return;
     if (!lesson.titlePt || !lesson.recapPt || lesson.recapPt.length !== lesson.recap.length) {
       fail(name, "missing or uneven titlePt/recapPt");
     }
@@ -78,6 +78,7 @@ function checkCourse(dir) {
           const t = b.output ? app.transcript(b.output) : null;
           const r = app.runCode(course, full, t ? t.input : [], app.runOptions(b));
           if (b.error && r.ok) fail(where, "example marked as an error ran fine");
+          if (b.error && r.timeout) fail(where, "example marked as an error never ended");
           if (!b.error && !r.ok) fail(where, `example failed: ${r.errorLine || "timeout"}`);
           if (r.ok && t && !app.sameOutput(t.raw, r.output)) fail(where, `example printed ${JSON.stringify(r.output)}, transcript says ${JSON.stringify(t.raw)}`);
           if (r.ok && r.warnings && r.warnings.length && !b.warning) fail(where, `unexpected warning: ${r.warnings[0]}`);

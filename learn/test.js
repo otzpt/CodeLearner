@@ -149,6 +149,14 @@ if (process.platform === "linux" && !spawnSync("gdb", ["--version"]).error) {
   assert.deepStrictEqual([bad.ended, bad.steps.at(-1).signal, bad.steps.at(-1).line], ["crash", "SIGSEGV", 7]);
 }
 
+// C: what the memory checker's report is called, and tabs in a terminal.
+if (process.platform === "linux") {
+  const c = require("../c/course.js");
+  assert.strictEqual(c.parseError("==1==ERROR: AddressSanitizer: attempting double-free on 0x1").errorLine, "AddressSanitizer: attempting double-free");
+  const tabs = app.runCode(c, '#include <stdio.h>\nint main(void)\n{\n    printf("a\\tb\\n");\n    return 0;\n}\n', [], { tty: { keys: [] } });
+  assert.deepStrictEqual(tabs.output, ["a       b"]);
+}
+
 // The real program: the C course, lesson 2 of 3 questions, one forgotten.
 const practice = fs.mkdtempSync(path.join(os.tmpdir(), "codelearner-test-"));
 try {
