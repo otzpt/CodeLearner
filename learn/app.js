@@ -277,8 +277,12 @@ function loadProgress(course) {
 }
 
 function saveProgress(course, progress) {
+  const file = path.join(practiceDir(course), ".progress.json");
   fs.mkdirSync(practiceDir(course), { recursive: true });
-  fs.writeFileSync(path.join(practiceDir(course), ".progress.json"), JSON.stringify(progress, null, 2) + "\n");
+  // Written beside it first: a full disk or a power cut must not leave half a
+  // file, which loadProgress would take for no progress at all.
+  fs.writeFileSync(file + ".new", JSON.stringify(progress, null, 2) + "\n");
+  fs.renameSync(file + ".new", file);
 }
 
 // ---------------------------------------------------------------- blocks

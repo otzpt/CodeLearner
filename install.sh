@@ -102,13 +102,11 @@ trap 'rm -rf "$tmp"' EXIT INT TERM
 echo "Downloading $ASSET..."
 fetch "$URL" "$tmp/$ASSET"
 
-# SIMPLIFICATION: a missing .sha256 only warns, because releases made before
-# this check do not publish one. Make it fatal once the latest release does.
 # The file comes from the same release as the tarball, so this catches a
 # damaged download or a replaced tarball, not a compromised release.
 if ! command -v sha256sum >/dev/null 2>&1; then
     echo "install.sh: sha256sum not found, skipping the checksum check." >&2
-elif fetch "$URL.sha256" "$tmp/$ASSET.sha256" 2>/dev/null; then
+elif fetch "$URL.sha256" "$tmp/$ASSET.sha256"; then
     expected="$(cut -d' ' -f1 "$tmp/$ASSET.sha256")"
     actual="$(sha256sum "$tmp/$ASSET" | cut -d' ' -f1)"
     if [ "$expected" != "$actual" ]; then
@@ -117,7 +115,8 @@ elif fetch "$URL.sha256" "$tmp/$ASSET.sha256" 2>/dev/null; then
     fi
     echo "Checksum OK."
 else
-    echo "install.sh: this release publishes no checksum, skipping the check." >&2
+    echo "install.sh: could not download the checksum, so nothing was installed. Try again." >&2
+    exit 1
 fi
 
 echo "Extracting..."
@@ -129,10 +128,13 @@ tar -xzf "$tmp/$ASSET" -C "$tmp"
 
 # Replace any previous install rather than merging into it: a release that
 # drops a course would otherwise leave the old one behind, still listed by
-# the launcher and no longer supported by anything around it.
-rm -rf "$SHARE_DIR"
+# the launcher and no longer supported by anything around it. The new one is
+# copied next to it first, so a full disk leaves the old one working.
 mkdir -p "$(dirname "$SHARE_DIR")" "$BIN_DIR"
-mv "$tmp/$BUNDLE_DIR" "$SHARE_DIR"
+rm -rf "$SHARE_DIR.new"
+mv "$tmp/$BUNDLE_DIR" "$SHARE_DIR.new"
+rm -rf "$SHARE_DIR"
+mv "$SHARE_DIR.new" "$SHARE_DIR"
 
 # tar preserves the modes set when the release was built, but a umask or a
 # filesystem without an exec bit (a FAT-formatted stick, say) can still
