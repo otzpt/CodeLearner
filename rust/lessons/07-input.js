@@ -6,7 +6,7 @@ module.exports = {
     [
       "std::io::stdin().read_line adds the line the user types to a String, including the ENTER at the end. trim() removes that. print! (without ln) does not end the line, and flush makes it appear before waiting:",
       { code: 'use std::io::{self, Write};\n\nfn main() {\n    print!("What is your name? ");\n    io::stdout().flush().unwrap();\n    let mut name = String::new();\n    io::stdin().read_line(&mut name).unwrap();\n    println!("Hello, {}!", name.trim());\n}', output: ["What is your name? {Ana}", "Hello, Ana!"] },
-      "The bold part is what was typed. use at the top brings io and Write into the file. .unwrap() means \"stop if this failed\"; lesson 9 shows gentler ways.",
+      "The bold part is what was typed. use at the top brings io and Write into the file. .unwrap() means \"stop if this failed\"; lesson 10 shows gentler ways.",
     ],
     [
       "What you read is always text. .parse() turns it into a number, and the type goes on the variable so Rust knows which kind of number:",
@@ -22,6 +22,10 @@ module.exports = {
         exercise: "ask",
         task: 'Ask "Width? " and "Height? " (whole numbers) and print: Area: W*H',
         expected: ["Width? {4}", "Height? {5}", "Area: 20"],
+        also: [
+          { expected: ["Width? {12}", "Height? {3}", "Area: 36"], why: "Other numbers must work too.", whyPt: "Outros números também têm de funcionar." },
+          { expected: ["Width? {0}", "Height? {7}", "Area: 0"] },
+        ],
         starter: "use std::io::{self, Write};\n\nfn main() {\n    // your code here\n}",
         hints: ["For each: print!, flush, read_line into a new String, then trim().parse().unwrap() into an i32.", 'println!("Area: {}", width * height);'],
         solution: 'use std::io::{self, Write};\n\nfn ask(question: &str) -> i32 {\n    print!("{}", question);\n    io::stdout().flush().unwrap();\n    let mut text = String::new();\n    io::stdin().read_line(&mut text).unwrap();\n    text.trim().parse().unwrap()\n}\n\nfn main() {\n    let width = ask("Width? ");\n    let height = ask("Height? ");\n    println!("Area: {}", width * height);\n}',

@@ -45,4 +45,29 @@ module.exports = {
     "Parameters are copies: changing them does not change the caller's variables.",
     "A function must be known before it is used: write it above, or declare it.",
   ],
+  remember: {
+    questions: [
+      { concept: "parameters are copies", conceptPt: "os parâmetros são cópias", q: "A function changes its parameter. Does the caller's variable change?", qPt: "Uma função muda o seu parâmetro. A variável de quem chamou muda?", a: "No. The parameter is a copy.", aPt: "Não. O parâmetro é uma cópia." },
+      { concept: "return", conceptPt: "return", q: "What does void in front of a function mean?", qPt: "O que quer dizer void antes de uma função?", a: "It gives nothing back.", aPt: "Não devolve nada." },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+
+int twice(int n)
+{
+    n = n * 2;
+    return n;
+}
+
+int main(void)
+{
+    int x = 5;
+    printf("%d\n", twice(x));
+    printf("%d\n", x);
+    return 0;
+}`,
+    },
+    trap: "Calling twice(x) does not change x. Store the result: x = twice(x);",
+    trapPt: "Chamar twice(x) não muda x. Guarda o resultado: x = twice(x);",
+  },
 };

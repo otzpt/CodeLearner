@@ -2,7 +2,7 @@
 
 What is built, what is partly done, and what is open. Dates come from `git log`.
 How courses are built is in `docs/writing-a-course.md`; plans live in `ROADMAP.md`.
-This file is a status log, not a plan. Last updated 2026-11-14.
+This file is a status log, not a plan. Last updated 2026-12-31.
 
 ## Done
 
@@ -22,11 +22,15 @@ This file is a status log, not a plan. Last updated 2026-11-14.
 | 2026-11-10 | GTK course (4 modules), raylib + raygui course (6 modules), split into two courses, module 1 rewritten as a beginner walkthrough |
 | 2026-11-12 | Python manual reorganised by topic with a page generator, notes on how a learner worked through the JavaScript course, learner JavaScript practice files in `docs/learner-examples/` |
 | 2026-11-14 | Every course rewritten "from zero" on one shared lesson engine (`learn/`, Node): written for a first-time programmer, no other language mentioned, at most one example per screen, every example run live, plain-word error explanations, exercises written in real files and checked by running them, saved progress, PT-PT menus and summaries. 17 courses, 153 lessons: C 14, Python 14, JavaScript 13, C++ 12, Java 12, Rust 12, C# 11, Assembly 9, Arduino 8, Git 8, HTML 7, MicroPython 7, Security 7, CSS 6, Web JavaScript 5, GTK 4, raylib 4. `learn/web.js` stands in for a browser; Arduino and MicroPython run on PC stand-ins for the board; GTK and raylib are build-only. CI checks every course with `learn/check.js` and `learn/check-course.py`. The launcher starts every course with `node`. The Libraries checks fixed after the Python manual reorganisation |
+| 2026-12-31 | C course from 14 to 46 lessons: deeper standard library, function pointers, bits, preprocessor, gdb/valgrind/sanitizers, recursion, data structures, algorithms, bug hunt, code reading, POSIX (descriptors, processes, pipes, signals, folders, mmap, threads), escape codes and termios, projects (game, file organiser, shell, text editor), C to assembly, kernel style and intrusive lists, two checkpoints. Exercises can check further input, build with the sanitizers and run in a pseudo-terminal (`c/terminal.c`). Remember (`learn/remember.js`) and a progress view by idea. Launcher options (`--c`, `--py`, `--lib-c`, `--remember`, `--help`) |
 
 ## Partly done
 
-- **Course coverage after the rewrite**: the new courses are shorter than the old ones. Not yet covered again: JavaScript promises, fetch, modules, files and JSON; Python and Java beyond the basics of files; C's function pointers, bit operations, variadic functions and inline assembly; the old Assembly course's OS modules as lessons (the files and `check-os.py` are kept in `assembly/`); Rust traits, lifetimes and collections; the old Security course's HTTP modules.
+- **Course coverage after the rewrite**: the new courses are shorter than the old ones. Not yet covered again: JavaScript promises, fetch, modules, files and JSON; Python and Java beyond the basics of files; C's variadic functions and inline assembly; the old Assembly course's OS modules as lessons (the files and `check-os.py` are kept in `assembly/`); Rust traits, lifetimes and collections; the old Security course's HTTP modules.
 - **Windows**: the Windows CI leg checks only C, C++, MicroPython, Python, JavaScript, HTML, CSS and Web JavaScript. Assembly, Arduino and Git are Linux-only. `install.ps1` has never been run, and no Start Menu shortcut exists.
+- **C on Windows**: lessons 32 to 42 and 44 to 46 need POSIX and are shown without being run there; lesson 43 also needs x86-64 and objdump. MinGW has no sanitizers, so exercises that use them are only checked by their output.
+- **Remember**: only the C course has questions.
+- **Launch modes (#33)**: the options exist, the GUI does not.
 - **GTK and raylib**: build-only. The examples and solutions are compiled, but the windows they open are not run by any check. CI's ubuntu-22.04 runner has GTK 4.6 and no raylib, so both are skipped there and only checked on a machine that has them.
 - **Assembly OS track**: `assembly/check-os.py` passes 31 of 33 checks on GCC 16.2 and QEMU 11.1 (2026-11-14); module 15's volatile listing and module 16's interrupt kernel fail, on `main` too, so the toolchain changed since 2026-10-17. Not investigated.
 - **Desktop entry on Linux**: `install.sh` was tested against a fake release only. A real run needs the next release tag.

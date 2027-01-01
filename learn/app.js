@@ -84,6 +84,16 @@ function rule() {
   console.log("  " + dim("-".repeat(WIDTH - 2)));
 }
 
+// Output or a transcript, cut when it would fill many screens.
+function showLines(lines, max = 40) {
+  for (const line of lines.slice(0, max)) {
+    console.log("    " + line);
+  }
+  if (lines.length > max) {
+    console.log("    " + dim(`... (${lines.length - max} ${tr("more lines")})`));
+  }
+}
+
 function showCode(code) {
   for (const line of code.split("\n")) {
     console.log("    " + cyan(line));
@@ -148,13 +158,15 @@ function runFile(course, file, input = [], opts = {}) {
   if (course.buildOnly && course.unavailable && course.unavailable()) {
     return { ok: false, output: [], errorLine: course.unavailable(), missing: true };
   }
+  // Keys for a program in a pseudo-terminal go as hex, one key per line.
+  const typed = opts.tty ? (opts.tty.keys || []).map((key) => Buffer.from(key).toString("hex")) : input;
   let warnings = [];
   for (let i = 0; i < steps.length; i++) {
     const [cmd, ...args] = steps[i];
     const last = i === steps.length - 1 && !course.buildOnly;
     const r = spawnSync(cmd, args, {
       cwd: path.dirname(file),
-      input: last && input.length ? input.join("\n") + "\n" : "",
+      input: last && typed.length ? typed.join("\n") + "\n" : "",
       encoding: "utf8",
       // Building can be slow on a cold machine (a first rustc or dotnet
       // run); only the program itself is held to the 10 seconds.
@@ -247,12 +259,17 @@ function practiceDir(course) {
   return process.env.CODELEARNER_PRACTICE_DIR ? base : path.join(base, course.id);
 }
 
+// done: ids of finished lessons. passed: "lesson/exercise" for each exercise
+// that was checked and right. remember: what remember.js stores.
+// A missing or unreadable file means starting again.
 function loadProgress(course) {
+  let saved = {};
   try {
-    return JSON.parse(fs.readFileSync(path.join(practiceDir(course), ".progress.json"), "utf8"));
+    saved = JSON.parse(fs.readFileSync(path.join(practiceDir(course), ".progress.json"), "utf8"));
   } catch {
-    return { done: [] };
+    // no progress yet
   }
+  return { ...saved, done: saved.done || [], passed: saved.passed || [], remember: saved.remember || {} };
 }
 
 function saveProgress(course, progress) {
@@ -262,14 +279,46 @@ function saveProgress(course, progress) {
 
 // ---------------------------------------------------------------- blocks
 
+// What a block hands to the course's steps(), besides the code itself.
+function runOptions(b) {
+  return { flags: b.flags, env: b.env, sanitize: b.sanitize, command: b.command, tty: b.tty };
+}
+
+// `needs`, on a lesson or a block, lists what must be there to run it:
+// "posix" for the system calls Windows does not have, "x86-64" for lessons
+// on that processor's instructions, or a program's name. Returns what is
+// missing, or null.
+function missingNeed(...items) {
+  for (const need of items.flatMap((item) => (item && item.needs) || [])) {
+    if (need === "posix") {
+      if (process.platform === "win32") return tr("Linux (on Windows, WSL works)");
+    } else if (need === "x86-64") {
+      if (process.arch !== "x64") return tr("an x86-64 processor");
+    } else {
+      // valgrind can be installed and still not start (Arch strips the libc
+      // symbols it needs), so it is asked to run something.
+      const probe = spawnSync(need, need === "valgrind" ? ["-q", "true"] : ["--version"], { stdio: "ignore" });
+      if (probe.error) return need;
+      if (probe.status !== 0) return `${need} (${tr("installed, but it does not start")})`;
+    }
+  }
+  return null;
+}
+
+function sayNotRun(need) {
+  say(yellow(tr("Not run here: ")) + tr("this needs") + ` ${need}.`);
+}
+
 // An example: show it, run it, show what it printed. `output` (a transcript)
 // is only for examples that read input: it says what to type and how the
 // result looks on screen, and is checked against the real run.
 // `setup` runs before the example without being shown; `run: false` only
 // shows the code; `error: true` marks an example that is meant to fail;
 // `flags` are extra build options and `env` extra environment for this
-// example only (an exercise may set `env` too).
-async function codeBlock(course, block) {
+// example only (an exercise may set `env` too). `command` is run instead of
+// the program, and `tty` runs it in a pseudo-terminal, where the course
+// supports them.
+async function codeBlock(course, block, lesson) {
   if (block.setup) {
     console.log("    " + dim(tr(block.setupLabel || "(the helper above goes here)")));
   }
@@ -278,9 +327,17 @@ async function codeBlock(course, block) {
   if (block.run === false) {
     return;
   }
+  const need = missingNeed(lesson, block);
+  if (need) {
+    sayNotRun(need);
+    return;
+  }
+  if (block.command) {
+    console.log("  " + dim(tr("Command:")) + " " + block.command.map((w) => (/[\s*&]/.test(w) ? `"${w}"` : w)).join(" "));
+  }
   const full = block.setup ? block.setup + "\n\n" + block.code : block.code;
   const t = block.output ? transcript(block.output) : null;
-  const result = runCode(course, full, t ? t.input : [], { flags: block.flags, env: block.env });
+  const result = runCode(course, full, t ? t.input : [], runOptions(block));
 
   if (result.missing) {
     showError(course, result);
@@ -299,15 +356,11 @@ async function codeBlock(course, block) {
       return;
     }
     console.log("  " + dim(tr("Output:")));
-    for (const line of t ? t.shown : result.output) {
-      console.log("    " + line);
-    }
+    showLines(t ? t.shown : result.output);
     console.log();
   } else if (block.error) {
     console.log("  " + dim(tr("Output:")));
-    for (const line of t ? t.shown : result.output.filter((l) => l !== "")) {
-      console.log("    " + line);
-    }
+    showLines(t ? t.shown : result.output.filter((l) => l !== ""));
     showError(course, result, "    ");
   } else {
     throw new Error(`an example failed: ${result.errorLine || "timeout"}`);
@@ -338,7 +391,38 @@ function exerciseFile(course, block, lessonNumber) {
   return path.join(practiceDir(course), `${String(lessonNumber).padStart(2, "0")}-${block.exercise}${path.extname(course.file)}`);
 }
 
-async function exerciseBlock(course, block, lessonNumber) {
+// Run a practice file against every check of its exercise: `expected` first,
+// then each entry of `also`, further input the program must handle too.
+// Returns { passed: true, result } or the first check that failed.
+function checkExercise(course, file, exercise) {
+  const checks = [{ expected: exercise.expected }, ...(exercise.also || [])];
+  let result;
+  for (const [i, check] of checks.entries()) {
+    const t = transcript(check.expected);
+    // A check may press other keys (tty) than the exercise itself.
+    result = runFile(course, file, t.input, runOptions({ ...exercise, ...check }));
+    if (!result.ok || (!result.built && !sameOutput(t.raw, result.output))) {
+      return { passed: false, result, t, extra: i > 0 ? check : null };
+    }
+  }
+  return { passed: true, result };
+}
+
+const KEY_NAMES = { "\x1b[A": "Up", "\x1b[B": "Down", "\x1b[C": "Right", "\x1b[D": "Left", "\r": "Enter", "\n": "Enter", "\x7f": "Backspace", "\x03": "Ctrl+C", " ": "Space" };
+
+function keyName(key) {
+  return KEY_NAMES[key] || (key < " " ? `Ctrl+${String.fromCharCode(key.charCodeAt(0) + 64)}` : key);
+}
+
+async function exerciseBlock(course, block, lessonNumber, lesson) {
+  const need = missingNeed(lesson, block);
+  if (need) {
+    console.log("  " + bold(tr("YOUR TURN")));
+    rule();
+    say(block.task);
+    sayNotRun(need);
+    return;
+  }
   const file = exerciseFile(course, block, lessonNumber);
   if (!fs.existsSync(file)) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -351,15 +435,19 @@ async function exerciseBlock(course, block, lessonNumber) {
   rule();
   say(block.task);
   if (!course.buildOnly) {
-    console.log(tr(t.input.length ? "  It must look like this (you type the bold parts):" : "  It must print:"));
-    for (const line of t.shown) {
-      console.log("    " + line);
+    if (block.tty && block.tty.keys) {
+      say(tr("The checker presses:") + " " + block.tty.keys.map(keyName).join(", "));
     }
+    console.log(tr(t.input.length ? "  It must look like this (you type the bold parts):" : "  It must print:"));
+    showLines(t.shown);
     console.log();
+    if (block.also) {
+      say(dim(tr("The checker also tries other input.")));
+    }
   }
   console.log(tr("  Write it in ") + bold(shownPath) + tr(" (open it in any text editor)."));
   if (course.howToRun) {
-    console.log("  " + dim(tr("To run it yourself:") + " " + course.howToRun(path.basename(file))));
+    console.log("  " + dim(tr("To run it yourself:") + " " + course.howToRun(path.basename(file), runOptions(block))));
   }
   console.log();
 
@@ -382,29 +470,42 @@ async function exerciseBlock(course, block, lessonNumber) {
       console.log();
       continue;
     }
-    const result = runFile(course, file, t.input, { env: block.env });
+    const { passed, result, t: failedAt, extra } = checkExercise(course, file, block);
+    if (passed) {
+      const progress = loadProgress(course);
+      const name = `${lesson.id}/${block.exercise}`;
+      if (!progress.passed.includes(name)) {
+        progress.passed.push(name);
+        saveProgress(course, progress);
+      }
+      if (result.built) {
+        console.log("  " + green(tr("It builds! ")) + tr("Now run it and check that the window does what the task asks."));
+      } else {
+        console.log("  " + green(tr("Correct! ")) + tr("Your program printed exactly what was asked."));
+      }
+      console.log();
+      return;
+    }
+    if (extra) {
+      say(tr("The example above works. With this input it goes wrong:") + (extra.why ? ` ${PT && extra.whyPt ? extra.whyPt : extra.why}` : ""));
+      if (extra.tty) {
+        say(tr("The checker presses:") + " " + extra.tty.keys.map(keyName).join(", "));
+      }
+      showLines(failedAt.shown);
+      console.log();
+    }
     if (result.timeout) {
       say(red(tr("Your program did not finish within 10 seconds.")) + tr(" Is there a loop that never stops, or is it waiting for more input?"));
     } else if (!result.ok) {
       console.log("  " + red(tr(result.compile ? "Your program did not build:" : "Your program stopped with an error:")));
       showError(course, result);
-    } else if (result.built) {
-      console.log("  " + green(tr("It builds! ")) + tr("Now run it and check that the window does what the task asks."));
-      console.log();
-      return;
-    } else if (sameOutput(t.raw, result.output)) {
-      console.log("  " + green(tr("Correct! ")) + tr("Your program printed exactly what was asked."));
-      console.log();
-      return;
     } else {
-      console.log("  " + red(tr("Not yet.")) + tr(" Your program printed:") + (t.input.length ? dim(tr(" (what was typed is not shown)")) : ""));
-      for (const line of result.output.length ? result.output : [tr("(nothing)")]) {
-        console.log("    " + line);
-      }
-      const at = t.raw.findIndex((line, i) => line !== result.output[i]);
+      console.log("  " + red(tr("Not yet.")) + tr(" Your program printed:") + (failedAt.input.length ? dim(tr(" (what was typed is not shown)")) : ""));
+      showLines(result.output.length ? result.output : [tr("(nothing)")]);
+      const at = failedAt.raw.findIndex((line, i) => line !== result.output[i]);
       console.log();
       if (at >= 0) {
-        console.log(`  ${PT ? "Linha" : "Line"} ${at + 1} ${tr("should be:")}  ${t.raw[at]}`);
+        console.log(`  ${PT ? "Linha" : "Line"} ${at + 1} ${tr("should be:")}  ${failedAt.raw[at]}`);
       } else {
         console.log(tr("  The asked lines are all there, but there are extra lines after them."));
       }
@@ -413,15 +514,15 @@ async function exerciseBlock(course, block, lessonNumber) {
   }
 }
 
-async function block(course, b, lessonNumber) {
+async function block(course, b, lessonNumber, lesson) {
   if (typeof b === "string") {
     say(b);
   } else if (b.code) {
-    await codeBlock(course, b);
+    await codeBlock(course, b, lesson);
   } else if (b.quiz) {
     await quizBlock(b);
   } else if (b.exercise) {
-    await exerciseBlock(course, b, lessonNumber);
+    await exerciseBlock(course, b, lessonNumber, lesson);
   } else if (b.tip) {
     say(yellow(tr("Remember: ")) + b.tip);
   } else {
@@ -462,7 +563,7 @@ async function playLesson(course, lesson, number) {
     }
 
     for (const b of lesson.screens[screen]) {
-      await block(course, b, number);
+      await block(course, b, number, lesson);
     }
     const key = (await ask(tr("  [ENTER] next   [b] back   [m] menu: "))).toLowerCase();
     if (key === "m") {
@@ -487,10 +588,17 @@ module.exports = {
   sameOutput,
   runCode,
   runFile,
+  runOptions,
+  missingNeed,
+  checkExercise,
   exerciseFile,
   practiceDir,
   loadProgress,
+  saveProgress,
   lessonTitle,
+  codeBlock,
+  say,
+  yellow,
   playLesson,
   InputClosed,
 };

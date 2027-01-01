@@ -16,7 +16,7 @@ module.exports = {
     [
       "What ReadLine gives back is always a string, even when the user types a number. int.Parse turns it into a number:",
       { code: 'Console.Write("A number: ");\nstring text = Console.ReadLine() ?? "";\nConsole.WriteLine(text + 1);\nConsole.WriteLine(int.Parse(text) + 1);', output: ["A number: {5}", "51", "6"] },
-      "text + 1 joined the string and the number. If the text is not a number, int.Parse stops the program; int.TryParse checks first (lesson 10).",
+      "text + 1 joined the string and the number. If the text is not a number, int.Parse stops the program; int.TryParse checks first (lesson 9).",
       { quiz: "A user types 10 and the program prints answer + 5, where answer is the string read. What appears?", choices: ["15", "105"], answer: 2, why: "A string + a number joins them. Use int.Parse(answer) + 5." },
     ],
     [
@@ -29,6 +29,10 @@ module.exports = {
         exercise: "ask",
         task: 'Ask "Your name? " and then "Your age? ". Print: Hi NAME, next year you will be AGE+1.',
         expected: ["Your name? {Rita}", "Your age? {20}", "Hi Rita, next year you will be 21."],
+        also: [
+          { expected: ["Your name? {Ana Maria}", "Your age? {99}", "Hi Ana Maria, next year you will be 100."], why: "A name can have a space in it.", whyPt: "Um nome pode ter um espaço." },
+          { expected: ["Your name? {Leo}", "Your age? {0}", "Hi Leo, next year you will be 1."] },
+        ],
         hints: ['string name = Console.ReadLine() ?? "";', "int.Parse(age) + 1 inside { } in a $ string."],
         solution: 'Console.Write("Your name? ");\nstring name = Console.ReadLine() ?? "";\nConsole.Write("Your age? ");\nstring age = Console.ReadLine() ?? "";\nConsole.WriteLine($"Hi {name}, next year you will be {int.Parse(age) + 1}.");',
       },

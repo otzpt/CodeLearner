@@ -6,46 +6,33 @@ in [`../ROADMAP.md`](../ROADMAP.md); how a lesson is written is in
 
 ## Where it stops
 
-14 lessons, for someone who has never programmed: the first program and the
-compiler, numbers and int division, `scanf`, `if`, loops, arrays, functions,
-strings and `strcmp`, pointers, `malloc`/`free`, structs, files, debugging
-with AddressSanitizer, and a guessing game.
+46 lessons, for someone who has never programmed.
 
-## Next, roughly in order
+| Lessons | What |
+| --- | --- |
+| 1-14 | The language: variables, input, `if`, loops, arrays, functions, strings, pointers, `malloc`, structs, files, errors, a guessing game |
+| 15-20 | More of the standard library, `qsort` and function pointers, bits, the preprocessor |
+| 21 | gdb, valgrind, the sanitizers, core dumps |
+| 22-28 | Recursion, stack, queue, linked list, hash table, tree, sorting, searching, DFS and BFS |
+| 29-31 | A checkpoint, a bug hunt, reading unfamiliar code |
+| 32-36 | POSIX: descriptors, processes, pipes, signals, folders, `mmap`, threads |
+| 37-39 | Escape codes, termios, a full-screen game |
+| 40-42 | Projects: a file organiser, a shell, a text editor |
+| 43-45 | Reading the compiler's assembly, the kernel's style, intrusive lists |
+| 46 | A final checkpoint |
 
-Each is a lesson or two, written the same way: from zero, one example per
-screen, every example run, an exercise checked by running the student's file.
+New lessons go at the end or keep the numbers before them: a student's
+practice files are named after the lesson's number.
 
-1. **Programs in several files** and building them with `make`: headers,
-   declarations, `static`, why the order of `-l` options can matter.
-2. **More of the standard library** (#4): `stdint.h` fixed-size types,
-   `string.h` beyond `strlen` and `strcmp` (`strncpy`'s missing terminator,
-   `memcpy`), `qsort` with a comparison function.
-3. **Function pointers** and callbacks, which `qsort` needs.
-4. **Bits**: `&`, `|`, `^`, `~`, shifts, masks, and `enum` and `union`.
-5. **The preprocessor**: `#define` with parameters and why they need
-   brackets, `#ifdef`, include guards.
-6. **Debugging** (#6): `gdb` breakpoints and backtraces, `valgrind`, core
-   dumps; the AddressSanitizer lesson is the start.
-7. **Data structures** (#1): a stack, a queue, a linked list, a hash table,
-   a binary tree, each with `malloc`/`free` and a leak check.
-8. **Algorithms** (#2): sorting, binary search, recursion, BFS and DFS.
-9. **POSIX and Linux** (#5): file descriptors, `fork`/`exec`/`wait`, pipes,
-   signals, `errno`.
-10. **Assembly from C** (#7): reading the compiler's output, the calling
-    convention, inline assembly. The Assembly course covers the assembly side.
-11. **Projects** (#3, #13): a file organiser, a small shell, a text editor,
-    each combining several lessons.
+## Next
 
-## Across the course
-
-- Bug challenges (#10) and code-reading challenges (#8): a program that is
-  wrong or unfamiliar, to fix or extend.
-- Less help in later exercises (#9): fewer hints, a task stated only by its
-  output.
-- More checking of exercises (#12): a second set of input, edge cases, input
-  that is not a number.
-- Progress by concept (#11): the course already ticks finished lessons; this
-  would name what each lesson taught.
-- A Linux-kernel preparation track (#14): GNU extensions, kernel style,
-  intrusive lists, bit manipulation.
+- **Programs in several files**, built with `make`: headers, declarations,
+  `static`, why the order of `-l` options can matter.
+- `switch`, `union` and variadic functions, which no lesson teaches yet.
+- Passing an array to a function, and how arrays and pointers relate, said
+  outright in lesson 7 or 9.
+- Sockets: a small server and a client.
+- Inline assembly.
+- A kernel module built and loaded in a virtual machine; lesson 44 only shows
+  one.
+- On Windows, lesson 38's keys with `conio.h` instead of termios.

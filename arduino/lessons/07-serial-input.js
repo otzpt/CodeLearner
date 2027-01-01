@@ -18,6 +18,7 @@ module.exports = {
         exercise: "serial",
         task: 'In setup, print "Seconds? " (no new line). In loop, when characters are waiting, read a number with parseInt and print it times 1000 followed by " ms".',
         expected: ["Seconds? {3}", "3000 ms"],
+        also: [{ expected: ["Seconds? {60}", "60000 ms"], why: "On a board an int stops at 32767, so use long.", whyPt: "Numa placa um int vai até 32767, por isso usa long." }],
         hints: ['Serial.print("Seconds? ");', "if (Serial.available() > 0) { long s = Serial.parseInt(); Serial.print(s * 1000); Serial.println(\" ms\"); }"],
         solution: 'void setup() {\n  Serial.begin(9600);\n  Serial.print("Seconds? ");\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    long seconds = Serial.parseInt();\n    Serial.print(seconds * 1000);\n    Serial.println(" ms");\n  }\n}',
       },

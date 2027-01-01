@@ -112,13 +112,19 @@ runs your file:
 `h` gives a hint, `s` shows one solution (yours can look different and still
 be right), `k` skips. Each lesson ends with WHAT YOU LEARNED, a few lines worth
 remembering. Finished lessons are ticked in the course's menu, and your files
-and progress stay in `~/codelearner/<course>/`.
+and progress stay in `~/codelearner/<course>/`. `p` in that menu lists what each
+lesson taught and what you still remember of it.
+
+**Remember**, in the launcher after Libraries, is for coming back to a lesson
+later. It asks two or three short questions, you answer from memory and then
+look, and it ends with the lesson's recap, a small example and its main trap.
+What you forgot comes back after 2 days. So far it covers the C course.
 
 ## The courses
 
 | Group | Course | Lessons |
 | --- | --- | --- |
-| Low-level and systems | C | 14: first program and the compiler through pointers, `malloc`/`free`, structs, files and AddressSanitizer |
+| Low-level and systems | C | 46: first program and the compiler through pointers, `malloc`/`free`, structs and files, then data structures, algorithms, gdb and the sanitizers, processes, pipes and threads, full-screen terminal programs, a shell and a text editor, reading assembly, and the Linux kernel's style of C |
 | Low-level and systems | C++ | 12: `std::cout` through `std::vector`, references, classes, inheritance and exceptions |
 | Low-level and systems | Assembly | 9: NASM for 64-bit Linux, from syscalls and registers through the stack, functions and text, then a look at boot sectors |
 | Low-level and systems | Rust | 12: `println!` through ownership and borrowing, structs, `match`, `Option` and `Result` |
@@ -148,6 +154,8 @@ those courses say so:
   variables and time is simulated. Anything named `sim` is PC-only.
 - **GTK and raylib** open windows, which the course cannot show: it builds your
   program and you run it.
+- **C**, from lesson 32 on, uses Linux system calls (WSL works on Windows).
+  Where they do not exist, those lessons show the code without running it.
 - **Assembly** ends with a boot sector you can try in QEMU; the files in
   `assembly/os` go on from there to a small kernel.
 
@@ -253,6 +261,14 @@ To run one course directly, without the launcher:
 ```bash
 node python/learn.js
 ```
+
+## Opening a course directly
+
+`codelearner` alone opens the menu. With an option it opens one entry, by the
+language's name or its file extension, in any case: `codelearner --c`,
+`codelearner --python` or `--py`, `codelearner --remember`. `--lib` opens the
+Libraries reference, and `--lib-c` or `--lib-py` one of its manuals. `--help`
+lists them all.
 
 ## Portuguese
 

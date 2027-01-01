@@ -16,7 +16,7 @@ module.exports = {
     [
       "Rust checks every position. Going past the end stops the program with a clear message:",
       { code: 'fn main() {\n    let scores = vec![15, 12, 18];\n    println!("{}", scores[3]);\n}', error: true },
-      ".get(i) is the gentle version: it gives Some(value), or None when the position is not there. Lesson 8 shows how to use that.",
+      ".get(i) is the gentle version: it gives Some(value), or None when the position is not there. Lesson 9 shows how to use that.",
       { quiz: "A vector has 3 values. What is the last valid position?", choices: ["3", "2"], answer: 2, why: "Positions go from 0 to len() - 1." },
     ],
     [

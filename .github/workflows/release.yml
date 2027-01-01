@@ -72,8 +72,9 @@ jobs:
           # nasm for Assembly, gtk4 for GTK (this runner's GTK is older than
           # the course needs, so its check reports it skipped), and the AVR
           # tools for arduino/avr's checks. raylib has no Ubuntu package; its
-          # course is skipped the same way.
-          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr
+          # course is skipped the same way. gdb, and valgrind with the libc
+          # symbols it needs to start, are for the C course's debugging lesson.
+          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg
 
       - name: Build the launcher and the Libraries reference
         shell: bash
@@ -99,6 +100,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           set -euo pipefail
+          node learn/test.js
           for course in $COURSES; do
             node learn/check.js "$course"
             python3 learn/check-course.py "$course"
@@ -117,6 +119,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          node learn/test.js
           for course in $WINDOWS_COURSES; do
             node learn/check.js "$course"
           done
@@ -156,6 +159,9 @@ jobs:
           done
           out=$(printf '18\n0\n0\n' | timeout 20 ./launcher)
           grep -q "LIBRARIES - A REFERENCE" <<<"$out" || { echo "::error::launcher did not reach the Libraries reference"; exit 1; }
+          out=$(printf '19\nq\n0\n' | timeout 30 ./launcher)
+          grep -q "REMEMBER" <<<"$out" || { echo "::error::launcher did not reach Remember"; exit 1; }
+          sh check-flags.sh
 
           # [u] Check for updates is reachable and returns to the menu. What it
           # prints depends on the network and on GitHub's rate limit for shared
@@ -193,14 +199,15 @@ jobs:
             cp "$course/learn.js" "$course/course.js" "$out/$course/"
             cp -r "$course/lessons" "$out/$course/"
           done
-          # Files a course needs beyond its lessons: the Arduino core stand-in
-          # and the MicroPython board stand-in.
+          # Files a course needs beyond its lessons: the C course's terminal,
+          # the Arduino core stand-in and the MicroPython board stand-in.
+          cp c/terminal.c "$out/c/"
           cp -r arduino/shim "$out/arduino/"
           cp micropython/sim.py "$out/micropython/"
 
           if [ "${{ runner.os }}" = "Windows" ]; then
             cp launcher/launcher.exe "$out/launcher/"
-            printf '@echo off\r\ncd /d "%%~dp0launcher"\r\nlauncher.exe\r\n' > "$out/codelearner.bat"
+            printf '@echo off\r\ncd /d "%%~dp0launcher"\r\nlauncher.exe %%*\r\n' > "$out/codelearner.bat"
           else
             cp launcher/launcher "$out/launcher/"
             # Libraries: the browser, and the pages it compiles and runs on
@@ -215,7 +222,7 @@ jobs:
             mkdir -p "$out/desktop"
             cp assets/com.otzpt.codelearner.desktop "$out/desktop/"
             cp assets/icon.png "$out/desktop/com.otzpt.codelearner.png"
-            printf '#!/bin/sh\ncd "$(dirname "$0")/launcher" && exec ./launcher\n' > "$out/codelearner.sh"
+            printf '#!/bin/sh\ncd "$(dirname "$0")/launcher" && exec ./launcher "$@"\n' > "$out/codelearner.sh"
             chmod +x "$out/codelearner.sh" "$out/launcher/launcher" "$out/libraries/libraries"
             chmod +x "$out"/*/learn.js
           fi
@@ -275,7 +282,7 @@ jobs:
           install -Dm644 assets/icon.png "$pkg/usr/share/icons/hicolor/512x512/apps/com.otzpt.codelearner.png"
           cat > "$pkg/usr/bin/codelearner" <<'EOF'
           #!/bin/sh
-          cd /opt/codelearner/launcher && exec ./launcher
+          cd /opt/codelearner/launcher && exec ./launcher "$@"
           EOF
           chmod +x "$pkg/usr/bin/codelearner" "$pkg/opt/codelearner/launcher/launcher" "$pkg/opt/codelearner/libraries/libraries"
           cat > "$pkg/DEBIAN/control" <<EOF
@@ -340,7 +347,7 @@ jobs:
             mkdir -p "\$pkgdir/usr/bin"
             cat > "\$pkgdir/usr/bin/codelearner" <<'WRAPPER'
           #!/bin/sh
-          cd /opt/codelearner/launcher && exec ./launcher
+          cd /opt/codelearner/launcher && exec ./launcher "$@"
           WRAPPER
             chmod 755 "\$pkgdir/usr/bin/codelearner"
           }
@@ -372,7 +379,7 @@ jobs:
           cat > "$APPDIR/AppRun" <<'EOF'
           #!/bin/sh
           HERE="$(dirname "$(readlink -f "$0")")"
-          cd "$HERE/opt/launcher" && exec ./launcher
+          cd "$HERE/opt/launcher" && exec ./launcher "$@"
           EOF
           chmod +x "$APPDIR/AppRun" "$APPDIR/opt/launcher/launcher" "$APPDIR/opt/libraries/libraries"
           wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool

@@ -34,6 +34,15 @@ errors and saves progress in `~/codelearner/<course>/`.
 | `env`, `timeout` | optional extra environment and a time limit in milliseconds |
 | `buildOnly`, `unavailable()` | for courses whose programs open windows (GTK, raylib): build, do not run; and say when the library is missing |
 
+The C course's `steps` also understands three options of an example or an
+exercise: `sanitize: true` (build with AddressSanitizer and
+UndefinedBehaviorSanitizer, so memory errors, undefined behaviour and leaks
+fail the exercise), `command: [...]` (run this instead of the program: gdb,
+valgrind, objdump) and `tty: { keys: [...], frames: true }` (run it in a
+pseudo-terminal, `c/terminal.c`, press those keys, and take the screen as the
+output, with colours as `[green]text[/]`; `frames` takes the screen every time
+it stops changing).
+
 `errorsOnStdout` and `stdoutWarning` exist for toolchains that print errors or
 warnings on standard output (dotnet, git). The C#, Git and web courses show
 how they are used.
@@ -58,6 +67,14 @@ module.exports = {
   ],
   recap: ["...", "..."],             // WHAT YOU LEARNED, at the end
   recapPt: ["...", "..."],           // the same, in Portuguese
+  needs: ["posix"],                  // optional, see below
+  remember: {                        // optional: what Remember asks
+    questions: [                     // 2 or 3
+      { concept: "fopen", conceptPt: "fopen", q: "...", qPt: "...", a: "...", aPt: "..." },
+    ],
+    example: { code: "..." },        // a small one, run like any other example
+    trap: "...", trapPt: "...",      // the mistake to remember
+  },
 };
 ```
 
@@ -74,9 +91,36 @@ An example block can also have:
   shown, such as a helper from an earlier screen.
 - `flags` and `env`: extra build options or environment for this example.
 
+- `needs`, on an example, an exercise or a whole lesson: `"posix"` for system
+  calls Windows does not have, `"x86-64"`, or a program's name such as
+  `"gdb"`. Where it is missing, the course shows the code and says why it was
+  not run, and `check.js` prints SKIP.
+
 An exercise's `expected` uses the same transcript form for input. The student
 writes the program in a real file, the engine runs it and compares the output
 line by line, and says which line differs.
+
+An exercise can also have:
+
+- `also: [{ expected, why, whyPt }]`: more input to try after `expected`
+  passes, such as an empty list, the last position, or text that is not a
+  number. The student sees the input that failed and `why`. Every exercise
+  that reads input has at least one.
+- `starter`: a file to begin from. It must run and not already pass. With
+  `buggy: true` it is a program to repair, and may crash.
+- `sanitize`, `flags`, `env`, `tty` and `needs`, as for an example.
+
+Later exercises give less help on purpose: first the steps and two hints,
+then only what the program must do and one hint.
+
+### Remember and progress
+
+`learn/remember.js`, in the launcher as Remember, asks a lesson's
+`remember.questions`, then shows its recap, example and trap. A question
+marked as forgotten comes back after 2 days. The answers, the exercises that
+passed and the finished lessons are in the course's `.progress.json`; `p` in
+the course's menu shows them idea by idea. Name a `concept` once and keep the
+name: answers are saved by it.
 
 ## The rules
 
@@ -146,7 +190,8 @@ course is a folder with the three parts above, and one `COURSE(...)` line in
 ## Verifying before committing
 
 ```bash
-node learn/check.js <course>          # every example, quiz, solution and starter
+node learn/test.js                     # the engine itself
+node learn/check.js <course>           # every example, quiz, solution and starter
 python3 learn/check-course.py <course> # every lesson played to the end
 ```
 
@@ -155,4 +200,5 @@ transcripts match), checks every quiz answer exists, runs every solution
 through the same checker the student meets, and checks that every starter
 file runs. `check-course.py` plays each lesson from the menu to WHAT YOU
 LEARNED and confirms a correct practice file is accepted. CI runs both for
-every course.
+every course. For a long course, `check.js --part 1/3`, `2/3` and `3/3` can
+run side by side.

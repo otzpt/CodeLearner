@@ -40,4 +40,31 @@ module.exports = {
     "fgets(line, sizeof line, f) reads one line and keeps its \\n; NULL at the end.",
     "Always check for NULL before using the file.",
   ],
+  remember: {
+    questions: [
+      { concept: "fopen", conceptPt: "fopen", q: "What does fopen return when it fails?", qPt: "O que devolve o fopen quando falha?", a: "NULL.", aPt: "NULL." },
+      { concept: "file modes", conceptPt: "modos de um ficheiro", q: "What is the difference between \"w\" and \"a\"?", qPt: "Qual é a diferença entre \"w\" e \"a\"?", a: "\"w\" empties the file first; \"a\" adds to the end.", aPt: "\"w\" esvazia primeiro o ficheiro; \"a\" junta ao fim." },
+      { concept: "fgets", conceptPt: "fgets", q: "What does fgets keep at the end of the line it reads?", qPt: "O que guarda o fgets no fim da linha que lê?", a: "The \\n.", aPt: "O \\n." },
+    ],
+    example: {
+      code: String.raw`#include <stdio.h>
+
+int main(void)
+{
+    FILE *f = fopen("a.txt", "w");
+    if (f == NULL) return 1;
+    fprintf(f, "hello\n");
+    fclose(f);
+
+    char line[50];
+    f = fopen("a.txt", "r");
+    if (f == NULL) return 1;
+    if (fgets(line, sizeof line, f)) printf("%s", line);
+    fclose(f);
+    return 0;
+}`,
+    },
+    trap: "\"w\" empties a file that already exists, with no warning.",
+    trapPt: "\"w\" esvazia um ficheiro que já existe, sem avisar.",
+  },
 };
