@@ -324,7 +324,7 @@ static GtkWidget *add_head(App *app, const char *name)
 
     gtk_widget_add_css_class(head, "bar");
     gtk_widget_add_css_class(head, "tabs");
-    add(head, label(name, "tab"));
+    gtk_label_set_wrap(GTK_LABEL(add(head, label(name, "tab"))), FALSE);
     return head;
 }
 
