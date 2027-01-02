@@ -273,7 +273,7 @@ function loadProgress(course) {
   } catch {
     // no progress yet
   }
-  return { ...saved, done: saved.done || [], passed: saved.passed || [], remember: saved.remember || {} };
+  return { ...saved, done: saved.done || [], passed: saved.passed || [] };
 }
 
 function saveProgress(course, progress) {

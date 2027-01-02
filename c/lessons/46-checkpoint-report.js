@@ -187,19 +187,6 @@ int main(void)
       { concept: "pipe deadlock", conceptPt: "bloqueio num pipe", q: "Why read the pipe before calling waitpid?", qPt: "Porque se lê o pipe antes de chamar waitpid?", a: "A full pipe stops the child, and it would never end.", aPt: "Um pipe cheio para o filho, e ele nunca acabava." },
       { concept: "man", conceptPt: "man", q: "Which man section has open, and which has fopen?", qPt: "Que secção do man tem o open, e qual tem o fopen?", a: "open is in 2 (system calls), fopen in 3 (C functions).", aPt: "open está na 2 (chamadas ao sistema), fopen na 3 (funções de C)." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    char line[50];
-    FILE *p = popen("echo from a pipe", "r");
-    if (p == NULL) return 1;
-    if (fgets(line, sizeof line, p)) printf("%s", line);
-    printf("%d\n", pclose(p));
-    return 0;
-}`,
-    },
     trap: "waitpid before reading can wait forever when the program prints a lot.",
     trapPt: "waitpid antes de ler pode esperar para sempre se o programa mostrar muito.",
   },

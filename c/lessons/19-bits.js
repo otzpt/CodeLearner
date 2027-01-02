@@ -137,20 +137,6 @@ int main(void)
       { concept: "setting and clearing flags", conceptPt: "ligar e desligar flags", q: "How do you turn a flag on, and how do you turn it off?", qPt: "Como ligas uma flag, e como a desligas?", a: "On: n |= flag. Off: n &= ~flag.", aPt: "Ligar: n |= flag. Desligar: n &= ~flag." },
       { concept: "shifts", conceptPt: "deslocamentos", q: "What number is 1u << 4?", qPt: "Que número é 1u << 4?", a: "16: a 1 moved four places left.", aPt: "16: um 1 deslocado quatro casas para a esquerda." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    unsigned int n = 0;
-    n |= 1u << 3;
-    n |= 1u << 0;
-    printf("%u\n", n);
-    n &= ~(1u << 3);
-    printf("%u\n", n);
-    return 0;
-}`,
-    },
     trap: "n & 4 == 4 means n & (4 == 4). Write (n & 4) == 4.",
     trapPt: "n & 4 == 4 quer dizer n & (4 == 4). Escreve (n & 4) == 4.",
   },

@@ -8,8 +8,8 @@
 CC      = cc
 CFLAGS  = -std=gnu11 -Wall -Wextra -O2 -g
 # Newer functions fail to compile, so a build here also runs on GTK 4.6.
-GTK     = $(shell pkg-config --cflags gtk4) -DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_4_6 -DGDK_VERSION_MAX_ALLOWED=GDK_VERSION_4_6
-LIBS    = $(shell pkg-config --libs gtk4) -lm
+GTK     = $(shell pkg-config --cflags gtk4 fontconfig) -DGDK_VERSION_MIN_REQUIRED=GDK_VERSION_4_6 -DGDK_VERSION_MAX_ALLOWED=GDK_VERSION_4_6
+LIBS    = $(shell pkg-config --libs gtk4 fontconfig) -lm
 TARGET  = codelearner-gui
 SOURCES = $(wildcard src/*.c)
 OBJECTS = $(SOURCES:.c=.o)

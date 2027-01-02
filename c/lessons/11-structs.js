@@ -46,20 +46,6 @@ module.exports = {
       { concept: "->", conceptPt: "->", q: "s is a pointer to a struct. How do you reach its grade?", qPt: "s é um ponteiro para uma struct. Como chegas ao grade?", a: "s->grade, which is (*s).grade.", aPt: "s->grade, que é (*s).grade." },
       { concept: "structs", conceptPt: "structs", q: "What is a struct for?", qPt: "Para que serve uma struct?", a: "Keeping values that belong together under one name.", aPt: "Juntar num só nome valores que pertencem uns aos outros." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-typedef struct { char name[10]; int grade; } Student;
-
-int main(void)
-{
-    Student a = {"ana", 17};
-    Student *p = &a;
-    p->grade = 18;
-    printf("%s %d\n", a.name, a.grade);
-    return 0;
-}`,
-    },
     trap: "A struct passed to a function is a copy. Pass its address to change it.",
     trapPt: "Uma struct passada a uma função é uma cópia. Passa o endereço para a mudar.",
   },

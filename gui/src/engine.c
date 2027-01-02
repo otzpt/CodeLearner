@@ -93,6 +93,7 @@ Engine *engine_new(App *app)
     }
 
     Engine *engine = g_new0(Engine, 1);
+    app->engine_stopped = FALSE;
     engine->app = app;
     engine->process = process;
     engine->output = g_data_input_stream_new(g_subprocess_get_stdout_pipe(process));

@@ -168,20 +168,6 @@ int main(void)
       { concept: "pipe", conceptPt: "pipe", q: "Which end of a pipe do you read from?", qPt: "De que ponta de um pipe se lê?", a: "ends[0], as 0 is standard input.", aPt: "ends[0], como 0 é a entrada." },
       { concept: "dup2", conceptPt: "dup2", q: "What does dup2(fd, 1) do?", qPt: "O que faz dup2(fd, 1)?", a: "Everything written to 1 now goes where fd goes.", aPt: "Tudo o que é escrito em 1 passa a ir para onde vai fd." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <unistd.h>
-
-int main(void)
-{
-    int ends[2];
-    char c;
-    if (pipe(ends) != 0) return 1;
-    if (write(ends[1], "x", 1) != 1) return 1;
-    if (read(ends[0], &c, 1) == 1) printf("%c\n", c);
-    return 0;
-}`,
-    },
     trap: "If the reader keeps its own writing end open, it waits forever.",
     trapPt: "Se quem lê mantém aberta a sua ponta de escrita, espera para sempre.",
   },

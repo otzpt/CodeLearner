@@ -169,18 +169,6 @@ static const Command`,
       { concept: "reading order", conceptPt: "ordem de leitura", q: "Where do you start in a program you have never seen?", qPt: "Por onde começas num programa que nunca viste?", a: "The types and main, then one real input followed through.", aPt: "Pelos tipos e pelo main, e depois segues uma entrada real." },
       { concept: "command tables", conceptPt: "tabelas de comandos", q: "What does a table of names and function pointers save you?", qPt: "O que te poupa uma tabela de nomes e ponteiros para funções?", a: "A long chain of if: a new command is one function and one line.", aPt: "Uma longa cadeia de if: um comando novo é uma função e uma linha." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int n;
-    char extra;
-    printf("%d\n", sscanf("12", "%d%c", &n, &extra));
-    printf("%d\n", sscanf("12x", "%d%c", &n, &extra));
-    return 0;
-}`,
-    },
     trap: "Reading only gives a guess. Run it to know.",
     trapPt: "Ler só dá um palpite. Corre-o para teres a certeza.",
   },

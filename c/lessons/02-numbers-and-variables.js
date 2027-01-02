@@ -53,17 +53,6 @@ module.exports = {
       { concept: "printf formats", conceptPt: "formatos do printf", q: "Which format prints an int, and which a double?", qPt: "Que formato mostra um int, e qual mostra um double?", a: "%d for int, %f (or %.2f) for double.", aPt: "%d para int, %f (ou %.2f) para double." },
       { concept: "remainder", conceptPt: "resto", q: "What does 17 % 5 give?", qPt: "Quanto dá 17 % 5?", a: "2, the remainder.", aPt: "2, o resto." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    printf("%d\n", 7 / 2);
-    printf("%.1f\n", 7.0 / 2);
-    printf("%d\n", 7 % 2);
-    return 0;
-}`,
-    },
     trap: "7 / 2 is 3. Write 7.0 / 2 to keep the decimals.",
     trapPt: "7 / 2 é 3. Escreve 7.0 / 2 para manteres os decimais.",
   },

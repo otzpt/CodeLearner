@@ -1,0 +1,17 @@
+<style>
+.menu a {               /* a space: inside, however deep */
+  color: navy;
+}
+.menu > li {            /* >: directly inside */
+  font-size: 20px;
+}
+nav .menu .now {        /* the weights add up: (0, 2, 1) */
+  color: teal;
+}
+</style>
+<nav>
+  <ul class="menu">
+    <li><a href="/">Home</a></li>
+    <li><a class="now" href="/blog">Blog</a></li>
+  </ul>
+</nav>

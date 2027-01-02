@@ -54,22 +54,6 @@ module.exports = {
       { concept: "while (1)", conceptPt: "while (1)", q: "How do you leave a while (1) loop?", qPt: "Como sais de um ciclo while (1)?", a: "With break.", aPt: "Com break." },
       { concept: "random numbers", conceptPt: "números aleatórios", q: "What does rand() % 100 + 1 give?", qPt: "O que dá rand() % 100 + 1?", a: "A number from 1 to 100.", aPt: "Um número de 1 a 100." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int n = 0;
-    while (1) {
-        n++;
-        if (n * n > 50) {
-            break;
-        }
-    }
-    printf("%d\n", n);
-    return 0;
-}`,
-    },
     trap: "srand(time(NULL)) goes once, at the start, not before each rand().",
     trapPt: "srand(time(NULL)) é uma vez, no início, não antes de cada rand().",
   },

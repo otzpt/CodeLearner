@@ -5,12 +5,14 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const app = require("./app.js");
+const screen = require("./screen.js");
 const { translate } = require("./translation.js");
-const { conceptState } = require("./remember-state.js");
 
 function loadCourse(dir) {
   const course = require(path.join(dir, "course.js"));
   const lessonDir = path.join(dir, "lessons");
+  const snippets = path.join(dir, "snippets");
+  const options = fs.existsSync(path.join(snippets, "options.js")) ? require(path.join(snippets, "options.js")) : {};
   course.lessons = fs
     .readdirSync(lessonDir)
     .filter((name) => name.endsWith(".js"))
@@ -18,7 +20,9 @@ function loadCourse(dir) {
     .map((name) => {
       const lesson = require(path.join(lessonDir, name));
       const translated = path.join(dir, "pt", name);
-      return { ...lesson, translation: fs.existsSync(translated) ? require(translated) : null };
+      // What Remember shows of the lesson: its ideas as one commented program.
+      const snippet = { code: fs.readFileSync(path.join(snippets, lesson.id + path.extname(course.file)), "utf8").replaceAll("\r\n", "\n").trimEnd(), ...options[lesson.id] };
+      return { ...lesson, snippet, translation: fs.existsSync(translated) ? require(translated) : null };
     });
   // Without a translation, the lesson stays in English.
   if (app.PT) {
@@ -48,12 +52,9 @@ function showMenu(course) {
   return next;
 }
 
-// What the student knows, idea by idea. It comes from two things the course
-// has seen: exercises that passed, and answers given in Remember.
+// What the student has shown to know: the exercises that passed.
 function showProgress(course) {
   const progress = app.loadProgress(course);
-  let known = 0;
-  let total = 0;
   app.clear();
   console.log();
   console.log("  " + app.bold(app.tr("WHAT YOU KNOW")));
@@ -65,19 +66,8 @@ function showProgress(course) {
     const mark = progress.done.includes(lesson.id) ? app.green("[x]") : "[ ]";
     const solved = exercises.length ? app.dim(`   ${app.tr("exercises")} ${passed}/${exercises.length}`) : "";
     console.log(`   ${mark} ${String(i + 1).padStart(2)}  ${app.lessonTitle(lesson)}${solved}`);
-    for (const question of (lesson.remember || { questions: [] }).questions) {
-      const state = conceptState(progress, lesson, question);
-      total++;
-      known += state === "knew" ? 1 : 0;
-      const shown = { knew: app.green(app.tr("knew it")), forgot: app.yellow(app.tr("forgot it")), new: app.dim(app.tr("not asked yet")) }[state];
-      console.log(`           ${app.PT ? question.conceptPt : question.concept}: ${shown}`);
-    }
   });
   console.log();
-  if (total) {
-    console.log(`  ${known} ${app.tr("of")} ${total} ${app.tr("ideas remembered. Remember, in the launcher, asks about them.")}`);
-    console.log();
-  }
 }
 
 async function menu(course) {
@@ -101,6 +91,10 @@ async function menu(course) {
 }
 
 function start(dir) {
+  if (screen.canShow()) {
+    screen.start(path.basename(dir));
+    return;
+  }
   const course = loadCourse(dir);
   menu(course)
     .then(() => console.log(`\n  ${app.tr("See you next time.")}\n`))

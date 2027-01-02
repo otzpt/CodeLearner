@@ -74,7 +74,7 @@ jobs:
           # tools for arduino/avr's checks. raylib has no Ubuntu package; its
           # course is skipped the same way. gdb, and valgrind with the libc
           # symbols it needs to start, are for the C course's debugging lesson.
-          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg xvfb dbus-x11 libxtst6
+          sudo apt-get install -y -qq nasm libgtk-4-dev libfontconfig-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg xvfb dbus-x11 libxtst6
 
       - name: Build the launcher and the Libraries reference
         shell: bash
@@ -103,6 +103,7 @@ jobs:
         run: |
           set -euo pipefail
           node learn/test.js
+          python3 learn/check-screen.py
           for course in $COURSES; do
             node learn/check.js "$course"
             python3 learn/check-course.py "$course"
@@ -201,7 +202,7 @@ jobs:
           for course in $COURSES; do
             mkdir -p "$out/$course"
             cp "$course/learn.js" "$course/course.js" "$out/$course/"
-            cp -r "$course/lessons" "$course/pt" "$out/$course/"
+            cp -r "$course/lessons" "$course/pt" "$course/snippets" "$out/$course/"
           done
           # Files a course needs beyond its lessons: the C course's terminal and
           # what follows a program's memory for the GUI, the Arduino core
@@ -225,7 +226,7 @@ jobs:
             # for install.sh to place (the .deb, the Arch package and the
             # AppImage install them themselves).
             mkdir -p "$out/gui"
-            cp gui/codelearner-gui gui/style.css "$out/gui/"
+            cp -r gui/codelearner-gui gui/style.css gui/fonts "$out/gui/"
             mkdir -p "$out/desktop"
             cp assets/*.desktop "$out/desktop/"
             cp assets/icon.png "$out/desktop/com.otzpt.codelearner.png"
@@ -312,6 +313,7 @@ jobs:
           listing="$(dpkg-deb -c codelearner-amd64.deb)"
           echo "$listing" | grep -q ' ./usr/share/applications/com.otzpt.codelearner.desktop$' || { echo "::error::the .deb has no desktop entry"; exit 1; }
           echo "$listing" | grep -q 'opt/codelearner/gui/codelearner-gui$' || { echo "::error::the .deb has no window"; exit 1; }
+          echo "$listing" | grep -q 'opt/codelearner/gui/fonts/GeistMono-Regular' || { echo "::error::the .deb has no fonts"; exit 1; }
           echo "$listing" | grep -q ' ./usr/share/icons/hicolor/512x512/apps/com.otzpt.codelearner.png$' || { echo "::error::the .deb has no icon"; exit 1; }
 
       - name: Package Linux (Arch .pkg.tar.zst)
@@ -453,8 +455,9 @@ jobs:
             memory as it runs, which needs `gdb`. `codelearner` alone still
             opens the terminal menu.
 
-            The Libraries entry is a reference manual, not a course, bundled
-            on Linux only (its pages read /proc and /sys).
+            Libraries is a reference manual for C and Python, on Linux only
+            (its pages read /proc and /sys). Remember has a page for each of
+            the 185 lessons: a quick explanation and a commented program.
 
             **Windows:** portable `.zip` -- extract, run `codelearner.bat`.
             **Linux:** `.deb`, Arch `.pkg.tar.zst`, `.AppImage`, or the

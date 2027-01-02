@@ -52,16 +52,6 @@ module.exports = {
       { concept: "compiling", conceptPt: "compilar", q: "What does a compiler do?", qPt: "O que faz um compilador?", a: "It turns your .c file into a program you can run.", aPt: "Transforma o teu ficheiro .c num programa que podes correr." },
       { concept: "\\n", conceptPt: "\\n", q: "What does \\n do in printf?", qPt: "O que faz \\n no printf?", a: "It starts a new line.", aPt: "Começa uma linha nova." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    printf("one\n");
-    printf("two\n");
-    return 0;
-}`,
-    },
     trap: "A missing ; is often reported on the line after it.",
     trapPt: "Um ; em falta é muitas vezes indicado na linha a seguir.",
   },

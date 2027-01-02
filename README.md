@@ -15,55 +15,44 @@ curl -fsSL https://raw.githubusercontent.com/otzpt/CodeLearner/main/install.sh |
 codelearner
 ```
 
-That opens the launcher (this is its real output; Windows and the other
-install options are under [Installing](#installing)):
+That opens the main menu (this is its real output; the install options for
+Windows and the other systems are under [Installing](#installing)):
 
 ```text
-  +======================================================+
-  |                  CODELEARNER                         |
-  +======================================================+
-  version 2.1.0
+  CodeLearner
+  ────────────────────────────────────────────────────────────────────────────
 
-   -- LOW-LEVEL AND SYSTEMS --
-   [1]  C
-   [2]  C++
-   [3]  Assembly
-   [4]  Rust
-   [5]  Arduino
-   [6]  MicroPython
+  ▌
+  ▌  1  Lessons                                             0 of 185 lessons
+  ▌     One idea at a time, with programs that run and one you write.
+  ▌
 
-   -- LANGUAGES --
-   [7]  Python
-   [8]  JavaScript
-   [9]  Java
-   [10]  C#
 
-   -- WEB --
-   [11]  HTML
-   [12]  CSS
-   [13]  Web JavaScript
+     2  Libraries                                                   85 pages
+        What each function does, with an example that runs on this machine.
 
-   -- SECURITY --
-   [14]  Security
 
-   -- GUI --
-   [15]  GTK
-   [16]  raylib
 
-   -- TOOLING --
-   [17]  Git
+     3  Remember                                                   185 pages
+        Every lesson on one page: quick explanation, commented example.
 
-   -- REFERENCE --
-   [18]  Libraries
 
-   [u]  Check for updates
-   [l]  Portugues (PT-PT)
-   [0]  Exit
-  ------------------------------------------------------
+
+     4  How to                                                   Coming soon
+        One task at a time, step by step: read a file, sort a list.
+
+
+
+     u  Check for updates   this is version 2.1.0
+     l  Português
+     q  Quit
 ```
 
-The Libraries entry is a reference manual, not a course: man-page style pages
-for C and Python libraries, each with an example that runs on your machine.
+**Lessons** has the 17 courses below. **Libraries** is a reference manual for C
+and Python, and **Remember** is the same for the lessons: one page each, to look
+something up in. **How to** is not written yet. On Windows, and wherever a
+full-screen page does not fit (a pipe, a screen reader), the launcher prints the
+same entries as a numbered menu.
 
 ## About this project
 
@@ -112,13 +101,14 @@ runs your file:
 `h` gives a hint, `s` shows one solution (yours can look different and still
 be right), `k` skips. Each lesson ends with WHAT YOU LEARNED, a few lines worth
 remembering. Finished lessons are ticked in the course's menu, and your files
-and progress stay in `~/codelearner/<course>/`. `p` in that menu lists what each
-lesson taught and what you still remember of it.
+and progress stay in `~/codelearner/<course>/`.
 
-**Remember**, in the launcher after Libraries, is for coming back to a lesson
-later. It asks two or three short questions, you answer from memory and then
-look, and it ends with the lesson's recap, a small example and its main trap.
-What you forgot comes back after 2 days. So far it covers the C course.
+**Remember**, the third entry of the main menu, is for looking a lesson up later:
+"how did that go again?". Each of the 185 lessons has a page with what it taught
+in a few lines and a short program with a comment on every line that matters,
+which runs and shows its output. Pages of the C course also have a common mistake
+and questions with their answers. Every page is open from the start, and the
+search goes through all of a course's pages, their programs included.
 
 ## The courses
 
@@ -239,8 +229,8 @@ touch PATH at all, and uses the system's GTK 4 for the window. Assembly, Arduino
 
 ### Updating
 
-CodeLearner does not update itself. The launcher shows its version under the
-title, and `[u] Check for updates` asks GitHub, once and only when you pick
+CodeLearner does not update itself. The main menu shows its version, and
+`u`, Check for updates, asks GitHub, once and only when you pick
 it, whether a newer release exists. It prints the release page and installs
 nothing. It needs `curl` (or `wget` on Linux). Like any web request it shows
 GitHub your IP address, and the request carries a `User-Agent` of
@@ -257,38 +247,52 @@ make
 ./launcher
 ```
 
-Pick a course and it runs in place; quitting it (`q`) returns to this menu.
+`Esc` goes back one step, up to the main menu, and `q` quits. In the numbered
+menu a course runs in place, and quitting it returns to the menu.
 To run one course directly, without the launcher:
 
 ```bash
 node python/learn.js
 ```
 
+In a terminal a course is a full-screen page: the lesson on the left, and on the
+right its program, what it prints and, in C, its memory. `Space` runs a C program
+one line at a time. It uses the terminal's own colours. `CODELEARNER_PLAIN=1`
+gives the line-by-line version, which is also the one on Windows.
+
 ## Opening a course directly
 
 `codelearner` alone opens the menu. With an option it opens one entry, by the
 language's name or its file extension, in any case: `codelearner --c`,
 `codelearner --python` or `--py`, `codelearner --remember`. `--lib` opens the
-Libraries reference, and `--lib-c` or `--lib-py` one of its manuals. `--help`
-lists them all.
+Libraries reference, and `--lib-c` or `--lib-py` one of its manuals. `--update`
+checks for a newer release. `--help` lists them all.
 
 ## The window
 
 On Linux, the entry in the applications menu, or `codelearner --gui`, opens the
-same courses in a window instead of the terminal. Progress and practice files
+same lessons, Libraries and Remember in a window instead of the terminal. Progress and practice files
 are shared, so you can go from one to the other.
 
 - Exercises have a small editor. It saves to the same file in
   `~/codelearner/<course>/`; if you change that file in your own editor, the
   window picks it up.
-- In the C course, **See the memory** follows a program line by line, an
-  example or your own exercise, and draws its variables, its pointers as arrows
-  and its blocks from `malloc`.
-- The start page shows every course, and the lesson to go on with.
+- The text is on one side, and the program with its output on the other. Drag
+  the line between them to change their sizes.
+- In the C course, the memory of each example is drawn under it: variables,
+  pointers as arrows, and blocks from `malloc`. **Next line** follows the
+  program, and **See the memory** does the same for your own exercise.
+- The main menu has Lessons, Libraries and Remember, and the lesson to go on
+  with. The three are also always at the top of the window.
+- The arrow keys and `Enter` go through the menus.
 - `Alt+Left` and `Alt+Right` change the screen, `Alt+Up` goes up one level,
-  `Ctrl+Enter` checks an exercise, `F9` hides the list, and `Ctrl+Tab` leaves
-  the editor. The menu at the top right lists them.
-- Language, colours, accent and text size are in the same menu. The fonts are in
+  `F10` follows the program by one line and `Shift+F10` goes back, `1` to `9`
+  answer a question, `Ctrl+Enter` checks an exercise, `Ctrl+F` finds a lesson,
+  or a word in any page of Libraries or Remember, `Alt+1` to `Alt+3` open Lessons, Libraries
+  and Remember, `F9` shows the list, and `Ctrl+Tab` leaves the editor. The menu at the top
+  right lists them.
+- Each course has its own colour. Language, light or dark, one colour for all
+  courses and text size are in the same menu. The fonts are in
   `~/.config/codelearner/gui.conf`, and a `style.css` in that folder changes any
   part of the look.
 
@@ -297,8 +301,8 @@ From the source, `make -C gui` builds it.
 ## Portuguese
 
 Every course is also available in European Portuguese: menus, lessons, quizzes,
-exercises and summaries. Press `l` in the launcher to switch, and every course
-started from it follows. To run a course directly, set the variable yourself:
+exercises and summaries. Press `l` in the main menu to switch; the window has
+its language in its settings. To run a course directly, set the variable yourself:
 
 ```bash
 CODELEARNER_LANG=pt-pt node python/learn.js
@@ -309,8 +313,8 @@ in English, apart from its menus.
 
 ## The Libraries reference
 
-The launcher lists **Libraries** under **REFERENCE**, after the courses. It is a
-reference manual, not a course: pick C or Python, then a page. Each page is
+**Libraries** is a reference manual, not a course: pick C or Python, then a page,
+or press `/` and type a word to find every page that has it. Each page is
 laid out like a man page (NAME, SYNOPSIS, DESCRIPTION, PARAMETERS, RETURN VALUE,
 ERRORS, STANDARDS, NOTES, APPLICATION USAGE, EXAMPLE, SEE ALSO) and runs its
 example on your machine. Both manuals open with Common tasks: reading a file,

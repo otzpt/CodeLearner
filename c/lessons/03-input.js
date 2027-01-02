@@ -47,20 +47,6 @@ module.exports = {
       { concept: "scanf", conceptPt: "scanf", q: "What is the & for in scanf(\"%d\", &x)?", qPt: "Para que serve o & em scanf(\"%d\", &x)?", a: "It tells scanf where x lives, so it can store the number there.", aPt: "Diz ao scanf onde está x, para lá guardar o número." },
       { concept: "scanf's result", conceptPt: "o resultado do scanf", q: "What does scanf give back?", qPt: "O que devolve o scanf?", a: "How many values it read. 0 means the text was not a number.", aPt: "Quantos valores leu. 0 quer dizer que o texto não era um número." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int age;
-    printf("Age? ");
-    if (scanf("%d", &age) == 1) {
-        printf("next year %d\n", age + 1);
-    }
-    return 0;
-}`,
-      output: ["Age? {20}", "next year 21"],
-    },
     trap: "If scanf cannot read a number, the variable keeps whatever it had. Check what it gives back.",
     trapPt: "Se o scanf não conseguir ler um número, a variável fica como estava. Verifica o que ele devolve.",
   },

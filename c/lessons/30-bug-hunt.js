@@ -224,21 +224,6 @@ int main(void)
       { concept: "copying a pointer", conceptPt: "copiar um ponteiro", q: "best = word; and then word changes. What happens to best?", qPt: "best = word; e depois word muda. O que acontece a best?", a: "It changes too: only the address was copied.", aPt: "Muda também: só foi copiado o endereço." },
       { concept: "stray semicolon", conceptPt: "ponto e vírgula a mais", q: "What does if (ready); { go(); } do?", qPt: "O que faz if (ready); { go(); }?", a: "It always runs go(): the ; ends the if.", aPt: "Corre sempre go(): o ; acaba o if." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    char word[10] = "one";
-    char *same = word;
-    char copy[10];
-    strcpy(copy, word);
-    strcpy(word, "two");
-    printf("%s %s\n", same, copy);
-    return 0;
-}`,
-    },
     trap: "A change that makes it work is not a fix until you can say what was wrong.",
     trapPt: "Uma mudança que resolve não é uma correção enquanto não souberes o que estava errado.",
   },

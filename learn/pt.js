@@ -4,6 +4,7 @@
 // CODELEARNER_LANG=pt-pt turns it on. Code stays exactly as it is.
 
 const PT = process.env.CODELEARNER_LANG === "pt-pt";
+let portuguese = PT; // the terminal page can change it while it runs
 
 const TEXT = {
   // main.js
@@ -15,30 +16,17 @@ const TEXT = {
   "  Lesson number, [p] what you know, [q] quit: ": "  Número da lição, [p] o que sabes, [q] Sair: ",
   "WHAT YOU KNOW": "O QUE SABES",
   exercises: "exercícios",
-  "knew it": "sabias",
-  "forgot it": "esqueceste",
-  "not asked yet": "ainda não perguntado",
   of: "de",
-  "ideas remembered. Remember, in the launcher, asks about them.": "ideias lembradas. O Relembrar, no menu inicial, faz as perguntas.",
   "See you next time.": "Até à próxima.",
   "Something went wrong:": "Algo correu mal:",
 
   // remember.js
   REMEMBER: "RELEMBRAR",
-  "Short questions about lessons you have done. Answer from memory first, then look.": "Perguntas curtas sobre lições que já fizeste. Responde primeiro de memória, e só depois vê.",
+  "Every lesson on one page: quick explanation, commented example.": "Cada lição numa página: explicação rápida, exemplo comentado.",
+  "The trap": "A armadilha",
+  "Common questions": "Perguntas frequentes",
+  "  Lesson number, a word to find, [ENTER] all, [m] courses: ": "  Número da lição, uma palavra a procurar, [ENTER] todas, [m] cursos: ",
   "  Course number, [q] quit: ": "  Número do curso, [q] Sair: ",
-  "to repeat": "para repetir",
-  "  Lesson number, [ENTER] for the marked one, [m] courses: ": "  Número da lição, [ENTER] para a marcada, [m] cursos: ",
-  "  <- now": "  <- agora",
-  "comes back on": "volta em",
-  "  [ENTER] questions   [r] only the recap   [m] back: ": "  [ENTER] perguntas   [r] só o resumo   [m] voltar: ",
-  "Question": "Pergunta",
-  "  Answer it from memory, then press [ENTER]: ": "  Responde de memória e depois carrega em [ENTER]: ",
-  "Answer: ": "Resposta: ",
-  "  [k] knew it   [f] forgot it: ": "  [k] sabia   [f] esqueci: ",
-  RECAP: "RESUMO",
-  "The trap: ": "A armadilha: ",
-  "It will come back in 2 days.": "Volta daqui a 2 dias.",
   "  [ENTER] back: ": "  [ENTER] voltar: ",
 
   // app.js: screens
@@ -108,10 +96,86 @@ const TEXT = {
   "(nothing)": "(nada)",
   "should be:": "devia ser:",
   "  The asked lines are all there, but there are extra lines after them.": "  As linhas pedidas estão todas lá, mas há linhas a mais depois delas.",
+
+  // screen.js
+  "The lesson engine stopped.": "O motor das lições parou.",
+  "No editor found. Open the file in any text editor.": "Não encontrei nenhum editor. Abre o ficheiro em qualquer editor de texto.",
+  "Make the terminal bigger.": "Aumenta o terminal.",
+  Lessons: "Lições",
+  Lesson: "Lição",
+  "Find a lesson": "Procurar uma lição",
+  "Find:": "Procurar:",
+  "No lesson has that in its title.": "Nenhuma lição tem isso no título.",
+  Example: "Exemplo",
+  "One solution": "Uma solução",
+  Output: "Saída",
+  Check: "Verificação",
+  Memory: "Memória",
+  "One way to write it. Yours can look different and still be right.": "Uma forma de o escrever. A tua pode ser diferente e estar certa.",
+  "It must look like this (you type the coloured parts):": "Tem de ficar assim (escreves tu as partes a cores):",
+  "It must print:": "Tem de mostrar:",
+  "Running...": "A correr...",
+  "Nothing checked yet.": "Ainda não verificaste nada.",
+  "Your file:": "O teu ficheiro:",
+  right: "certo",
+  "not this one": "não é esta",
+  "Have another go.": "Tenta outra vez.",
+  "as the program ends": "quando o programa acaba",
+  "the program ends": "o programa acaba",
+  "stopped here:": "parou aqui:",
+  "next is line": "a seguir é a linha",
+  "from malloc": "do malloc",
+  block: "bloco",
+  "given back with free": "devolvido com free",
+  more: "mais",
+  "more below": "mais em baixo",
+  open: "abrir",
+  find: "procurar",
+  course: "curso",
+  quit: "sair",
+  clear: "limpar",
+  step: "passo",
+  back: "voltar",
+  next: "seguinte",
+  answer: "responder",
+  edit: "editar",
+  check: "verificar",
+  hint: "dica",
+  solution: "solução",
+  lessons: "lições",
+  Libraries: "Bibliotecas",
+  Remember: "Relembrar",
+  "One idea at a time, with programs that run and one you write.": "Uma ideia de cada vez, com programas que correm e um escrito por ti.",
+  "What each function does, with an example that runs on this machine.": "O que faz cada função, com um exemplo que corre nesta máquina.",
+  "How to": "Como fazer",
+  "One task at a time, step by step: read a file, sort a list.": "Uma tarefa de cada vez, passo a passo: ler um ficheiro, ordenar uma lista.",
+  "Coming soon": "Em breve",
+  Continue: "Continuar",
+  lesson: "lição",
+  "Check for updates": "Procurar atualizações",
+  "this is version": "esta é a versão",
+  "Asking GitHub for the latest release...": "A perguntar ao GitHub qual é a versão mais recente...",
+  Quit: "Sair",
+  pages: "páginas",
+  Pages: "Páginas",
+  "No page has that.": "Nenhuma página tem isso.",
+  "Search every page": "Pesquisar em todas as páginas",
+  choose: "escolher",
+  "main menu": "menu principal",
+  manual: "manual",
+  read: "ler",
+  "next page": "página seguinte",
+
+  // gui.js
+  "This program": "Este programa",
+  "This program did not finish.": "Este programa não acabou.",
+  "This program needs a library that is not installed here.": "Este programa precisa de uma biblioteca que não está instalada aqui.",
+  "This program does not compile here.": "Este programa não compila aqui.",
+  "The launcher is not built, so there is no version to compare.": "O menu inicial não está compilado, por isso não há versão para comparar.",
 };
 
 function tr(text) {
-  return PT && TEXT[text] !== undefined ? TEXT[text] : text;
+  return portuguese && TEXT[text] !== undefined ? TEXT[text] : text;
 }
 
-module.exports = { PT, tr };
+module.exports = { PT, tr, isPortuguese: () => portuguese, usePortuguese: (yes) => { portuguese = yes; } };

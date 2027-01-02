@@ -34,6 +34,7 @@ expect --lib-c 0 "Common tasks" '0\n0\n'
 expect --LIB-py 0 "See you next time" '0\n0\n'
 expect --help 0 "--py"
 expect --help 0 "--gui"
+expect --help 0 "--update"
 expect --version 0 "codelearner "
 expect --pytho 2 "unknown option"
 expect --lib-rust 2 "unknown option"

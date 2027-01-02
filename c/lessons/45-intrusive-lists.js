@@ -208,22 +208,6 @@ int main(void)
       { concept: "container_of", conceptPt: "container_of", q: "What does container_of do?", qPt: "O que faz container_of?", a: "From the address of a member, it gives the address of the struct around it.", aPt: "A partir do endereço de um membro, dá o endereço da struct à volta." },
       { concept: "circular lists", conceptPt: "listas circulares", q: "How do you know that a kernel list is empty?", qPt: "Como sabes que uma lista do kernel está vazia?", a: "The head points to itself: head->next == head.", aPt: "A cabeça aponta para si própria: head->next == head." },
     ],
-    example: {
-      code: String.raw`#include <stddef.h>
-#include <stdio.h>
-
-struct box { char label; int weight; };
-
-int main(void)
-{
-	struct box b = {'x', 12};
-	int *w = &b.weight;
-	struct box *back = (struct box *)((char *)w - offsetof(struct box, weight));
-
-	printf("%c\n", back->label);
-	return 0;
-}`,
-    },
     trap: "Never use container_of on the head: there is no struct around it.",
     trapPt: "Nunca uses container_of na cabeça: não há struct à volta dela.",
   },

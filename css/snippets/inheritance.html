@@ -1,0 +1,18 @@
+<style>
+body {
+  color: navy;             /* text styles go down to what is inside */
+  font-family: sans-serif;
+}
+.box {
+  border: 1px solid gray;  /* borders, padding and backgrounds do not */
+  padding: 8px;
+}
+em {
+  color: red;              /* its own rule always beats an inherited one */
+}
+</style>
+<body>
+  <div class="box">
+    <p>Text <em>word</em></p>
+  </div>
+</body>

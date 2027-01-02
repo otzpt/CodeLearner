@@ -246,19 +246,6 @@ int main(void)
       { concept: "readdir", conceptPt: "readdir", q: "Which two names must you skip when reading a folder?", qPt: "Que dois nomes tens de saltar ao ler uma pasta?", a: ". (the folder itself) and .. (the one above).", aPt: ". (a própria pasta) e .. (a de cima)." },
       { concept: "stat", conceptPt: "stat", q: "How do you ask whether a path is a folder?", qPt: "Como perguntas se um caminho é uma pasta?", a: "stat(path, &info), then S_ISDIR(info.st_mode).", aPt: "stat(caminho, &info) e depois S_ISDIR(info.st_mode)." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <sys/stat.h>
-
-int main(void)
-{
-    struct stat info;
-    if (stat("/", &info) == 0) {
-        printf("%d\n", S_ISDIR(info.st_mode) != 0);
-    }
-    return 0;
-}`,
-    },
     trap: "readdir gives only the name. Put the folder in front before using it.",
     trapPt: "O readdir dá só o nome. Põe a pasta antes de o usar.",
   },

@@ -180,21 +180,6 @@ int main(void)
       { concept: "stack", conceptPt: "pilha", q: "You push 1, 2, 3. In what order do they come out?", qPt: "Fazes push de 1, 2, 3. Por que ordem saem?", a: "3, 2, 1: the last one in is the first one out.", aPt: "3, 2, 1: o último a entrar é o primeiro a sair." },
       { concept: "queue", conceptPt: "fila", q: "What does % size do in a queue kept in an array?", qPt: "O que faz % tamanho numa fila guardada num array?", a: "It takes the position back to 0 after the last place.", aPt: "Leva a posição de volta a 0 depois do último lugar." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int stack[10];
-    int count = 0;
-    stack[count++] = 5;
-    stack[count++] = 8;
-    while (count > 0) {
-        printf("%d\n", stack[--count]);
-    }
-    return 0;
-}`,
-    },
     trap: "Popping an empty stack reads items[-1]. Check the count first.",
     trapPt: "Fazer pop a uma pilha vazia lê items[-1]. Vê primeiro a contagem.",
   },

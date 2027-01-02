@@ -51,20 +51,6 @@ module.exports = {
       { concept: "= and ==", conceptPt: "= e ==", q: "What is the difference between if (x = 5) and if (x == 5)?", qPt: "Qual é a diferença entre if (x = 5) e if (x == 5)?", a: "= stores 5 in x and is always true; == compares.", aPt: "= guarda 5 em x e é sempre verdade; == compara." },
       { concept: "&& and ||", conceptPt: "&& e ||", q: "When is a && b true, and when is a || b true?", qPt: "Quando é a && b verdade, e quando é a || b?", a: "&&: when both are. ||: when at least one is.", aPt: "&&: quando os dois são. ||: quando pelo menos um é." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int points = 64;
-    if (points >= 50 && points < 80) {
-        printf("good\n");
-    } else {
-        printf("other\n");
-    }
-    return 0;
-}`,
-    },
     trap: "= inside an if stores a value. The compiler warns.",
     trapPt: "= dentro de um if guarda um valor. O compilador avisa.",
   },

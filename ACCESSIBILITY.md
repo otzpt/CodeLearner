@@ -6,6 +6,10 @@ a conformance claim.
 
 ## What the code does
 
+- **Two ways to show a lesson in the terminal.** At a terminal, a lesson is a
+  full-screen page that is drawn again as it changes, which a screen reader may
+  not follow. `CODELEARNER_PLAIN=1` gives the line-by-line version instead, and
+  so do `NO_COLOR=1`, a pipe, and Windows. The next points are about that one.
 - **Text only, in the terminal.** Everything is plain text on stdout, read from
   stdin, with no mouse input and no browser. Menus are numbered; you type a
   number or letter and press Enter.
@@ -18,19 +22,29 @@ a conformance claim.
 - **Screens are cleared.** The launcher and the lesson engine clear the
   terminal between screens (`ESC[H ESC[2J ESC[3J`). There is no option to
   turn this off.
-- **Language.** The launcher's `[l]` entry switches menu and interface text to
+- **Language.** `l` in the main menu switches menu and interface text to
   European Portuguese; `CODELEARNER_LANG=pt-pt` does the same. Lesson text
   availability in Portuguese varies by course.
 - **Editor.** Exercises are written in a normal file you open in any editor,
   so the editor, font, size and screen reader are your own.
+
+## The full-screen page
+
+- It is the main menu, the lessons, Libraries and Remember.
+- Everything can be done with the keyboard, and the keys are on the last line.
+  The mouse is an addition.
+- It uses the terminal's own colours. Text colours closer than 4.5:1 to the
+  terminal's background are moved towards its text colour.
+- Right and wrong answers are also said in words.
 
 ## The window
 
 - Every control is a GTK one that takes the keyboard. `Tab` types spaces in the
   editor, so `Ctrl+Tab` and `Shift+Tab` leave it.
 - Text and code colours were chosen for at least 4.5:1 against their
-  background, in light and dark. An accent colour too close to the background
-  is not used for lines.
+  background, in light and dark. A course's colour that is too close to the
+  background is moved towards the colour of the text.
+- The moving parts stop when the desktop's animations are turned off.
 - Right and wrong answers are also said in words.
 - The memory diagram has a text version as its accessible name.
 - Text size goes from 8 to 28 points.

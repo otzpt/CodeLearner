@@ -1,0 +1,17 @@
+<style>
+/* Count (ids, classes, elements) and compare from the left. */
+#menu a {               /* (1, 0, 1): wins */
+  color: purple;
+}
+.item a {               /* (0, 1, 1) */
+  color: green;
+}
+a {                     /* (0, 0, 1): last, but the weakest */
+  color: red;
+}
+
+p { color: blue; }
+p { color: black; }     /* the same weight: the last one wins */
+</style>
+<div id="menu" class="item"><a href="/">Home</a></div>
+<p>Text</p>

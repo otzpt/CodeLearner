@@ -149,17 +149,6 @@ int main(int argc, char *argv[])
       { concept: "argv", conceptPt: "argv", q: "In ./program book.txt, what are argc and argv[1]?", qPt: "Em ./program book.txt, o que são argc e argv[1]?", a: '2 and "book.txt". argv[0] is the program\'s name.', aPt: '2 e "book.txt". argv[0] é o nome do programa.' },
       { concept: "ctype.h", conceptPt: "ctype.h", q: "What do isalpha and tolower do?", qPt: "O que fazem isalpha e tolower?", a: "isalpha says whether a character is a letter; tolower gives its small form.", aPt: "isalpha diz se um caráter é uma letra; tolower dá a minúscula." },
     ],
-    example: {
-      code: String.raw`#include <ctype.h>
-#include <stdio.h>
-
-int main(void)
-{
-    printf("%d\n", isalpha('7') != 0);
-    printf("%c\n", tolower('A'));
-    return 0;
-}`,
-    },
     trap: "Give the ctype.h functions an unsigned char: a plain char can be negative.",
     trapPt: "Dá às funções do ctype.h um unsigned char: um char pode ser negativo.",
   },

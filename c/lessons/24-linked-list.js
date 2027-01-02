@@ -204,21 +204,6 @@ int main(void)
       { concept: "walking a list", conceptPt: "percorrer uma lista", q: "Write the for loop that visits every node of a list.", qPt: "Escreve o for que visita todos os nós de uma lista.", a: "for (Node *n = list; n != NULL; n = n->next)", aPt: "for (Node *n = list; n != NULL; n = n->next)" },
       { concept: "freeing a list", conceptPt: "libertar uma lista", q: "What must you do before free(node), when freeing a list?", qPt: "O que tens de fazer antes de free(node), ao libertar uma lista?", a: "Save node->next: you cannot read the node after free.", aPt: "Guardar node->next: não podes ler o nó depois do free." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-typedef struct Node { int value; struct Node *next; } Node;
-
-int main(void)
-{
-    Node b = {2, NULL};
-    Node a = {1, &b};
-    for (Node *n = &a; n != NULL; n = n->next) {
-        printf("%d\n", n->value);
-    }
-    return 0;
-}`,
-    },
     trap: "for (...; n = n->next) free(n); reads a node after freeing it.",
     trapPt: "for (...; n = n->next) free(n); lê um nó depois de o libertar.",
   },

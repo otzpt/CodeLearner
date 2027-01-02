@@ -271,19 +271,6 @@ int main(void)
       { concept: "built-in commands", conceptPt: "comandos internos", q: "Why is cd part of the shell and not a program?", qPt: "Porque é que o cd faz parte da shell e não é um programa?", a: "A child has its own folder; changing it does not move the shell.", aPt: "Um filho tem a sua própria pasta; mudá-la não move a shell." },
       { concept: "strtok", conceptPt: "strtok", q: "What do you pass to strtok from the second call on?", qPt: "O que passas ao strtok a partir da segunda chamada?", a: "NULL, to go on in the same text.", aPt: "NULL, para continuar no mesmo texto." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    char line[] = "echo one two";
-    for (char *w = strtok(line, " "); w != NULL; w = strtok(NULL, " ")) {
-        printf("%s\n", w);
-    }
-    return 0;
-}`,
-    },
     trap: "If exec fails and the child does not _exit, you have two shells.",
     trapPt: "Se o exec falhar e o filho não fizer _exit, ficas com duas shells.",
   },

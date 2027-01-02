@@ -1,0 +1,21 @@
+<p id="msg" class="note">Old text</p>
+<ul>
+  <li>One</li>
+  <li>Two</li>
+</ul>
+
+<script>
+const msg = document.querySelector("#msg");
+msg.textContent = "New text";      // changes what it says
+console.log(msg.textContent);
+
+msg.classList.add("big");          // CSS does the rest: .big { }
+msg.classList.remove("note");
+msg.classList.toggle("dark");      // on if it was off, off if it was on
+console.log(msg.classList.contains("dark"));
+
+for (const item of document.querySelectorAll("li")) {   // every match
+  item.textContent = item.textContent + "!";
+  console.log(item.textContent);
+}
+</script>

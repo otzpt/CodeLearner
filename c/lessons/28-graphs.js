@@ -183,27 +183,6 @@ int main(void)
       { concept: "BFS", conceptPt: "BFS", q: "Which search finds the fewest steps, and what does it use?", qPt: "Que pesquisa encontra o menor número de passos, e o que usa?", a: "BFS, with a queue.", aPt: "BFS, com uma fila." },
       { concept: "visited", conceptPt: "visitados", q: "Why do you mark visited places in a graph?", qPt: "Porque marcas os sítios visitados num grafo?", a: "Links can go in circles, and the search would never end.", aPt: "As ligações podem fazer círculos, e a pesquisa nunca acabava." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-static const int links[3][3] = {{0, 1, 0}, {1, 0, 1}, {0, 1, 0}};
-
-void explore(int at, int visited[])
-{
-    visited[at] = 1;
-    printf("%d\n", at);
-    for (int b = 0; b < 3; b++) {
-        if (links[at][b] && !visited[b]) explore(b, visited);
-    }
-}
-
-int main(void)
-{
-    int visited[3] = {0};
-    explore(0, visited);
-    return 0;
-}`,
-    },
     trap: "DFS finds a way, but not always the shortest one.",
     trapPt: "O DFS encontra um caminho, mas nem sempre o mais curto.",
   },

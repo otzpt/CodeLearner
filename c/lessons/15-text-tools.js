@@ -134,20 +134,6 @@ int main(void)
       { concept: "strncpy", conceptPt: "strncpy", q: "What can be missing from a string copied with strncpy?", qPt: "O que pode faltar num texto copiado com strncpy?", a: "The '\\0' at the end, when the text did not fit.", aPt: "O '\\0' no fim, quando o texto não coube." },
       { concept: "strchr", conceptPt: "strchr", q: "What does strchr return when the character is not there?", qPt: "O que devolve o strchr quando o caráter não existe?", a: "NULL. Otherwise, a pointer to the character.", aPt: "NULL. Se existir, um ponteiro para o caráter." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    char text[] = "key=value";
-    char *equals = strchr(text, '=');
-    if (equals != NULL) {
-        printf("%s\n", equals + 1);
-    }
-    return 0;
-}`,
-    },
     trap: "strncpy leaves no '\\0' when the text does not fit. Use snprintf.",
     trapPt: "O strncpy não põe '\\0' quando o texto não cabe. Usa snprintf.",
   },
