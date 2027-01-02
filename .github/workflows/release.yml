@@ -455,8 +455,9 @@ jobs:
             memory as it runs, which needs `gdb`. `codelearner` alone still
             opens the terminal menu.
 
-            The Libraries entry is a reference manual, not a course, bundled
-            on Linux only (its pages read /proc and /sys).
+            Libraries is a reference manual for C and Python, on Linux only
+            (its pages read /proc and /sys). Remember has a page for each of
+            the 185 lessons: a quick explanation and a commented program.
 
             **Windows:** portable `.zip` -- extract, run `codelearner.bat`.
             **Linux:** `.deb`, Arch `.pkg.tar.zst`, `.AppImage`, or the
