@@ -545,6 +545,7 @@ static void got_find(GVariant *answer, gpointer data)
 
     /* Something else may be typed, or another manual open, by now. */
     if (g_strcmp0(field_text(answer, "id"), app->course) == 0 && strcmp(field_text(answer, "text"), gtk_editable_get_text(GTK_EDITABLE(app->side_find))) == 0) {
+        g_clear_pointer(&app->hits, g_variant_unref);
         app->hits = g_variant_ref(answer);
         gtk_list_box_invalidate_filter(GTK_LIST_BOX(app->side_list));
     }

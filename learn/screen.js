@@ -296,8 +296,13 @@ async function openCourse(id) {
   state.id = id;
   const course = await ask("course", id);
   if (state.id !== id) return;
-  const place = state.places.get(id) || { lesson: null, screen: 0, scroll: 0, picked: course.failed ? 0 : firstLeft(course) };
-  Object.assign(state, place, { course, find: null, hits: null, codeScroll: 0, failed: course.failed || "" });
+  if (course.failed) {
+    await openMenu(state.section);
+    state.failed = course.failed;
+    return draw();
+  }
+  const place = state.places.get(id) || { lesson: null, screen: 0, scroll: 0, picked: firstLeft(course) };
+  Object.assign(state, place, { course, find: null, hits: null, codeScroll: 0, failed: "" });
   arrive();
 }
 
@@ -356,7 +361,7 @@ async function arrive() {
     const file = await ask("open", ...known.where);
     Object.assign(known, { file: file.path, text: file.text, failed: file.failed });
     if (bench()?.known === known) watch(known);
-  } else if (block.run && !known.run) {
+  } else if (block.run && (!known.run || known.run.failed)) {
     known.run = {};
     known.run = await ask("run", ...known.where);
     draw();
@@ -387,16 +392,18 @@ function readAgain(known) {
 
 // ---------------------------------------------------------------- actions
 
-async function check() {
-  const { known } = bench();
+async function check(known = bench().known) {
   if (known.busy) return;
   known.busy = true;
   known.step = -1;
   known.solution = false;
   draw();
   readAgain(known);
+  const { text } = known;
   known.result = await ask("check", ...known.where);
   known.busy = false;
+  readAgain(known);
+  if (known.text !== text) return check(known); // that was of an older file
   draw();
 }
 
@@ -405,12 +412,15 @@ async function step(by) {
   if (!here || !here.block.trace) return;
   const { known } = here;
   known.solution = false;
-  if (!known.trace) {
+  if (!known.trace || known.trace.failed) {
     if (known.busy || (here.block.kind === "code" && known.run && !known.run.lines)) return;
+    const { text } = known;
     known.busy = true;
     draw();
     known.trace = await ask("trace", ...known.where);
     known.busy = false;
+    if (known.text !== text) known.trace = null; // of an older file
+    if (!known.trace) return draw();
   }
   const steps = known.trace.steps;
   if (steps) {
@@ -779,7 +789,7 @@ function resultLines(here, width) {
   if (now) return shownLines((now.output || "").replace(/\n$/, "").split("\n").map((text) => ({ text })), width);
   const result = block.kind === "exercise" ? known.result : known.run;
   if (!result) {
-    if (known.trace && known.trace.error) return [...say(known.trace.error, paint.bad), ...say(known.trace.meaning || "", paint.soft)];
+    if (known.trace && (known.trace.error || known.trace.failed)) return [...say(known.trace.error || known.trace.failed, paint.bad), ...say(known.trace.meaning || "", paint.soft)];
     return block.kind === "exercise" ? say(known.failed || tr("Nothing checked yet."), paint.faint) : [];
   }
   if (result.failed) return say(result.failed, paint.bad);
@@ -1168,6 +1178,7 @@ function frame() {
 function press(name) {
   if (name === "\x03") return quit();
   state.note = "";
+  if (state.failed && !state.id) return name === "q" ? quit() : openMenu(state.section); // another try
   if (!state.home || (state.id && !state.course)) return name === "q" && quit();
   if (state.id && name === "\t") return turnCourse(1);
   if (state.id && name === "\x1b[Z") return turnCourse(-1);
@@ -1326,7 +1337,8 @@ async function start(place) {
     return;
   }
   const home = await ask("courses");
-  Object.assign(state, home.failed ? { failed: home.failed } : { home });
+  if (home.failed) return openMenu("");
+  state.home = home;
   openCourse(place);
 }
 

@@ -668,10 +668,12 @@ static void conflict_answered(GtkDialog *dialog, int answer, gpointer data)
 {
     Save *save = data;
 
+    /* Closed without an answer, both texts stay as they are; the next save or
+     * reload asks again. */
     save->app->asking = FALSE;
     if (answer == GTK_RESPONSE_ACCEPT) {
         send_save(save_copy(save), "force");
-    } else if (still_open(save->app, save->exercise)) {
+    } else if (answer == GTK_RESPONSE_REJECT && still_open(save->app, save->exercise)) {
         g_clear_pointer(&save->app->exercise->stored, g_free);
         lesson_reload_file(save->app);
     }
@@ -726,16 +728,20 @@ static void got_save(GVariant *answer, gpointer data)
         }
         return;
     }
-    if (app->closing) {
-        gtk_window_destroy(app->window);
-        return;
-    }
     if (!still_open(app, save->exercise)) {
-        lesson_reload_file(app);    /* in case the open one shows this file */
+        if (!app->closing) {
+            lesson_reload_file(app);    /* in case the open one shows this file */
+        }
         return;
     }
     g_free(app->exercise->stored);
     app->exercise->stored = g_strdup(save->text);
+    if (app->closing) {
+        if (!lesson_unsaved(app)) {     /* or the last save is still to come */
+            gtk_window_destroy(app->window);
+        }
+        return;
+    }
     say_saved(app->exercise);
     if (save->then_check) {
         Save *check = save_copy(save);

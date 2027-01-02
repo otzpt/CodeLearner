@@ -177,6 +177,27 @@ def leave_and_return():
     return good
 
 
+def conflict():
+    """Closing the question of which text to keep must not choose one."""
+    window = Window(delay=0)
+    first_exercise(window)
+    window.wait_for('engine > {"path"')
+    next(window.folder.glob("practice/**/*.c")).write_text("from another editor\n")
+    window.keys("a", "b", "c")
+    window.wait_for('"conflict"')
+    window.focus()
+    window.keys("Escape")
+    time.sleep(0.5)
+    window.focus()                  # back in the window, it asks again
+    time.sleep(0.5)
+    window.focus()
+    window.keys("Tab", "Return")    # the one written here
+    time.sleep(1)
+    good = check("closing the question about two texts loses neither", written(window).startswith("abc#include"), window)
+    window.close()
+    return good
+
+
 def leave_during_a_trace():
     """The memory diagram of a page that is gone must not open."""
     window = Window()
@@ -268,6 +289,6 @@ def arrows():
 
 if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor() as pool:
-        tests = [pool.submit(test) for test in (every_page, libraries_and_remember, arrows, leave_and_return, leave_during_a_trace)]
+        tests = [pool.submit(test) for test in (every_page, libraries_and_remember, arrows, conflict, leave_and_return, leave_during_a_trace)]
         results = [test.result() for test in tests]
     sys.exit(0 if all(results) else 1)

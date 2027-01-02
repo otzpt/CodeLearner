@@ -224,7 +224,7 @@ static int exit_code(int status)
 #ifdef _WIN32
     return status;
 #else
-    return WIFEXITED(status) ? WEXITSTATUS(status) : -1;
+    return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);     /* as the shell says it */
 #endif
 }
 

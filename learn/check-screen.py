@@ -205,6 +205,28 @@ def signals():
             page.quit(number)
 
 
+def engine_dies():
+    """The engine ends in the middle of a request: the page says so, and the
+    next key starts another one."""
+    with tempfile.TemporaryDirectory() as practice:
+        page = Page("learn/screen.js", practice)
+        page.see("Lessons")
+        for before, key, after in (("Lessons", "\r", "Assembly"), ("Assembly", "\r", "Your first program")):
+            page.see(before)
+            engine = int(subprocess.run(["pgrep", "-P", str(page.node.pid)], capture_output=True, text=True, check=True).stdout)
+            os.kill(engine, signal.SIGSTOP)
+            page.press(key)
+            while page.read(0.5):
+                pass
+            os.kill(engine, signal.SIGKILL)
+            page.see("The lesson engine stopped")
+            page.press(key)
+            page.see(before if before != "Lessons" else after)
+        page.press("\r")
+        page.see("Your first program")
+        page.quit()
+
+
 def walk(course, columns, rows):
     with tempfile.TemporaryDirectory() as practice:
         stub = os.path.join(practice, "stub.js")
@@ -235,7 +257,7 @@ def main():
     signal.signal(signal.SIGHUP, signal.SIG_IGN)
     if sys.argv[1:] != ["--walk"]:
         with ThreadPoolExecutor() as pool:
-            for done in [pool.submit(lesson), pool.submit(menu), pool.submit(signals)]:
+            for done in [pool.submit(lesson), pool.submit(menu), pool.submit(signals), pool.submit(engine_dies)]:
                 done.result()
         print("the terminal page works")
         return

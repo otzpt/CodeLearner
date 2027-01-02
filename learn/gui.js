@@ -328,6 +328,7 @@ module.exports = { NAMES, variant, answer };
 
 if (require.main === module) {
   // The terminal page (screen.js) asks for JSON instead.
+  process.stdout.on("error", () => {}); // it closed: what it asked for is still done
   const write = process.argv[2] === "--json" ? JSON.stringify : variant;
   readline.createInterface({ input: process.stdin }).on("line", (line) => {
     process.stdout.write(write(answer(line)) + "\n");

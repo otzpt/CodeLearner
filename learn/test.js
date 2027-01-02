@@ -8,7 +8,7 @@ const assert = require("node:assert");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { spawnSync } = require("node:child_process");
+const { spawn, spawnSync } = require("node:child_process");
 const app = require("./app.js");
 const { textsOf, fingerprint, translate, problems } = require("./translation.js");
 
@@ -201,4 +201,19 @@ try {
   fs.rmSync(practice, { recursive: true, force: true });
 }
 
-console.log("engine tests passed");
+// Whoever asks may be gone before an answer: what it sent after is still done.
+{
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "codelearner-test-"));
+  const gui = spawn(process.execPath, [path.join(__dirname, "gui.js"), "--json"], { env: { ...process.env, CODELEARNER_PRACTICE_DIR: folder }, stdio: ["pipe", "pipe", "ignore"] });
+  gui.stdout.destroy();
+  gui.stdin.on("error", () => {});
+  gui.stdin.write('["courses"]\n');
+  setTimeout(() => gui.stdin.end('["done", "c", "1"]\n'), 700);
+  gui.on("exit", () => {
+    const file = path.join(folder, ".progress.json");
+    const saved = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : "nothing";
+    fs.rmSync(folder, { recursive: true, force: true });
+    assert.match(saved, /first-program/);
+    console.log("engine tests passed");
+  });
+}
