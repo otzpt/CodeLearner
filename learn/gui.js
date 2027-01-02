@@ -6,9 +6,11 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const readline = require("node:readline");
+const { spawnSync } = require("node:child_process");
 const app = require("./app.js");
+const manuals = require("./manuals.js");
 const { loadCourse } = require("./main.js");
-const { record, lessonState } = require("./remember-state.js");
+const remember = require("./remember.js");
 
 const ROOT = path.join(__dirname, "..");
 // The launcher's order and names (launcher/src/main.c).
@@ -27,6 +29,15 @@ const HEADINGS = {
 };
 
 const pick = (en, pt) => (app.PT && pt ? pt : en);
+
+// The three parts of the program answer the same requests, so the window and
+// the terminal page show them in the same way. "c" is a course, "lib-c" a
+// manual of Libraries, whose pages are its lessons, and "mem-c" the course in
+// Remember, a page for each lesson.
+const MANUAL = /^lib-/;
+const MEMORY = /^mem-/;
+const ABOUT_REMEMBER = "Every lesson on one page: quick explanation, commented example.";
+const inside = (id) => id.replace(/^(lib|mem)-/, "");
 
 // ---------------------------------------------------------------- GVariant
 
@@ -55,9 +66,11 @@ function course(id) {
 }
 
 function at(id, number, screen, index) {
-  const c = course(id);
+  const c = course(inside(id));
   const lesson = c.lessons[Number(number) - 1];
   if (!lesson) throw new Error(`no lesson ${number} in ${id}`);
+  // A page of Remember has one program.
+  if (MEMORY.test(id)) return { course: c, lesson, block: lesson.snippet };
   const block = screen === undefined ? null : (lesson.screens[Number(screen)] || [])[Number(index)];
   if (screen !== undefined && !block) throw new Error(`nothing at ${id} ${number} ${screen} ${index}`);
   return { course: c, lesson, block, number: Number(number) };
@@ -180,6 +193,22 @@ function recentCourse(courses) {
   return { ...last, heading: undefined, number: next + 1, lesson: app.lessonTitle(c.lessons[next]) };
 }
 
+// The launcher knows its version and how to ask for a newer one.
+function launcher(option) {
+  const done = spawnSync(path.join(ROOT, "launcher", process.platform === "win32" ? "launcher.exe" : "launcher"), [option], { encoding: "utf8", timeout: 30000 });
+  return done.error ? "" : done.stdout.trim();
+}
+
+function manualRun(id, number) {
+  const page = manuals.page(inside(id), number);
+  const { command, output, status, stopped, at: where } = manuals.run(page, inside(id));
+  const lines = plainLines(output.trimEnd() ? output.trimEnd().split("\n") : []);
+  if (status === 0) return { command, lines };
+  const missing = output.match(/fatal error: [^:\s]+\.h: |cannot find -l[^\s:]+/);
+  const error = stopped ? "This program did not finish." : missing ? "This program needs a library that is not installed here." : where === "cc" ? "This program does not compile here." : `${app.tr("This program")} ${app.tr("exited with code")} ${status}`;
+  return { command, lines, error: app.tr(error) };
+}
+
 const requests = {
   courses: () => {
     const courses = Object.keys(NAMES).filter((id) => fs.existsSync(path.join(ROOT, id, "course.js"))).map((id) => {
@@ -187,16 +216,31 @@ const requests = {
       const { done } = app.loadProgress(c);
       return { id, title: NAMES[id], heading: HEADINGS[id] && pick(...HEADINGS[id]), total: c.lessons.length, done: c.lessons.filter((l) => done.includes(l.id)).length };
     });
-    return { courses, recent: recentCourse(courses) };
+    return {
+      courses,
+      recent: recentCourse(courses),
+      manuals: manuals.list().map((id) => ({ id: `lib-${id}`, title: manuals.MANUALS[id].title, about: pick(...manuals.MANUALS[id].about), total: manuals.pages(id).length })),
+      memories: courses.map(({ id, title, heading, total }) => ({ id: `mem-${id}`, title, heading, total })),
+      version: launcher("--version").split(" ")[1],
+    };
   },
 
+  // Asks GitHub, and only when the student does.
+  updates: () => ({ text: launcher("--update").replace(/^Asking.*\n+/, "") || app.tr("The launcher is not built, so there is no version to compare.") }),
+
   course: (id) => {
+    if (MEMORY.test(id)) {
+      return { id, title: NAMES[inside(id)], about: app.tr(ABOUT_REMEMBER), lessons: course(inside(id)).lessons.map((l) => ({ title: app.lessonTitle(l), group: app.tr("Lessons") })) };
+    }
+    if (MANUAL.test(id)) {
+      const { title, about } = manuals.MANUALS[inside(id)] || {};
+      return { id, title, about: about && pick(...about), lessons: manuals.pages(inside(id)).map((p) => ({ title: p.name, about: p.about, group: p.group })) };
+    }
     const c = course(id);
     const { done, passed } = app.loadProgress(c);
     return {
       id,
       title: NAMES[id],
-      remember: c.lessons.some((l) => l.remember),
       lessons: c.lessons.map((lesson) => {
         const exercises = lesson.screens.flat().filter((b) => b.exercise);
         return { title: app.lessonTitle(lesson), done: done.includes(lesson.id), exercises: exercises.length, passed: exercises.filter((b) => passed.includes(`${lesson.id}/${b.exercise}`)).length };
@@ -204,8 +248,19 @@ const requests = {
     };
   },
 
+  // The pages of Libraries or Remember that have `text` anywhere.
+  find: (id, text) => ({ id, text, numbers: MEMORY.test(id) ? remember.find(course(inside(id)), text) : manuals.find(inside(id), text) }),
+
   lesson: (id, number) => {
+    if (MANUAL.test(id)) {
+      const page = manuals.page(inside(id), number);
+      return { course: id, number: Number(number), title: page.name, screens: [manuals.blocks(page)] };
+    }
     const { course: c, lesson } = at(id, number);
+    if (MEMORY.test(id)) {
+      const page = remember.blocks(lesson).map((b) => (b.code ? { ...blockForGui(c, lesson, b), trace: false } : b));
+      return { course: id, number: Number(number), title: app.lessonTitle(lesson), screens: [page] };
+    }
     return {
       course: id,
       number: Number(number),
@@ -222,6 +277,7 @@ const requests = {
   },
 
   run: (...where) => {
+    if (MANUAL.test(where[0])) return manualRun(where[0], where[1]);
     const { course: c, lesson, block } = at(...where);
     return runExample(c, lesson, block);
   },
@@ -256,36 +312,6 @@ const requests = {
     const traced = c.trace(code, input);
     return traced.error ? { code, ...failure(c, { errorLine: traced.error, line: traced.line }) } : { code, ...traced };
   },
-
-  remember: (id) => {
-    const c = course(id);
-    const progress = app.loadProgress(c);
-    const lessons = c.lessons
-      .map((lesson, i) => ({ lesson, number: i + 1 }))
-      .filter(({ lesson }) => lesson.remember)
-      .map(({ lesson, number }) => ({ lesson, number, state: lessonState(progress, lesson, new Date()) }));
-    // Forgotten questions that are back come first, then finished lessons
-    // that were never asked about.
-    const next = lessons.find((l) => l.state === "due") || lessons.find((l) => l.state === "new");
-    if (!next) return { course: id };
-    const { trap, trapPt, questions } = next.lesson.remember;
-    return {
-      course: id,
-      number: next.number,
-      title: app.lessonTitle(next.lesson),
-      questions: questions.map((q) => ({ question: pick(q.q, q.qPt), answer: pick(q.a, q.aPt) })),
-      recap: app.lessonRecap(next.lesson),
-      trap: pick(trap, trapPt),
-    };
-  },
-
-  answer: (id, number, question, knew) => {
-    const { course: c, lesson } = at(id, number);
-    const progress = app.loadProgress(c);
-    record(progress, lesson, lesson.remember.questions[Number(question)], knew === "knew", new Date());
-    app.saveProgress(c, progress);
-    return {};
-  },
 };
 
 function answer(line) {
@@ -301,7 +327,9 @@ function answer(line) {
 module.exports = { NAMES, variant, answer };
 
 if (require.main === module) {
+  // The terminal page (screen.js) asks for JSON instead.
+  const write = process.argv[2] === "--json" ? JSON.stringify : variant;
   readline.createInterface({ input: process.stdin }).on("line", (line) => {
-    process.stdout.write(variant(answer(line)) + "\n");
+    process.stdout.write(write(answer(line)) + "\n");
   });
 }

@@ -69,11 +69,10 @@ module.exports = {
   recap: ["...", "..."],             // WHAT YOU LEARNED, at the end
   recapPt: ["...", "..."],           // the same, in Portuguese
   needs: ["posix"],                  // optional, see below
-  remember: {                        // optional: what Remember asks
-    questions: [                     // 2 or 3
+  remember: {                        // optional: more for its page in Remember
+    questions: [                     // the ones people ask, with their answers
       { concept: "fopen", conceptPt: "fopen", q: "...", qPt: "...", a: "...", aPt: "..." },
     ],
-    example: { code: "..." },        // a small one, run like any other example
     trap: "...", trapPt: "...",      // the mistake to remember
   },
 };
@@ -114,14 +113,31 @@ An exercise can also have:
 Later exercises give less help on purpose: first the steps and two hints,
 then only what the program must do and one hint.
 
-### Remember and progress
+### Remember
 
-`learn/remember.js`, in the launcher as Remember, asks a lesson's
-`remember.questions`, then shows its recap, example and trap. A question
-marked as forgotten comes back after 2 days. The answers, the exercises that
-passed and the finished lessons are in the course's `.progress.json`; `p` in
-the course's menu shows them idea by idea. Name a `concept` once and keep the
-name: answers are saved by it.
+`learn/remember.js`, in the launcher as Remember, is the lessons as a
+reference: a page for each, with its recap, its snippet and, if it has them,
+its `remember.trap` and `remember.questions`. A question's `concept` is the
+word a student would search for.
+
+Every lesson needs a snippet, `<course>/snippets/<lesson id>` with the
+extension of the course's `file`. It is one short program with everything the
+lesson taught, for someone who has done the lesson and forgot how it is
+written:
+
+- A comment on every line that matters, saying what it does or what goes wrong
+  without it. Comments are in English: code is not translated.
+- Lines up to about 75 characters, so the comments fit next to the text.
+- It runs as it is, if possible without input. One that reads input, needs a
+  flag or must not run has its options in `<course>/snippets/options.js`, by
+  lesson id. They are the same as an example's.
+
+`learn/check.js` runs every snippet.
+
+### Progress
+
+The exercises that passed and the finished lessons are in the course's
+`.progress.json`; `p` in the course's menu shows them.
 
 ## The rules
 

@@ -23,21 +23,22 @@ function fail(where, why) {
   console.log(`FAIL  ${where}: ${why}`);
 }
 
-// The questions and recap Remember shows: all texts in both languages, and an
-// example that runs like the lesson's own.
+// What Remember shows: a commented snippet that runs like the lesson's own
+// examples, and, where there are any, the questions in both languages.
 function checkRemember(course, lesson, name) {
-  const { questions, example, trap, trapPt } = lesson.remember;
-  const texts = questions.flatMap((q) => [q.concept, q.conceptPt, q.q, q.qPt, q.a, q.aPt]);
-  if (questions.length < 2 || questions.length > 3) fail(name, "remember needs 2 or 3 questions");
-  if ([...texts, trap, trapPt].some((text) => !text)) fail(name, "remember has a missing text");
-  if (new Set(questions.map((q) => q.concept)).size !== questions.length) fail(name, "remember has a concept twice");
-  if (app.missingNeed(lesson, example)) return;
+  if (lesson.remember) {
+    const { questions, trap, trapPt } = lesson.remember;
+    const texts = questions.flatMap((q) => [q.concept, q.conceptPt, q.q, q.qPt, q.a, q.aPt]);
+    if ([...texts, trap, trapPt].some((text) => !text)) fail(name, "remember has a missing text");
+  }
+  const { snippet } = lesson;
+  if (snippet.run === false || app.missingNeed(lesson, snippet)) return;
   checked++;
-  const t = example.output ? app.transcript(example.output) : null;
-  const r = app.runCode(course, example.code, t ? t.input : [], app.runOptions(example));
-  if (Boolean(example.error) === r.ok) fail(name, `remember example: ${r.errorLine || "it should fail"}`);
-  if (r.ok && r.warnings && r.warnings.length) fail(name, `remember example has a warning: ${r.warnings[0]}`);
-  if (r.ok && t && !app.sameOutput(t.raw, r.output)) fail(name, `remember example printed ${JSON.stringify(r.output)}`);
+  const t = snippet.output ? app.transcript(snippet.output) : null;
+  const r = app.runCode(course, (snippet.setup ? snippet.setup + "\n\n" : "") + snippet.code, t ? t.input : [], app.runOptions(snippet));
+  if (Boolean(snippet.error) === r.ok) fail(name, `snippet: ${r.errorLine || (r.timeout ? "timeout" : "it should fail")}`);
+  if (r.ok && r.warnings && r.warnings.length) fail(name, `snippet has a warning: ${r.warnings[0]}`);
+  if (r.ok && t && !app.sameOutput(t.raw, r.output)) fail(name, `snippet printed ${JSON.stringify(r.output)}`);
 }
 
 function checkCourse(dir) {
@@ -60,7 +61,7 @@ function checkCourse(dir) {
     if (lesson.translation) {
       for (const problem of problems(lesson, lesson.translation)) fail(name, `pt: ${problem}`);
     }
-    if (lesson.remember) checkRemember(course, lesson, name);
+    checkRemember(course, lesson, name);
     lesson.screens.forEach((screen, s) => {
       const where = `${name} screen ${s + 1}`;
       if (screen.filter((b) => b && b.code).length > 1) fail(where, "more than one example on a screen");

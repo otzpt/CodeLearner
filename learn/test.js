@@ -11,7 +11,6 @@ const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const app = require("./app.js");
 const { textsOf, fingerprint, translate, problems } = require("./translation.js");
-const { conceptState, record, dueDay, lessonState } = require("./remember-state.js");
 
 // A course whose "programs" are node scripts, so no compiler is needed.
 const course = {
@@ -51,25 +50,6 @@ assert.strictEqual(check("process.exit(3)", double).result.ok, false);
 
 assert.strictEqual(app.missingNeed({}, {}), null);
 assert.strictEqual(app.missingNeed({ needs: ["no-such-program-here"] }, {}), "no-such-program-here");
-
-// Remember: a forgotten question comes back on the second day, also across
-// the end of a month and a year.
-const lesson = { id: "files", remember: { questions: [{ concept: "fopen" }, { concept: "fgets" }] } };
-const [fopen, fgets] = lesson.remember.questions;
-const progress = { done: [] };
-const at = (y, m, d) => new Date(y, m - 1, d, 23, 30);
-assert.strictEqual(lessonState(progress, lesson, at(2026, 12, 30)), "later");
-progress.done.push("files");
-assert.strictEqual(lessonState(progress, lesson, at(2026, 12, 30)), "new");
-record(progress, lesson, fopen, false, at(2026, 12, 30));
-record(progress, lesson, fgets, true, at(2026, 12, 30));
-assert.strictEqual(conceptState(progress, lesson, fopen), "forgot");
-assert.strictEqual(dueDay(progress, lesson), "2027-01-01");
-assert.strictEqual(lessonState(progress, lesson, at(2026, 12, 31)), "waiting");
-assert.strictEqual(lessonState(progress, lesson, at(2027, 1, 1)), "due");
-assert.strictEqual(lessonState(progress, lesson, at(2027, 3, 1)), "due");
-record(progress, lesson, fopen, true, at(2027, 1, 1));
-assert.strictEqual(lessonState(progress, lesson, at(2027, 1, 1)), "known");
 
 // Translations: every text in order, code left alone, and a changed lesson or
 // a lost quote noticed.
@@ -124,6 +104,44 @@ try {
   const { recent } = request("courses");
   assert.strictEqual(recent.number, 2);
   assert.strictEqual(recent.done, 1);
+  // Remember and Libraries answer as courses do.
+  const { memories, manuals } = request("courses");
+  assert.deepStrictEqual(manuals.map((m) => m.id), ["lib-c", "lib-python"]);
+  assert.deepStrictEqual(memories.map((m) => m.id), Object.keys(NAMES).map((id) => `mem-${id}`));
+  for (const { id, total } of memories) {
+    assert.strictEqual(request("course", id).lessons.length, total);
+    for (let n = 1; n <= total; n++) {
+      const [page, ...more] = request("lesson", id, n).screens;
+      assert.strictEqual(more.length, 0);
+      assert.strictEqual(page[0].kind, "item", `${id} ${n}`);
+      assert.strictEqual(page.filter((b) => b.kind === "code" && b.code).length, 1, `${id} ${n}`);
+      assert.ok(page.every((b) => b.code || b.text), `${id} ${n} has an empty part`);
+    }
+  }
+  // A word only in a program, one only in an answer, and one nowhere.
+  assert.ok(request("find", "mem-c", "FGETS(").numbers.includes(12));
+  assert.ok(request("find", "mem-c", "turns your .c file").numbers.includes(1));
+  assert.deepStrictEqual(request("find", "mem-python", "no such words").numbers, []);
+  assert.deepStrictEqual(request("run", "mem-javascript", 1, "0", "0").lines.map((l) => l.text), ["Hello!", "5", "2 + 3", "a b 3"]);
+  for (const { id, total } of manuals) {
+    const { lessons } = request("course", id);
+    assert.strictEqual(lessons.length, total);
+    lessons.forEach((l, i) => {
+      assert.ok(l.title && l.group, `${id} ${i + 1}`);
+      const [page] = request("lesson", id, i + 1).screens;
+      assert.ok(page.some((b) => b.text === "Description"), `${id} ${l.title}`);
+      assert.ok(page.every((b) => (b.kind === "code" ? b.code : b.text || b.kind === "entry")), `${id} ${l.title} has an empty part`);
+    });
+  }
+  const pageOf = (id, title) => request("course", id).lessons.findIndex((l) => l.title === title) + 1;
+  assert.ok(request("find", "lib-c", "DIFFTIME").numbers.includes(pageOf("lib-c", "time.h")));
+  assert.match(request("lesson", "lib-c", "0").failed, /no page 0/);
+  assert.match(request("course", "lib-../c").failed, /no manual/);
+  if (process.platform === "linux") {
+    const ran = request("run", "lib-c", pageOf("lib-c", "time.h"), "0", "0");
+    assert.ok(!ran.error && ran.lines.some((l) => l.text.includes("1970-01-01")), JSON.stringify(ran));
+  }
+
   // Changed outside: saving must not write over it until told to.
   // Reading it again does not count, until the window shows the new text.
   fs.writeFileSync(file, "outside\n");
@@ -162,25 +180,23 @@ if (process.platform === "linux") {
   assert.deepStrictEqual(tabs.output, ["a       b"]);
 }
 
-// The real program: the C course, lesson 2 of 3 questions, one forgotten.
+// Remember line by line: a word searched for, a page, and back out. What an
+// older version saved there about its questions is left in the file.
 const practice = fs.mkdtempSync(path.join(os.tmpdir(), "codelearner-test-"));
 try {
-  // Progress as version 2.0.0 wrote it, with only `done`.
-  fs.writeFileSync(path.join(practice, ".progress.json"), '{"done": ["first-program"]}');
-  const answers = ["1", "2", "", "", "k", "", "x", "f", "", "k", "", "m", "q"];
+  const old = '{"done": ["first-program"], "remember": {"first-program": {}}}';
+  fs.writeFileSync(path.join(practice, ".progress.json"), old);
+  const javascript = Object.keys(NAMES).indexOf("javascript") + 1;
   const run = spawnSync(process.execPath, [path.join(__dirname, "remember.js")], {
-    input: answers.join("\n") + "\n",
+    input: [javascript, "backticks", "4", "", "no such words", "m", "q"].join("\n") + "\n",
     encoding: "utf8",
     env: { ...process.env, CODELEARNER_PRACTICE_DIR: practice, CODELEARNER_LANG: "", NO_COLOR: "1" },
     timeout: 60000,
   });
   assert.strictEqual(run.status, 0, run.stderr);
-  assert.match(run.stdout, /Question 3\/3/);
-  assert.match(run.stdout, /It will come back in 2 days\./);
-  assert.match(run.stdout, /comes back on \d{4}-\d\d-\d\d/);
-  const saved = JSON.parse(fs.readFileSync(path.join(practice, ".progress.json"), "utf8"));
-  assert.deepStrictEqual(saved.done, ["first-program"]);
-  assert.deepStrictEqual(Object.values(saved.remember["numbers-and-variables"]).map((a) => a.knew), [true, false, true]);
+  assert.match(run.stdout, /backticks(.|\n)*Hi, Ana!/);
+  assert.match(run.stdout, /No page has that/);
+  assert.strictEqual(fs.readFileSync(path.join(practice, ".progress.json"), "utf8"), old);
 } finally {
   fs.rmSync(practice, { recursive: true, force: true });
 }

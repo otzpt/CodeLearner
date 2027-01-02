@@ -12,6 +12,10 @@
  * binary was built as. It never downloads or installs anything and never
  * runs on its own.
  *
+ * At a terminal that can show it, the menu is learn/screen.js, which has the
+ * courses, Libraries and Remember on one full-screen page. The numbered menu
+ * here is for everything else: Windows, no Node, a pipe, a screen reader.
+ *
  * With an option (--c, --py, --lib, --gui; --help lists them) it opens
  * that entry directly and ends with it.
  *
@@ -29,6 +33,7 @@
 #include <string.h>
 #ifndef _WIN32
 #include <sys/wait.h>
+#include <unistd.h>
 #endif
 
 #include "strings_pt.h"
@@ -74,7 +79,7 @@ struct Language {
     const char *section;
     /* The names that open this entry from the command line, after "--",
      * separated by spaces: the language, then its file extension. Never
-     * gui, gui-debug, lib, help or version. */
+     * gui, gui-debug, lib, update, help or version. */
     const char *flags;
 };
 
@@ -387,8 +392,31 @@ static void show_help(void)
     printf("  %-24s %s\n", "", "--lib-raylib and --lib-raygui)");
     printf("  %-24s %s\n", "--gui", "the courses in a window (Linux)");
     printf("  %-24s %s\n", "--gui-debug", "the same, printing what it does, for development");
+    printf("  %-24s %s\n", "--update", "asks GitHub for the latest release; installs nothing");
     printf("  %-24s %s\n", "--help", "this text");
     printf("  %-24s %s\n", "--version", "the version");
+}
+
+/* The full-screen menu (learn/screen.js), open at `place`: "" is the main
+ * menu. It gives back PAGE_CANNOT where it cannot be shown: no Node, no
+ * terminal, a screen reader's CODELEARNER_PLAIN. `place` is never what the
+ * user typed, because it reaches the shell. */
+enum { PAGE_CANNOT = 3 };
+
+static int run_page(const char *place)
+{
+#ifdef _WIN32
+    (void)place;
+    return PAGE_CANNOT;
+#else
+    char command[128];
+
+    if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+        return PAGE_CANNOT;
+    }
+    snprintf(command, sizeof command, "command -v node > /dev/null 2>&1 || exit %d; exec node ../learn/screen.js %s", PAGE_CANNOT, place);
+    return exit_code(system(command));
+#endif
 }
 
 /* Opens one Libraries manual: "c", "py"... The manuals are checked against
@@ -401,6 +429,13 @@ static int run_manual(const char *manual)
 
     for (size_t i = 0; i < sizeof MANUALS / sizeof MANUALS[0]; i++) {
         if (has_name(MANUALS[i][0], manual)) {
+            char place[16];
+
+            snprintf(place, sizeof place, "lib-%s", MANUALS[i][1]);
+            int code = run_page(place);
+            if (code != PAGE_CANNOT) {
+                return code;
+            }
             struct Language lib = { "Libraries", NULL, NULL, "REFERENCE", "lib" };
 #ifndef _WIN32
             char command[64];
@@ -454,11 +489,20 @@ static int run_option(const char *option)
             printf("codelearner %s\n", CODELEARNER_VERSION);
             return 0;
         }
+        if (has_name("update", word)) {
+            check_for_updates();
+            return 0;
+        }
         if (has_name("gui", word) || has_name("gui-debug", word)) {
             return run_gui(has_name("gui-debug", word));
         }
         for (int i = 0; i < LANGUAGE_COUNT; i++) {
             if (has_name(LANGUAGES[i].flags, word)) {
+                int code = has_name("lib", word) ? run_page("libraries") : PAGE_CANNOT;
+
+                if (code != PAGE_CANNOT) {
+                    return code;
+                }
                 return run_entry(&LANGUAGES[i]);
             }
         }
@@ -484,6 +528,10 @@ int main(int argc, char *argv[])
     }
     if (argc == 2) {
         return run_option(argv[1]);
+    }
+    int code = run_page("");
+    if (code != PAGE_CANNOT) {
+        return code;
     }
 
     for (;;) {

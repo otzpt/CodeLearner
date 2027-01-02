@@ -24,8 +24,11 @@ where each C header comes from (ISO C, POSIX or Linux).
 ```bash
 cd libraries
 make
-./libraries            # or pick "Libraries" in the launcher, under REFERENCE
+./libraries            # the line-by-line browser
 ```
+
+`codelearner` shows the same pages full-screen, and `codelearner --gui` in a
+window; `learn/manuals.js` reads them for both.
 
 Needs `cc` (for the C pages) and `python3` (for the Python pages). The raylib
 page also needs raylib (Arch: `pacman -S raylib`); without it that one page
