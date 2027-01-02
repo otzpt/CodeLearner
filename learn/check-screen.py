@@ -84,8 +84,12 @@ class Page:
         x = self.rows[y].index(text) + 1
         self.press(f"\x1b[<0;{x + 1};{y + 1}M", f"\x1b[<0;{x + 1};{y + 1}m")
 
-    def quit(self):
-        self.press("q")
+    def quit(self, by=None):
+        """With q, or with a signal."""
+        if by:
+            self.node.send_signal(by)
+        else:
+            self.press("q")
         while self.read(2):
             pass
         code = self.node.wait(5)
@@ -192,6 +196,15 @@ def menu():
         page.quit()
 
 
+def signals():
+    """Whatever ends the program, the terminal is as it was."""
+    for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
+        with tempfile.TemporaryDirectory() as practice:
+            page = Page("learn/screen.js", practice)
+            page.see("Lessons")
+            page.quit(number)
+
+
 def walk(course, columns, rows):
     with tempfile.TemporaryDirectory() as practice:
         stub = os.path.join(practice, "stub.js")
@@ -222,7 +235,7 @@ def main():
     signal.signal(signal.SIGHUP, signal.SIG_IGN)
     if sys.argv[1:] != ["--walk"]:
         with ThreadPoolExecutor() as pool:
-            for done in [pool.submit(lesson), pool.submit(menu)]:
+            for done in [pool.submit(lesson), pool.submit(menu), pool.submit(signals)]:
                 done.result()
         print("the terminal page works")
         return

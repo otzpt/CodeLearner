@@ -1308,6 +1308,7 @@ function canShow() {
 async function start(place) {
   mixPaint();
   process.on("exit", leave);
+  process.on("SIGINT", quit); // not Ctrl+C, which arrives as a key
   process.on("SIGTERM", quit);
   process.on("SIGHUP", quit);
   process.on("uncaughtException", (err) => {
