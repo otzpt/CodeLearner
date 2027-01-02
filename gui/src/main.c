@@ -4,6 +4,7 @@
 
 #include "app.h"
 
+#include <fontconfig/fontconfig.h>
 #include <gdk/gdkkeysyms.h>
 #include <locale.h>
 #include <math.h>
@@ -26,9 +27,9 @@ static const char *const DEFAULT_FILE =
     "language=system\n"
     "# system, light or dark\n"
     "theme=system\n"
-    "# system, or a colour such as #2a7f62\n"
-    "accent=system\n"
-    "# a font name such as Noto Serif, or nothing for the system's\n"
+    "# course (each has its own), system, or a colour such as #2a7f62\n"
+    "accent=course\n"
+    "# a font name such as Noto Serif, system, or nothing for CodeLearner's own\n"
     "font=\n"
     "code-font=\n"
     "# points\n"
@@ -81,7 +82,7 @@ static void load_settings(Settings *settings)
         settings->language = g_strdup(portuguese ? "pt-pt" : "en");
     }
     settings->theme = setting(file, "theme", "system");
-    settings->accent = setting(file, "accent", "system");
+    settings->accent = setting(file, "accent", "course");
     settings->font = setting(file, "font", "");
     settings->code_font = setting(file, "code-font", "");
     settings->text_size = size != 0 ? CLAMP(size, MIN_TEXT, MAX_TEXT) : 12;
@@ -106,6 +107,42 @@ static void store_setting(App *app, const char *name, const char *value)
     g_key_file_unref(file);
     g_free(path);
     g_free(folder);
+}
+
+/* ---------------------------------------------------------------- courses */
+
+/* What the rail shows of each course, and its colour. The engine's list says
+ * which there are and in which order; one missing here gets its own id. */
+static const struct { const char *id, *name, *colour; } LOOKS[] = {
+    { "c", "C", "#6ea8ff" }, { "cpp", "C++", "#8f9bff" }, { "assembly", "asm", "#c792ea" }, { "rust", "rs", "#ff9a62" },
+    { "arduino", "ino", "#4fd1c5" }, { "micropython", "mpy", "#9ccc65" }, { "python", "py", "#ffd54a" }, { "javascript", "js", "#e8e06a" },
+    { "java", "java", "#ff7f6e" }, { "csharp", "C#", "#a98bff" }, { "html", "html", "#ff8a5c" }, { "css", "css", "#5cb8ff" },
+    { "webjs", "web", "#f2cf5b" }, { "security", "sec", "#7ddc8a" }, { "gtk", "gtk", "#86a8ff" }, { "raylib", "ray", "#d5d5d8" },
+    { "git", "git", "#ff8a5c" },
+};
+enum { RAIL_ROW = 40 };     /* as in style.css */
+
+const char *course_inside(const char *id)
+{
+    const char *dash = strchr(id, '-');
+
+    return dash != NULL ? dash + 1 : id;
+}
+
+static enum Part part_of(const char *id)
+{
+    return g_str_has_prefix(id, "lib-") ? LIBRARIES : g_str_has_prefix(id, "mem-") ? REMEMBER : LESSONS;
+}
+
+const char *course_short(const char *id)
+{
+    id = course_inside(id);
+    for (gsize i = 0; i < G_N_ELEMENTS(LOOKS); i++) {
+        if (strcmp(LOOKS[i].id, id) == 0) {
+            return LOOKS[i].name;
+        }
+    }
+    return id;
 }
 
 /* ---------------------------------------------------------------- colours */
@@ -188,10 +225,34 @@ static double contrast(const GdkRGBA *a, const GdkRGBA *b)
     return (MAX(one, two) + 0.05) / (MIN(one, two) + 0.05);
 }
 
+/* The colour, moved towards the text's until it can be read on the page. */
+static GdkRGBA readable(App *app, GdkRGBA colour)
+{
+    for (int i = 0; i < 20 && contrast(&colour, &app->page) < 4.5; i++) {
+        colour.red += (app->text.red - colour.red) * 0.1f;
+        colour.green += (app->text.green - colour.green) * 0.1f;
+        colour.blue += (app->text.blue - colour.blue) * 0.1f;
+    }
+    return colour;
+}
+
+/* The open course's own colour; black and white where there is none. */
+static GdkRGBA course_accent(App *app)
+{
+    GdkRGBA colour = app->text;
+
+    for (gsize i = 0; app->course != NULL && i < G_N_ELEMENTS(LOOKS); i++) {
+        if (strcmp(LOOKS[i].id, course_inside(app->course)) == 0) {
+            gdk_rgba_parse(&colour, LOOKS[i].colour);
+        }
+    }
+    return readable(app, colour);
+}
+
 static void apply_style(App *app)
 {
     static const char *const LIGHT[] = { "#fbfbfa", "#f2f2f0", "#eeeeeb", "#d8d8d3", "#232321", "#666661", "#1a6e38", "#b3261e" };
-    static const char *const DARK[] = { "#1c1c1e", "#161618", "#262629", "#3a3a3f", "#e7e7e4", "#a3a39e", "#74cf90", "#ff8f86" };
+    static const char *const DARK[] = { "#0a0a0b", "#0e0e0f", "#18181a", "#29292c", "#f4f4f2", "#9b9ba1", "#8ee07f", "#ff7b70" };
     static const GdkRGBA WHITE = { 1, 1, 1, 1 }, BLACK = { 0, 0, 0, 1 };
     const Settings *settings = &app->settings;
     GdkRGBA side;
@@ -218,28 +279,44 @@ static void apply_style(App *app)
         gdk_rgba_parse(places[i], colours[i]);
         g_string_append_printf(css, "@define-color cl_%s %s;\n", NAMES[i], colours[i]);
     }
-    if (strcmp(settings->accent, "system") == 0 || !gdk_rgba_parse(&app->accent, settings->accent)) {
+    if (strcmp(settings->accent, "system") == 0) {
         app->accent = desktop_accent(app);
+    } else if (!gdk_rgba_parse(&app->accent, settings->accent)) {
+        app->accent = course_accent(app);
     }
     char *accent = gdk_rgba_to_string(&app->accent);
     g_string_append_printf(css, "@define-color cl_accent %s;\n@define-color cl_on_accent %s;\n", accent,
                            contrast(&app->accent, &WHITE) >= contrast(&app->accent, &BLACK) ? "#ffffff" : "#000000");
     g_free(accent);
-    /* Lines need 3:1 to be seen: an accent too close to the page moves
-     * towards the colour of the text until it has that. */
-    for (int i = 0; i < 20 && contrast(&app->accent, &app->page) < 3; i++) {
-        app->accent.red += (app->text.red - app->accent.red) * 0.1f;
-        app->accent.green += (app->text.green - app->accent.green) * 0.1f;
-        app->accent.blue += (app->text.blue - app->accent.blue) * 0.1f;
-    }
+    app->accent = readable(app, app->accent);
     char *focus = gdk_rgba_to_string(&app->accent);
     g_string_append_printf(css, "@define-color cl_focus %s;\n", focus);
     g_free(focus);
 
-    g_string_append_printf(css, "window.codelearner { font-size: %dpt; %s%s%s }\n", settings->text_size,
-                           settings->font[0] != '\0' ? "font-family: \"" : "", settings->font, settings->font[0] != '\0' ? "\";" : "");
-    g_string_append_printf(css, "window.codelearner .code { font-family: %s%s%smonospace; }\n",
-                           settings->code_font[0] != '\0' ? "\"" : "", settings->code_font, settings->code_font[0] != '\0' ? "\", " : "");
+    for (gsize i = 0; i < G_N_ELEMENTS(LOOKS); i++) {
+        GdkRGBA colour;
+
+        gdk_rgba_parse(&colour, LOOKS[i].colour);
+        colour = readable(app, colour);
+        char *own = gdk_rgba_to_string(&colour);
+        g_string_append_printf(css, ".k-%s:hover, .tag.k-%s { color: %s; }\n", LOOKS[i].id, LOOKS[i].id, own);
+        g_free(own);
+    }
+    g_string_append_printf(css, ".marker { transform: translateY(%dpx); opacity: %d; }\n", MAX(app->rail_place, 0) * RAIL_ROW, app->rail_place >= 0);
+
+    /* One rule for the page and one for everything in a fixed width. */
+    const char *const fonts[] = { settings->font, settings->code_font }, *const own_fonts[] = { "Geist", "Geist Mono" };
+    const char *const rules[] = { "window.codelearner", "window.codelearner .code, window.codelearner .mono, .tab, .tag, .digit, .number" };
+    g_string_append_printf(css, "window.codelearner { font-size: %dpt; }\n", settings->text_size);
+    for (int i = 0; i < 2; i++) {
+        const char *font = fonts[i][0] == '\0' ? own_fonts[i] : fonts[i];
+
+        if (strcmp(font, "system") != 0) {
+            g_string_append_printf(css, "%s { font-family: \"%s\"%s; }\n", rules[i], font, i == 1 ? ", monospace" : "");
+        } else if (i == 1) {
+            g_string_append_printf(css, "%s { font-family: monospace; }\n", rules[i]);
+        }
+    }
     gtk_css_provider_load_from_data(app->colours, css->str, -1);
     g_string_free(css, TRUE);
 }
@@ -297,15 +374,78 @@ GtkWidget *progress_bar(int done, int total)
     return bar;
 }
 
-/* The list is only there in a course, and the memory view needs its room. */
+/* ------------------------------------------------------------------- rail */
+
+static void rail_clicked(GtkButton *widget, gpointer data)
+{
+    app_open_course(data, g_object_get_data(G_OBJECT(widget), "course"));
+}
+
+static void mark_rail(App *app)
+{
+    int place = 0;
+
+    app->rail_place = -1;
+    for (GtkWidget *child = gtk_widget_get_first_child(app->rail); child != NULL; child = gtk_widget_get_next_sibling(child), place++) {
+        if (g_strcmp0(g_object_get_data(G_OBJECT(child), "course"), app->course) == 0) {
+            gtk_widget_add_css_class(child, "open");
+            app->rail_place = place;
+        } else {
+            gtk_widget_remove_css_class(child, "open");
+        }
+    }
+}
+
+/* The courses of the open part. The main menu has none. */
+static void fill_rail(App *app)
+{
+    static const char *const LISTS[] = { "", "courses", "manuals", "memories" };
+    GtkWidget *child;
+
+    if (app->courses == NULL || app->rail_part == app->part) {
+        return;
+    }
+    while ((child = gtk_widget_get_first_child(app->rail)) != NULL) {
+        gtk_box_remove(GTK_BOX(app->rail), child);
+    }
+    app->rail_part = app->part;
+    GVariant *courses = field_list(app->courses, LISTS[app->part]);
+    for (gsize i = 0; i < g_variant_n_children(courses); i++) {
+        GVariant *course = list_item(courses, i);
+        const char *id = field_text(course, "id"), *title = field_text(course, "title");
+        GtkWidget *button = gtk_button_new_with_label(course_short(id));
+        char *own = g_strconcat("k-", course_inside(id), NULL);
+
+        gtk_widget_add_css_class(button, "course");
+        gtk_widget_add_css_class(button, "mono");
+        gtk_widget_add_css_class(button, own);
+        g_free(own);
+        gtk_widget_set_tooltip_text(button, title);
+        gtk_accessible_update_property(GTK_ACCESSIBLE(button), GTK_ACCESSIBLE_PROPERTY_LABEL, title, -1);
+        g_object_set_data_full(G_OBJECT(button), "course", g_strdup(id), g_free);
+        g_signal_connect(button, "clicked", G_CALLBACK(rail_clicked), app);
+        gtk_box_append(GTK_BOX(app->rail), button);
+        g_variant_unref(course);
+    }
+    g_variant_unref(courses);
+    mark_rail(app);
+}
+
+/* In a lesson the list of lessons is only there when asked for. */
 void app_arrange(App *app)
 {
-    gboolean in_course = app->course != NULL, memory = memory_is_open(app);
+    gboolean in_course = app->course != NULL, in_lesson = in_course && app->lesson != NULL;
     const char *course = app->course_data != NULL ? field_text(app->course_data, "title") : NULL;
 
-    gtk_widget_set_visible(app->home, in_course);
-    gtk_widget_set_visible(app->toggle, in_course && !memory);
-    gtk_widget_set_visible(app->sidebar, in_course && !memory && !app->sidebar_off);
+    gtk_widget_set_visible(app->toggle, in_lesson);
+    gtk_widget_set_visible(app->sidebar, in_course && (!in_lesson || app->sidebar_on[app->part]));
+    for (int part = LESSONS; part < PARTS; part++) {
+        if (part == (int)app->part) {
+            gtk_widget_add_css_class(app->switches[part], "open");
+        } else {
+            gtk_widget_remove_css_class(app->switches[part], "open");
+        }
+    }
     if (course != NULL && app->lesson != NULL) {
         GVariant *lessons = field_list(app->course_data, "lessons");
         char *title = g_strdup_printf(T("%s, lesson %d of %d"), course, app->number, (int)g_variant_n_children(lessons));
@@ -318,15 +458,24 @@ void app_arrange(App *app)
     }
 }
 
-static GtkWidget *lesson_row(int number, const char *title)
+/* `number` is 0 for a page of a manual, which has its group instead. */
+static GtkWidget *lesson_row(int number, GVariant *lesson)
 {
+    const char *title = field_text(lesson, "title"), *about = field_text(lesson, "about");
     GtkWidget *row = gtk_list_box_row_new();
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 8);
     GtkWidget *name = gtk_label_new(title), *left = gtk_label_new(NULL), *done = gtk_image_new_from_icon_name("object-select-symbolic");
     char text[16];
 
+    GtkWidget *both = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0), *note = gtk_label_new(about);
+
     g_snprintf(text, sizeof text, "%d", number);
     gtk_label_set_text(GTK_LABEL(left), text);
+    gtk_widget_set_visible(left, number > 0);
+    gtk_label_set_xalign(GTK_LABEL(note), 0);
+    gtk_label_set_ellipsize(GTK_LABEL(note), PANGO_ELLIPSIZE_END);
+    gtk_widget_add_css_class(note, "small");
+    gtk_widget_set_visible(note, about != NULL);
     gtk_label_set_width_chars(GTK_LABEL(left), 2);
     gtk_label_set_xalign(GTK_LABEL(left), 1);
     gtk_widget_set_valign(left, GTK_ALIGN_BASELINE);
@@ -334,16 +483,105 @@ static GtkWidget *lesson_row(int number, const char *title)
     gtk_label_set_xalign(GTK_LABEL(name), 0);
     gtk_label_set_wrap(GTK_LABEL(name), TRUE);
     gtk_label_set_wrap_mode(GTK_LABEL(name), PANGO_WRAP_WORD_CHAR);
-    gtk_widget_set_valign(name, GTK_ALIGN_BASELINE);
-    gtk_widget_set_hexpand(name, TRUE);
+    gtk_widget_set_valign(both, GTK_ALIGN_BASELINE);
+    gtk_widget_set_hexpand(both, TRUE);
+    gtk_box_append(GTK_BOX(both), name);
+    gtk_box_append(GTK_BOX(both), note);
     gtk_widget_add_css_class(done, "done");
     gtk_accessible_update_property(GTK_ACCESSIBLE(done), GTK_ACCESSIBLE_PROPERTY_LABEL, T("done"), -1);
     gtk_box_append(GTK_BOX(box), left);
-    gtk_box_append(GTK_BOX(box), name);
+    gtk_box_append(GTK_BOX(box), both);
     gtk_box_append(GTK_BOX(box), done);
     gtk_list_box_row_set_child(GTK_LIST_BOX_ROW(row), box);
     g_object_set_data(G_OBJECT(row), "done", done);
+    g_object_set_data(G_OBJECT(row), "title", name);
+    g_object_set_data_full(G_OBJECT(row), "group", g_strdup(field_text(lesson, "group")), g_free);
     return row;
+}
+
+/* The name of a group of pages, above its first one. */
+static void head_group(GtkListBoxRow *row, GtkListBoxRow *before, gpointer data)
+{
+    const char *group = g_object_get_data(G_OBJECT(row), "group");
+
+    (void)data;
+    if (group == NULL || (before != NULL && g_strcmp0(group, g_object_get_data(G_OBJECT(before), "group")) == 0)) {
+        gtk_list_box_row_set_header(row, NULL);
+    } else {
+        GtkWidget *name = gtk_label_new(group);
+
+        gtk_label_set_xalign(GTK_LABEL(name), 0);
+        gtk_label_set_wrap(GTK_LABEL(name), TRUE);
+        gtk_widget_add_css_class(name, "group");
+        gtk_list_box_row_set_header(row, name);
+    }
+}
+
+/* Whether a lesson has what is typed in the search in its title; a page of a
+ * manual, anywhere. */
+static gboolean is_found(GtkListBoxRow *row, gpointer data)
+{
+    App *app = data;
+    char *wanted = g_utf8_casefold(gtk_editable_get_text(GTK_EDITABLE(app->side_find)), -1);
+    char *title = g_utf8_casefold(gtk_label_get_text(g_object_get_data(G_OBJECT(row), "title")), -1);
+    gboolean found = strstr(title, wanted) != NULL;
+    GVariant *numbers = app->hits != NULL ? field_list(app->hits, "numbers") : NULL;
+
+    for (gsize i = 0; numbers != NULL && !found && i < g_variant_n_children(numbers); i++) {
+        GVariant *number = list_item(numbers, i);
+
+        found = g_variant_get_int32(number) == gtk_list_box_row_get_index(row) + 1;
+        g_variant_unref(number);
+    }
+    g_clear_pointer(&numbers, g_variant_unref);
+    g_free(title);
+    g_free(wanted);
+    return found;
+}
+
+static void got_find(GVariant *answer, gpointer data)
+{
+    App *app = data;
+
+    /* Something else may be typed, or another manual open, by now. */
+    if (g_strcmp0(field_text(answer, "id"), app->course) == 0 && strcmp(field_text(answer, "text"), gtk_editable_get_text(GTK_EDITABLE(app->side_find))) == 0) {
+        app->hits = g_variant_ref(answer);
+        gtk_list_box_invalidate_filter(GTK_LIST_BOX(app->side_list));
+    }
+}
+
+static void find_changed(GtkSearchEntry *entry, gpointer data)
+{
+    App *app = data;
+    const char *text = gtk_editable_get_text(GTK_EDITABLE(entry));
+
+    g_clear_pointer(&app->hits, g_variant_unref);
+    if (app->part != LESSONS && app->course != NULL && text[0] != '\0') {
+        engine_ask(app->engine, got_find, app, NULL, "find", app->course, text, NULL);
+    }
+    gtk_list_box_invalidate_filter(GTK_LIST_BOX(app->side_list));
+}
+
+/* Enter opens the first lesson found. */
+static void find_done(GtkSearchEntry *entry, gpointer data)
+{
+    App *app = data;
+    GtkListBoxRow *row;
+
+    for (int i = 0; (row = gtk_list_box_get_row_at_index(GTK_LIST_BOX(app->side_list), i)) != NULL; i++) {
+        if (is_found(row, app)) {
+            gtk_editable_set_text(GTK_EDITABLE(entry), "");
+            app->number = 0;
+            lesson_open(app, i + 1);
+            return;
+        }
+    }
+}
+
+static void find_left(GtkSearchEntry *entry, gpointer data)
+{
+    (void)data;
+    gtk_editable_set_text(GTK_EDITABLE(entry), "");
 }
 
 /* The same course again only changes its marks, so the list stays where the
@@ -356,6 +594,10 @@ static void fill_lessons(App *app)
     int count = (int)g_variant_n_children(lessons), finished = 0;
     GtkWidget *child;
 
+    if (!same) {
+        gtk_editable_set_text(GTK_EDITABLE(app->side_find), "");
+        g_object_set(app->side_find, "placeholder-text", app->part != LESSONS ? T("Search every page") : T("Find a lesson"), NULL);
+    }
     while (!same && (child = gtk_widget_get_first_child(app->side_list)) != NULL) {
         gtk_list_box_remove(list, child);
     }
@@ -365,20 +607,22 @@ static void fill_lessons(App *app)
         gboolean done = field_true(lesson, "done");
 
         if (!same) {
-            gtk_list_box_append(list, lesson_row(i + 1, field_text(lesson, "title")));
+            gtk_list_box_append(list, lesson_row(app->part == LIBRARIES ? 0 : i + 1, lesson));
         }
-        gtk_widget_set_visible(g_object_get_data(G_OBJECT(gtk_list_box_get_row_at_index(list, i)), "done"), done);
+        GObject *row = G_OBJECT(gtk_list_box_get_row_at_index(list, i));
+        gtk_widget_set_visible(g_object_get_data(row, "done"), done);
         finished += done;
         g_variant_unref(lesson);
     }
     gtk_button_set_label(GTK_BUTTON(app->side_title), field_text(app->course_data, "title"));
-    gtk_widget_set_visible(app->side_remember, field_true(app->course_data, "remember"));
-    char *text = g_strdup_printf(T("%d of %d lessons done."), finished, count);
+    gtk_widget_set_visible(app->side_remember, app->part == LESSONS);
+    char *text = app->part != LESSONS ? g_strdup_printf(T("%d pages"), count) : g_strdup_printf(T("%d of %d lessons done."), finished, count);
     gtk_label_set_text(GTK_LABEL(app->side_count), text);
     g_free(text);
     while ((child = gtk_widget_get_first_child(app->side_progress)) != NULL) {
         gtk_box_remove(GTK_BOX(app->side_progress), child);
     }
+    gtk_widget_set_visible(app->side_progress, app->part == LESSONS);
     child = progress_bar(finished, count);
     gtk_box_append(GTK_BOX(app->side_progress), child);
     g_variant_unref(lessons);
@@ -423,6 +667,9 @@ static void got_courses(GVariant *answer, gpointer data)
 {
     App *app = data;
 
+    g_clear_pointer(&app->courses, g_variant_unref);
+    app->courses = g_variant_ref(answer);
+    fill_rail(app);
     if (app->course == NULL) {
         lesson_show_home(app, answer);
     }
@@ -460,8 +707,10 @@ void app_refresh_sidebar(App *app)
     }
 }
 
-/* Opens a course's page; NULL goes to the start page. */
-void app_open_course(App *app, const char *id)
+static gboolean arrange_split(gpointer data);
+
+/* Opens a course's page; with NULL, the list of courses of a part. */
+static void open_place(App *app, enum Part part, const char *id)
 {
     char *course = g_strdup(id);    /* id may be app->course itself */
 
@@ -474,12 +723,33 @@ void app_open_course(App *app, const char *id)
     app->course = course;
     app->number = 0;
     app->screen = 0;
+    app->part = part;
+    app->split_size = 0;    /* each part has its own share */
+    g_idle_add(arrange_split, app);
+    fill_rail(app);
+    mark_rail(app);
+    apply_style(app);       /* each course has its colour */
     if (course != NULL) {
         engine_ask(app->engine, got_course, app, NULL, "course", course, NULL);
     } else {
         app_arrange(app);
         app_refresh_sidebar(app);
     }
+    /* GTK drops the keys sent to a widget that is gone, until the next frame. */
+    GtkWidget *focus = gtk_window_get_focus(app->window);
+    if (focus != NULL && !gtk_widget_get_mapped(focus)) {
+        gtk_window_set_focus(app->window, NULL);
+    }
+}
+
+void app_open_course(App *app, const char *id)
+{
+    open_place(app, part_of(id), id);
+}
+
+void app_open_part(App *app, enum Part part)
+{
+    open_place(app, part, NULL);
 }
 
 static void row_chosen(GtkListBox *list, GtkListBoxRow *row, gpointer data)
@@ -491,13 +761,13 @@ static void row_chosen(GtkListBox *list, GtkListBoxRow *row, gpointer data)
     lesson_open(app, gtk_list_box_row_get_index(row) + 1);
 }
 
-/* One level up: the memory, the lesson, the course, all courses. */
+/* One level up: the lesson, the course, all courses, the main menu. */
 static void go_up(App *app)
 {
-    if (memory_is_open(app)) {
-        memory_close(app);
-    } else if (app->course != NULL) {
-        app_open_course(app, app->lesson != NULL ? app->course : NULL);
+    if (app->lesson != NULL) {
+        app_open_course(app, app->course);
+    } else {
+        app_open_part(app, app->course != NULL ? app->part : HOME);
     }
 }
 
@@ -509,10 +779,9 @@ static void this_course(GtkButton *widget, gpointer data)
     app_open_course(app, app->course);
 }
 
-static void all_courses(GtkButton *widget, gpointer data)
+static void part_clicked(GtkButton *widget, gpointer data)
 {
-    (void)widget;
-    app_open_course(data, NULL);
+    app_open_part(data, GPOINTER_TO_INT(g_object_get_data(G_OBJECT(widget), "part")));
 }
 
 static void remember_clicked(GtkButton *widget, gpointer data)
@@ -520,8 +789,13 @@ static void remember_clicked(GtkButton *widget, gpointer data)
     App *app = data;
 
     (void)widget;
-    gtk_list_box_unselect_all(GTK_LIST_BOX(app->side_list));
-    lesson_remember(app);
+    int number = app->lesson != NULL ? app->number : 0;
+    char *id = g_strconcat("mem-", app->course, NULL);
+    app_open_course(app, id);
+    g_free(id);
+    if (number > 0) {
+        lesson_open(app, number);
+    }
 }
 
 /* ------------------------------------------------------------- the window */
@@ -572,7 +846,7 @@ static void set_choice(GObject *dropdown, GParamSpec *what, gpointer data)
     int number = app->lesson != NULL ? app->number : 0;
     build_window(app);
     if (app->course == NULL) {
-        app_open_course(app, NULL);
+        app_open_part(app, app->part);
         return;
     }
     app_refresh_sidebar(app);
@@ -613,12 +887,12 @@ static void accent_chosen(GtkToggleButton *swatch, gpointer data)
     }
 }
 
-/* The system's accent or one of these. All have 3:1 or more with both pages;
+/* Each course's own colour, the system's, or one of these. All have 3:1 or more with both pages;
  * gui.conf takes any other. */
 static GtkWidget *accent_choice(App *app)
 {
     static const struct { const char *value, *name; } COLOURS[] = {
-        { "system", "Auto" }, { "#3574c4", "Blue" }, { "#1f8080", "Teal" }, { "#3a7d44", "Green" },
+        { "course", "Of the course" }, { "system", "Of the system" }, { "#3574c4", "Blue" }, { "#1f8080", "Teal" }, { "#3a7d44", "Green" },
         { "#b0620f", "Orange" }, { "#c2476b", "Pink" }, { "#8b5fc7", "Purple" },
     };
     GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 6), *first = NULL;
@@ -628,9 +902,12 @@ static GtkWidget *accent_choice(App *app)
 
         if (i == 0) {
             first = swatch;
+        } else {
+            gtk_toggle_button_set_group(GTK_TOGGLE_BUTTON(swatch), GTK_TOGGLE_BUTTON(first));
+        }
+        if (COLOURS[i].value[0] != '#') {
             gtk_button_set_label(GTK_BUTTON(swatch), T(COLOURS[i].name));
             gtk_widget_add_css_class(swatch, "auto");
-            gtk_widget_set_tooltip_text(swatch, T("Like the system"));
         } else {
             GtkCssProvider *own = gtk_css_provider_new();
             char *css = g_strdup_printf("button.swatch { background: %s; }", COLOURS[i].value);
@@ -639,7 +916,6 @@ static GtkWidget *accent_choice(App *app)
             g_free(css);
             gtk_style_context_add_provider(gtk_widget_get_style_context(swatch), GTK_STYLE_PROVIDER(own), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 1);
             g_object_unref(own);
-            gtk_toggle_button_set_group(GTK_TOGGLE_BUTTON(swatch), GTK_TOGGLE_BUTTON(first));
             gtk_button_set_child(GTK_BUTTON(swatch), gtk_image_new_from_icon_name("object-select-symbolic"));
             gtk_widget_set_tooltip_text(swatch, T(COLOURS[i].name));
         }
@@ -656,8 +932,8 @@ static GtkWidget *accent_choice(App *app)
 static GtkWidget *shortcuts(void)
 {
     const char *const keys[][2] = {
-        { "Alt+\u2190  Alt+\u2192", T("Change the screen") }, { "Alt+\u2191", T("One level up") }, { "Ctrl+Enter", T("Check the exercise") },
-        { "Ctrl+Tab", T("Leave the editor") }, { "Ctrl++  Ctrl+-", T("Text size") }, { "F9", T("Show or hide the list") },
+        { "Alt+\u2190  Alt+\u2192", T("Change the screen") }, { "F10  Shift+F10", T("Follow the program by line") }, { "1 2 3", T("Answer a question") }, { "Alt+\u2191", T("One level up") }, { "Ctrl+Enter", T("Check the exercise") },
+        { "Ctrl+Tab", T("Leave the editor") }, { "Ctrl++  Ctrl+-", T("Text size") }, { "Ctrl+F", T("Find a lesson") }, { "Alt+1  2  3", T("Lessons, Libraries, Remember") }, { "F9", T("Show or hide the list") },
     };
     GtkWidget *grid = gtk_grid_new();
 
@@ -753,8 +1029,15 @@ static void toggle_sidebar(GtkWidget *widget, gpointer data)
     App *app = data;
 
     (void)widget;
-    app->sidebar_off = !app->sidebar_off;
+    app->sidebar_on[app->part] = !app->sidebar_on[app->part];
     app_arrange(app);
+}
+
+static void find_lesson(App *app)
+{
+    app->sidebar_on[app->part] = TRUE;
+    app_arrange(app);
+    gtk_widget_grab_focus(app->side_find);
 }
 
 static void go_back(GtkButton *widget, gpointer data)
@@ -772,21 +1055,31 @@ static void go_next(GtkButton *widget, gpointer data)
 static gboolean key_pressed(GtkEventControllerKey *controller, guint key, guint code, GdkModifierType state, gpointer data)
 {
     App *app = data;
-    gboolean memory = memory_is_open(app), alt = (state & GDK_ALT_MASK) != 0, control = (state & GDK_CONTROL_MASK) != 0;
+    gboolean alt = (state & GDK_ALT_MASK) != 0, control = (state & GDK_CONTROL_MASK) != 0;
+    GtkWidget *focus = gtk_window_get_focus(app->window);
+    gboolean typing = focus != NULL && (GTK_IS_TEXT(focus) || (GTK_IS_TEXT_VIEW(focus) && gtk_text_view_get_editable(GTK_TEXT_VIEW(focus))));
 
     (void)controller;
     (void)code;
     if (alt && (key == GDK_KEY_Left || key == GDK_KEY_Right)) {
-        (memory ? memory_step : lesson_go)(app, key == GDK_KEY_Left ? -1 : 1);
+        lesson_go(app, key == GDK_KEY_Left ? -1 : 1);
+    } else if (alt && key >= GDK_KEY_1 && key <= GDK_KEY_3) {
+        app_open_part(app, LESSONS + (key - GDK_KEY_1));
+    } else if (key == GDK_KEY_F10) {
+        return memory_step(app, state & GDK_SHIFT_MASK ? -1 : 1);
+    } else if (!alt && !control && !typing && key >= GDK_KEY_1 && key <= GDK_KEY_9) {
+        return lesson_answer(app, (int)(key - GDK_KEY_0));
     } else if (alt && key == GDK_KEY_Up) {
         go_up(app);
-    } else if (control && (key == GDK_KEY_Return || key == GDK_KEY_KP_Enter) && !memory) {
+    } else if (control && (key == GDK_KEY_Return || key == GDK_KEY_KP_Enter)) {
         lesson_check(app);
     } else if (control && (key == GDK_KEY_plus || key == GDK_KEY_equal || key == GDK_KEY_KP_Add)) {
         change_size(app, app->settings.text_size + 1);
     } else if (control && (key == GDK_KEY_minus || key == GDK_KEY_KP_Subtract)) {
         change_size(app, app->settings.text_size - 1);
-    } else if (key == GDK_KEY_F9 && app->course != NULL && !memory) {
+    } else if (control && key == GDK_KEY_f && app->course != NULL) {
+        find_lesson(app);
+    } else if (key == GDK_KEY_F9 && app->course != NULL) {
         toggle_sidebar(NULL, app);
     } else {
         return FALSE;
@@ -813,8 +1106,20 @@ static GtkWidget *build_sidebar(App *app)
     gtk_box_append(GTK_BOX(top), app->side_title);
     gtk_box_append(GTK_BOX(top), app->side_progress);
     gtk_box_append(GTK_BOX(top), app->side_count);
+    app->side_find = gtk_search_entry_new();
+    g_signal_connect(app->side_find, "search-changed", G_CALLBACK(find_changed), app);
+    g_signal_connect(app->side_find, "activate", G_CALLBACK(find_done), app);
+    g_signal_connect(app->side_find, "stop-search", G_CALLBACK(find_left), app);
+    gtk_box_append(GTK_BOX(top), app->side_find);
 
     app->side_list = gtk_list_box_new();
+    GtkWidget *none = gtk_label_new(T("Nothing here has that."));
+    gtk_label_set_wrap(GTK_LABEL(none), TRUE);
+    gtk_widget_add_css_class(none, "small");
+    gtk_widget_set_margin_top(none, 12);
+    gtk_list_box_set_placeholder(GTK_LIST_BOX(app->side_list), none);
+    gtk_list_box_set_filter_func(GTK_LIST_BOX(app->side_list), is_found, app, NULL);
+    gtk_list_box_set_header_func(GTK_LIST_BOX(app->side_list), head_group, NULL, NULL);
     gtk_list_box_set_activate_on_single_click(GTK_LIST_BOX(app->side_list), TRUE);
     g_signal_connect(app->side_list, "row-activated", G_CALLBACK(row_chosen), app);
     gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroller), GTK_POLICY_NEVER, GTK_POLICY_AUTOMATIC);
@@ -823,7 +1128,7 @@ static GtkWidget *build_sidebar(App *app)
 
     app->side_remember = bottom;
     GtkWidget *remember = gtk_button_new_with_label(T("Remember"));
-    gtk_widget_set_tooltip_text(remember, T("Short questions about lessons you have finished"));
+    gtk_widget_set_tooltip_text(remember, T("Every lesson on one page: quick explanation, commented example."));
     g_signal_connect(remember, "clicked", G_CALLBACK(remember_clicked), app);
     gtk_widget_add_css_class(bottom, "actions");
     gtk_box_append(GTK_BOX(bottom), remember);
@@ -877,23 +1182,113 @@ static void column_allocate(GtkWidget *column, int width, int height, int baseli
     gtk_widget_size_allocate(gtk_widget_get_first_child(column), &place, baseline);
 }
 
+static GtkWidget *build_rail(App *app)
+{
+    GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0), *scroller = gtk_scrolled_window_new(), *overlay = gtk_overlay_new();
+    GtkWidget *home = gtk_button_new_with_label(">_");
+
+    gtk_widget_add_css_class(home, "home");
+    gtk_widget_add_css_class(home, "mono");
+    gtk_widget_set_tooltip_text(home, T("Main menu"));
+    gtk_accessible_update_property(GTK_ACCESSIBLE(home), GTK_ACCESSIBLE_PROPERTY_LABEL, T("Main menu"), -1);
+    g_object_set_data(G_OBJECT(home), "part", GINT_TO_POINTER(HOME));
+    g_signal_connect(home, "clicked", G_CALLBACK(part_clicked), app);
+    app->rail = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    app->rail_part = HOME;
+    app->rail_place = -1;
+    app->marker = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_add_css_class(app->marker, "marker");
+    gtk_widget_set_halign(app->marker, GTK_ALIGN_START);
+    gtk_widget_set_valign(app->marker, GTK_ALIGN_START);
+    gtk_widget_set_can_target(app->marker, FALSE);
+    gtk_overlay_set_child(GTK_OVERLAY(overlay), app->rail);
+    gtk_overlay_add_overlay(GTK_OVERLAY(overlay), app->marker);
+    gtk_scrolled_window_set_policy(GTK_SCROLLED_WINDOW(scroller), GTK_POLICY_NEVER, GTK_POLICY_EXTERNAL);
+    gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroller), overlay);
+    gtk_widget_set_vexpand(scroller, TRUE);
+    gtk_box_append(GTK_BOX(box), home);
+    gtk_box_append(GTK_BOX(box), scroller);
+    gtk_widget_add_css_class(box, "rail");
+    fill_rail(app);
+    mark_rail(app);
+    return box;
+}
+
+/* Lessons, Libraries and Remember, always one click away. */
+static GtkWidget *build_switches(App *app)
+{
+    const char *const names[] = { "", T("Lessons"), T("Libraries"), T("Remember") };
+    GtkWidget *row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+
+    for (int part = LESSONS; part < PARTS; part++) {
+        app->switches[part] = gtk_button_new_with_label(names[part]);
+        gtk_widget_add_css_class(app->switches[part], "part");
+        g_object_set_data(G_OBJECT(app->switches[part]), "part", GINT_TO_POINTER(part));
+        g_signal_connect(app->switches[part], "clicked", G_CALLBACK(part_clicked), app);
+        gtk_box_append(GTK_BOX(row), app->switches[part]);
+    }
+    return row;
+}
+
+/* The program is next to its text, or below it where the window is narrow.
+ * The text keeps its share when the window changes size. */
+static gboolean arrange_split(gpointer data)
+{
+    App *app = data;
+
+    if (app->split == NULL) {
+        return G_SOURCE_REMOVE;
+    }
+    int width = gtk_widget_get_width(app->split);
+    gboolean beside = width >= 760;
+    int size = beside ? width : gtk_widget_get_height(app->split), most;
+
+    g_object_get(app->split, "max-position", &most, NULL);
+    if (size > 0 && (size != app->split_size || most != app->split_most)) {
+        app->split_size = size;
+        app->split_most = most;
+        gtk_orientable_set_orientation(GTK_ORIENTABLE(app->split), beside ? GTK_ORIENTATION_HORIZONTAL : GTK_ORIENTATION_VERTICAL);
+        gtk_paned_set_position(GTK_PANED(app->split), (int)(size * app->share[app->part]));
+    }
+    return G_SOURCE_REMOVE;
+}
+
+static void split_dragged(GObject *split, GParamSpec *what, gpointer data)
+{
+    App *app = data;
+    GtkWidget *widget = GTK_WIDGET(split);
+    gboolean beside = gtk_orientable_get_orientation(GTK_ORIENTABLE(split)) == GTK_ORIENTATION_HORIZONTAL;
+
+    int place, least, most;
+
+    (void)what;
+    g_object_get(split, "position", &place, "min-position", &least, "max-position", &most, NULL);
+    /* GTK moves it too: to an end for lack of room, and in proportion when what
+     * is beside it appears. The second changes how far it can go; a hand does
+     * not. */
+    if (most == app->split_most && place > least && place < most && gtk_widget_get_visible(app->work) && (beside ? gtk_widget_get_width(widget) : gtk_widget_get_height(widget)) == app->split_size) {
+        app->share[app->part] = CLAMP((double)place / app->split_size, 0.2, 0.8);
+    }
+}
+
+static void split_resized(GObject *split, GParamSpec *what, gpointer data)
+{
+    (void)split, (void)what;
+    g_idle_add(arrange_split, data);        /* not in the middle of a layout */
+}
+
 /* Builds everything inside the window; again when the language changes. */
 static void build_window(App *app)
 {
-    GtkWidget *header = gtk_header_bar_new(), *home = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    GtkWidget *header = gtk_header_bar_new();
     GtkWidget *whole = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 0), *page = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
 
-    app->home = gtk_button_new();
-    gtk_box_append(GTK_BOX(home), gtk_image_new_from_icon_name("pan-start-symbolic"));
-    gtk_box_append(GTK_BOX(home), gtk_label_new(T("All courses")));
-    gtk_button_set_child(GTK_BUTTON(app->home), home);
-    g_signal_connect(app->home, "clicked", G_CALLBACK(all_courses), app);
-    gtk_header_bar_pack_start(GTK_HEADER_BAR(header), app->home);
     app->toggle = gtk_button_new_from_icon_name("view-list-symbolic");
     gtk_widget_set_tooltip_text(app->toggle, T("Show or hide the list (F9)"));
     g_signal_connect(app->toggle, "clicked", G_CALLBACK(toggle_sidebar), app);
     gtk_header_bar_pack_start(GTK_HEADER_BAR(header), app->toggle);
     gtk_header_bar_pack_end(GTK_HEADER_BAR(header), settings_button(app));
+    gtk_header_bar_set_title_widget(GTK_HEADER_BAR(header), build_switches(app));
     gtk_window_set_titlebar(app->window, header);
 
     app->sidebar = build_sidebar(app);
@@ -929,17 +1324,28 @@ static void build_window(App *app)
     gtk_center_box_set_end_widget(GTK_CENTER_BOX(app->footer), app->next);
     gtk_widget_set_visible(app->footer, FALSE);
 
-    gtk_box_append(GTK_BOX(page), app->scroller);
+    app->work = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
+    gtk_widget_add_css_class(app->work, "work");
+    gtk_widget_set_visible(app->work, FALSE);
+    app->split = gtk_paned_new(GTK_ORIENTATION_HORIZONTAL);
+    gtk_paned_set_start_child(GTK_PANED(app->split), app->scroller);
+    gtk_paned_set_end_child(GTK_PANED(app->split), app->work);
+    gtk_paned_set_shrink_start_child(GTK_PANED(app->split), FALSE);
+    gtk_paned_set_shrink_end_child(GTK_PANED(app->split), FALSE);
+    gtk_widget_set_vexpand(app->split, TRUE);
+    app->split_size = 0;
+    g_signal_connect(app->split, "notify::position", G_CALLBACK(split_dragged), app);
+    g_signal_connect(app->split, "notify::max-position", G_CALLBACK(split_resized), app);
+    gtk_box_append(GTK_BOX(page), app->split);
     gtk_box_append(GTK_BOX(page), app->footer);
-    app->views = gtk_stack_new();
-    gtk_stack_set_transition_type(GTK_STACK(app->views), GTK_STACK_TRANSITION_TYPE_CROSSFADE);
-    gtk_stack_set_transition_duration(GTK_STACK(app->views), 160);
-    gtk_widget_set_hexpand(app->views, TRUE);
-    gtk_stack_add_named(GTK_STACK(app->views), page, "page");
+    gtk_widget_add_css_class(page, "panel");
+    gtk_widget_set_hexpand(page, TRUE);
+    gtk_box_append(GTK_BOX(whole), build_rail(app));
     gtk_box_append(GTK_BOX(whole), app->sidebar);
-    gtk_box_append(GTK_BOX(whole), app->views);
+    gtk_box_append(GTK_BOX(whole), page);
     gtk_window_set_child(app->window, whole);
     app_arrange(app);
+    g_idle_add(arrange_split, app);
 }
 
 static void focus_changed(GObject *window, GParamSpec *what, gpointer data)
@@ -976,6 +1382,7 @@ static void window_destroyed(GtkWidget *window, gpointer data)
     app->exercise = NULL;
     engine_free(app->engine);
     app->engine = NULL;
+    app->split = NULL;
 }
 
 static void activate(GtkApplication *application, gpointer data)
@@ -991,7 +1398,7 @@ static void activate(GtkApplication *application, gpointer data)
     app->window = GTK_WINDOW(gtk_application_window_new(application));
     gtk_window_set_title(app->window, "CodeLearner");
     gtk_window_set_icon_name(app->window, "com.otzpt.codelearner");
-    gtk_window_set_default_size(app->window, 1120, 780);
+    gtk_window_set_default_size(app->window, 1280, 800);
     gtk_widget_add_css_class(GTK_WIDGET(app->window), "codelearner");
     gtk_event_controller_set_propagation_phase(keys, GTK_PHASE_CAPTURE);
     g_signal_connect(keys, "key-pressed", G_CALLBACK(key_pressed), app);
@@ -1009,7 +1416,7 @@ static void activate(GtkApplication *application, gpointer data)
     }
     app->engine = engine_new(app);
     if (app->engine != NULL) {
-        app_open_course(app, NULL);
+        app_open_part(app, HOME);
     }
     gtk_window_present(app->window);
 }
@@ -1038,6 +1445,15 @@ int main(int argc, char *argv[])
     app.debug = argc == 2;
     app.root = find_root();
     app.runs = g_queue_new();
+    for (int part = HOME; part < PARTS; part++) {
+        /* In Remember the program needs the room, for its comments. */
+        app.share[part] = part == LIBRARIES ? 0.5 : part == REMEMBER ? 0.36 : 0.42;
+    }
+    app.sidebar_on[LIBRARIES] = TRUE;       /* a manual is read a page here and a page there */
+    /* Its own fonts, for this program only. */
+    char *fonts = g_build_filename(app.root, "gui", "fonts", NULL);
+    FcConfigAppFontAddDir(NULL, (const FcChar8 *)fonts);
+    g_free(fonts);
     load_settings(&app.settings);
     strings_use_portuguese(strcmp(app.settings.language, "pt-pt") == 0);
     app.application = gtk_application_new("com.otzpt.codelearner", (GApplicationFlags)0);

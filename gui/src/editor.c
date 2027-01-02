@@ -3,7 +3,91 @@
 
 #include "app.h"
 
+#include <math.h>
 #include <string.h>
+
+/* GTK's text view, with a light behind one line. It slides to the next line
+ * that is marked, so the eye can follow a program being stepped through. */
+typedef struct {
+    GtkTextView parent;
+    App *app;
+    GtkWidget *numbers;
+    int line;               /* from 1; 0 for none */
+    double y, height;       /* where the light is now; no height: nowhere yet */
+    gint64 last;
+    guint sliding;
+} CodeView;
+
+typedef struct {
+    GtkTextViewClass parent;
+} CodeViewClass;
+
+G_DEFINE_TYPE(CodeView, code_view, GTK_TYPE_TEXT_VIEW)
+
+static void line_place(CodeView *view, int *y, int *height)
+{
+    GtkTextIter line;
+
+    gtk_text_buffer_get_iter_at_line(gtk_text_view_get_buffer(GTK_TEXT_VIEW(view)), &line, view->line - 1);
+    gtk_text_view_get_line_yrange(GTK_TEXT_VIEW(view), &line, y, height);
+}
+
+static void code_view_layer(GtkTextView *text, GtkTextViewLayer layer, GtkSnapshot *snapshot)
+{
+    CodeView *view = (CodeView *)text;
+    GdkRectangle seen;
+
+    if (layer != GTK_TEXT_VIEW_LAYER_BELOW_TEXT || view->line == 0 || view->height == 0) {
+        return;
+    }
+    GdkRGBA light = view->app->accent;
+    gtk_text_view_get_visible_rect(text, &seen);
+    gtk_snapshot_append_color(snapshot, &light, &GRAPHENE_RECT_INIT((float)seen.x, (float)view->y, 2, (float)view->height));
+    light.alpha = view->app->dark ? 0.15f : 0.12f;
+    gtk_snapshot_append_color(snapshot, &light, &GRAPHENE_RECT_INIT((float)seen.x, (float)view->y, (float)seen.width, (float)view->height));
+}
+
+static void code_view_class_init(CodeViewClass *class)
+{
+    GTK_TEXT_VIEW_CLASS(class)->snapshot_layer = code_view_layer;
+    /* A class of its own keeps the name GTK's style uses. */
+    gtk_widget_class_set_css_name(GTK_WIDGET_CLASS(class), "textview");
+}
+
+static void code_view_init(CodeView *view)
+{
+    (void)view;
+}
+
+static gboolean slide(GtkWidget *widget, GdkFrameClock *clock, gpointer data)
+{
+    CodeView *view = (CodeView *)widget;
+    gint64 now = gdk_frame_clock_get_frame_time(clock);
+    gboolean moves;
+    int y, height;
+
+    (void)data;
+    if (view->line == 0) {
+        view->sliding = 0;
+        return G_SOURCE_REMOVE;
+    }
+    g_object_get(gtk_widget_get_settings(widget), "gtk-enable-animations", &moves, NULL);
+    line_place(view, &y, &height);
+    if (view->height == 0 || !moves) {
+        view->y = y;
+    }
+    view->height = height;
+    view->y = y + (view->y - y) * exp(-18 * (double)(now - view->last) / G_USEC_PER_SEC);
+    view->last = now;
+    gtk_widget_queue_draw(widget);
+    gtk_widget_queue_draw(view->numbers);
+    if (fabs(view->y - y) > 0.3) {
+        return G_SOURCE_CONTINUE;
+    }
+    view->y = y;
+    view->sliding = 0;
+    return G_SOURCE_REMOVE;
+}
 
 typedef struct {
     App *app;
@@ -37,7 +121,7 @@ static int characters_to(Colouring *colouring, int byte)
     return colouring->offset;
 }
 
-static const char *const TAGS[KIND_COUNT] = { "comment", "string", "number", "keyword" };
+static const char *const TAGS[KIND_COUNT] = { "comment", "string", "number", "keyword", "type", "call" };
 
 static void colour_span(int start, int end, enum Kind kind, gpointer data)
 {
@@ -58,7 +142,7 @@ static void text_changed(GtkTextBuffer *buffer, gpointer data)
     for (int kind = 0; kind < KIND_COUNT; kind++) {
         gtk_text_buffer_remove_tag_by_name(buffer, TAGS[kind], &start, &end);
     }
-    gtk_text_buffer_remove_tag_by_name(buffer, "current", &start, &end);    /* that line may be right now */
+    ((CodeView *)editor->view)->line = 0;       /* that line may be right now */
     char *text = gtk_text_buffer_get_text(buffer, &start, &end, TRUE);
     Colouring colouring = { buffer, text, text, 0 };
     highlight(text, editor->course, colour_span, &colouring);
@@ -75,7 +159,7 @@ static void text_changed(GtkTextBuffer *buffer, gpointer data)
         pango_layout_get_pixel_size(layout, &width, NULL);
         g_object_unref(layout);
         editor->digits = digits;
-        gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(editor->numbers), width * digits + 16);
+        gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(editor->numbers), width * digits + 32);
     }
     gtk_widget_queue_draw(editor->numbers);
 }
@@ -152,11 +236,13 @@ static void draw_numbers(GtkDrawingArea *area, cairo_t *cairo, int width, int he
             break;
         }
         g_snprintf(number, sizeof number, "%d", gtk_text_iter_get_line(&line) + 1);
-        gdk_cairo_set_source_rgba(cairo, gtk_text_iter_get_line(&line) == gtk_text_iter_get_line(&cursor) ? &editor->app->text : &editor->app->dim);
+        gboolean marked = gtk_text_iter_get_line(&line) + 1 == ((CodeView *)editor->view)->line;
+        gboolean here = gtk_text_view_get_editable(editor->view) && gtk_text_iter_get_line(&line) == gtk_text_iter_get_line(&cursor);
+        gdk_cairo_set_source_rgba(cairo, marked ? &editor->app->accent : here ? &editor->app->text : &editor->app->dim);
         pango_layout_set_text(layout, number, -1);
         pango_layout_get_pixel_size(layout, &text_width, NULL);
         gtk_text_view_buffer_to_window_coords(editor->view, GTK_TEXT_WINDOW_LEFT, 0, top, NULL, &y);
-        cairo_move_to(cairo, width - text_width - 8, y);
+        cairo_move_to(cairo, width - text_width - 12, y);
         pango_cairo_show_layout(cairo, layout);
         if (!gtk_text_iter_forward_line(&line)) {
             break;
@@ -208,14 +294,16 @@ static gboolean key_pressed(GtkEventControllerKey *controller, guint key, guint 
 GtkWidget *editor_new(App *app, const char *course, gboolean editable, GtkTextBuffer **buffer)
 {
     Editor *editor = g_new0(Editor, 1);
-    GtkWidget *view = gtk_text_view_new();
+    GtkWidget *view = g_object_new(code_view_get_type(), NULL);
     GtkWidget *scroller = gtk_scrolled_window_new();
 
     editor->app = app;
+    editor->numbers = gtk_drawing_area_new();
+    ((CodeView *)view)->app = app;
+    ((CodeView *)view)->numbers = editor->numbers;
     editor->course = g_strdup(course);
     editor->view = GTK_TEXT_VIEW(view);
     editor->buffer = gtk_text_view_get_buffer(editor->view);
-    editor->numbers = gtk_drawing_area_new();
     g_object_set_data_full(G_OBJECT(view), "editor", editor, editor_free);
 
     for (int kind = 0; kind < KIND_COUNT; kind++) {
@@ -223,19 +311,18 @@ GtkWidget *editor_new(App *app, const char *course, gboolean editable, GtkTextBu
     }
     GdkRGBA current = app->accent;
     current.alpha = 0.25f;
-    gtk_text_buffer_create_tag(editor->buffer, "current", "paragraph-background-rgba", &current, NULL);
-
     gtk_text_buffer_create_tag(editor->buffer, "bracket", "background-rgba", &current, "weight", PANGO_WEIGHT_BOLD, NULL);
 
     gtk_widget_add_css_class(view, "code");
     gtk_widget_add_css_class(editor->numbers, "code");
     gtk_text_view_set_editable(editor->view, editable);
     gtk_text_view_set_cursor_visible(editor->view, editable);
-    gtk_text_view_set_top_margin(editor->view, 8);
-    gtk_text_view_set_bottom_margin(editor->view, 8);
+    gtk_text_view_set_top_margin(editor->view, 16);
+    gtk_text_view_set_bottom_margin(editor->view, 16);
     gtk_text_view_set_left_margin(editor->view, 8);
     gtk_text_view_set_right_margin(editor->view, 8);
-    gtk_text_view_set_pixels_below_lines(editor->view, 2);
+    gtk_text_view_set_pixels_above_lines(editor->view, 2);
+    gtk_text_view_set_pixels_below_lines(editor->view, 3);
     gtk_drawing_area_set_draw_func(GTK_DRAWING_AREA(editor->numbers), draw_numbers, editor, NULL);
     gtk_text_view_set_gutter(editor->view, GTK_TEXT_WINDOW_LEFT, editor->numbers);
 
@@ -262,19 +349,28 @@ GtkWidget *editor_new(App *app, const char *course, gboolean editable, GtkTextBu
     return scroller;
 }
 
-/* Marks one line, from 1, and scrolls to it. */
+/* Marks one line, from 1, and scrolls to it. 0 takes the mark away. */
 void editor_mark_line(GtkWidget *scroller, int number)
 {
     GtkTextView *view = g_object_get_data(G_OBJECT(scroller), "view");
     GtkTextBuffer *buffer = gtk_text_view_get_buffer(view);
-    GtkTextIter start, end;
+    CodeView *code = (CodeView *)view;
+    GtkTextIter start;
 
-    gtk_text_buffer_get_bounds(buffer, &start, &end);
-    gtk_text_buffer_remove_tag_by_name(buffer, "current", &start, &end);
+    if (code->line == 0) {
+        code->height = 0;       /* it appears there, and slides from then on */
+    }
+    code->line = number;
+    gtk_widget_queue_draw(GTK_WIDGET(view));
+    gtk_widget_queue_draw(code->numbers);
+    if (number == 0) {
+        return;
+    }
+    if (code->sliding == 0) {
+        code->last = g_get_monotonic_time();
+        code->sliding = gtk_widget_add_tick_callback(GTK_WIDGET(view), slide, NULL, NULL);
+    }
     gtk_text_buffer_get_iter_at_line(buffer, &start, number - 1);
-    end = start;
-    gtk_text_iter_forward_line(&end);
-    gtk_text_buffer_apply_tag_by_name(buffer, "current", &start, &end);
     gtk_text_buffer_place_cursor(buffer, &start);
     gtk_text_view_scroll_to_mark(view, gtk_text_buffer_get_insert(buffer), 0.2, FALSE, 0, 0);
 }

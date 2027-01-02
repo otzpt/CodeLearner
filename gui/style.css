@@ -1,7 +1,7 @@
 /* The window's style. The cl_ colours come from the program: they follow the
- * light or dark theme and the accent colour (see gui.conf). To change
+ * light or dark theme and the open course (see gui.conf). To change
  * something, write it in ~/.config/codelearner/style.css instead of here.
- * Distances are steps of 4px; corners are 4px inside a frame and 8px outside. */
+ * Distances are steps of 4px. Corners are 2px everywhere, and lines 1px. */
 
 window.codelearner,
 window.codelearner headerbar {
@@ -11,52 +11,132 @@ window.codelearner headerbar {
 
 window.codelearner headerbar {
     box-shadow: none;
-    border-bottom: 1px solid @cl_line;
-    min-height: 44px;
+    border: none;
+    min-height: 40px;
     padding: 0 8px;
 }
 
 window.codelearner headerbar .title {
-    font-size: 0.95em;
+    font-size: 0.92em;
+    font-weight: 400;
+    color: @cl_dim;
+}
+
+/* The parts of the program. */
+window.codelearner headerbar button.part {
+    padding: 4px 14px;
+}
+
+window.codelearner headerbar button.part.open {
+    background: alpha(@cl_text, 0.09);
+    color: @cl_text;
     font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ rail */
+
+.rail {
+    min-width: 60px;
+}
+
+window.codelearner .rail button {
+    min-height: 32px;
+    margin: 4px 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: @cl_dim;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+window.codelearner .rail button.home {
+    color: @cl_text;
+    margin-bottom: 8px;
+}
+
+window.codelearner .rail button:hover {
+    background: alpha(@cl_text, 0.05);
+}
+
+window.codelearner .rail button.open {
+    background: alpha(@cl_text, 0.09);
+    color: @cl_focus;
+}
+
+/* Slides to the open course. */
+.marker {
+    min-width: 2px;
+    min-height: 20px;
+    margin-top: 10px;
+    background: @cl_focus;
+    transition: transform 260ms cubic-bezier(0.23, 1, 0.32, 1), background 300ms, opacity 200ms;
+}
+
+/* ----------------------------------------------------------------- panel */
+
+.panel {
+    background: @cl_side;
+    border: 1px solid @cl_line;
+    border-radius: 2px;
+    margin: 0 10px 10px 0;
+}
+
+.work {
+    background: @cl_page;
+}
+
+paned > separator {
+    min-width: 1px;
+    min-height: 1px;
+    background: @cl_line;
 }
 
 /* ------------------------------------------------------------------ text */
 
 .content {
-    padding: 24px 32px 40px 32px;
+    padding: 40px 40px 40px 44px;
 }
 
 /* A new page, and what is added to one. Not when the desktop turns
  * animations off. */
 @keyframes appear {
-    from { opacity: 0; }
+    from { opacity: 0; transform: translateY(6px); }
 }
 
 .content > *,
 .appears > * {
-    animation: appear 160ms ease-out;
+    animation: appear 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .content .title {
-    font-size: 1.7em;
-    font-weight: 700;
-    margin-bottom: 4px;
+    font-size: 2.3em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 12px;
+}
+
+.number {
+    font-weight: 600;
+    font-size: 0.9em;
+    color: @cl_focus;
+    transition: color 300ms;
 }
 
 .heading {
     font-size: 1.15em;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 /* A share of the font's own line, which already has some space. */
 .content label {
-    line-height: 1.12;
+    line-height: 1.2;
 }
 
 .content .code,
 .content button label {
-    line-height: 1.04;
+    line-height: 1.1;
 }
 
 .section {
@@ -66,16 +146,16 @@ window.codelearner headerbar .title {
 }
 
 .small {
-    font-size: 0.85em;
+    font-size: 0.88em;
     color: @cl_dim;
 }
 
 .question {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .code {
-    font-size: 0.95em;
+    font-size: 0.97em;
 }
 
 .warning {
@@ -84,22 +164,22 @@ window.codelearner headerbar .title {
 
 .error {
     color: @cl_bad;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 /* --------------------------------------------------------------- buttons */
 
 window.codelearner button {
-    border-radius: 6px;
-    padding: 6px 14px;
-    min-height: 24px;
+    border-radius: 2px;
+    padding: 5px 14px;
+    min-height: 22px;
     background: @cl_block;
     border: 1px solid @cl_line;
     box-shadow: none;
     text-shadow: none;
     color: @cl_text;
-    font-weight: 500;
-    transition: background 120ms ease-out, border-color 120ms ease-out, opacity 120ms ease-out;
+    font-weight: 400;
+    transition: background 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out, opacity 140ms ease-out, transform 90ms ease-out;
 }
 
 window.codelearner button:hover {
@@ -108,10 +188,11 @@ window.codelearner button:hover {
 
 window.codelearner button:active {
     background: mix(@cl_block, @cl_text, 0.16);
+    transform: scale(0.97);
 }
 
 window.codelearner button:disabled {
-    opacity: 0.45;
+    opacity: 0.4;
 }
 
 window.codelearner button:focus-visible,
@@ -125,31 +206,41 @@ window.codelearner button.main {
     background: @cl_accent;
     color: @cl_on_accent;
     border-color: @cl_accent;
+    font-weight: 600;
 }
 
 window.codelearner button.main:hover {
-    background: mix(@cl_accent, @cl_on_accent, 0.12);
+    background: mix(@cl_accent, @cl_text, 0.25);
 }
 
-window.codelearner button.main:active {
-    background: mix(@cl_accent, @cl_on_accent, 0.24);
+window.codelearner button.step {
+    color: @cl_focus;
+    border-color: alpha(@cl_focus, 0.45);
+    background: alpha(@cl_focus, 0.10);
+    font-weight: 600;
+}
+
+window.codelearner button.step:hover {
+    background: alpha(@cl_focus, 0.20);
 }
 
 window.codelearner button.flat,
 window.codelearner headerbar button {
     background: none;
     border-color: transparent;
+    color: @cl_dim;
+}
+
+/* Its text lines up with the page, not its edge. */
+window.codelearner button.updates {
+    margin-left: -15px;
 }
 
 window.codelearner button.flat:hover,
 window.codelearner headerbar button:hover,
 window.codelearner headerbar button:checked {
     background: alpha(@cl_text, 0.08);
-}
-
-window.codelearner button.flat:active,
-window.codelearner headerbar button:active {
-    background: alpha(@cl_text, 0.16);
+    color: @cl_text;
 }
 
 window.codelearner headerbar button {
@@ -160,21 +251,20 @@ window.codelearner headerbar windowcontrols button {
     padding: 4px;
 }
 
-/* --------------------------------------------------------------- sidebar */
+/* --------------------------------------------------------------- lessons */
 
 .side {
-    background: @cl_side;
-    border-right: 1px solid @cl_line;
+    margin: 0 10px 10px 0;
 }
 
 .side .summary {
-    padding: 12px;
-    border-bottom: 1px solid @cl_line;
+    padding: 4px 4px 12px 4px;
 }
 
-.side .summary button {
+window.codelearner .side .summary button {
     padding: 4px 8px;
-    font-weight: 700;
+    font-weight: 600;
+    color: @cl_text;
 }
 
 .side .summary progressbar,
@@ -182,35 +272,56 @@ window.codelearner headerbar windowcontrols button {
     margin: 0 8px;
 }
 
+window.codelearner entry {
+    margin: 12px 4px 0 4px;
+    min-height: 30px;
+    border-radius: 2px;
+    border: 1px solid @cl_line;
+    background: alpha(@cl_text, 0.04);
+    color: @cl_text;
+    box-shadow: none;
+    outline: none;
+}
+
+window.codelearner entry:focus-within {
+    border-color: @cl_focus;
+}
+
 .side list {
     background: none;
-    padding: 8px;
+    padding: 0 4px;
 }
 
 .side row {
-    border-radius: 6px;
-    padding: 8px;
-    margin-bottom: 2px;
-    color: @cl_text;
-    transition: background 120ms ease-out;
+    border-radius: 2px;
+    padding: 7px 8px;
+    color: @cl_dim;
+    transition: background 140ms ease-out, color 140ms ease-out;
 }
 
 .side row:hover {
-    background: alpha(@cl_text, 0.06);
+    background: alpha(@cl_text, 0.05);
+    color: @cl_text;
 }
 
 .side row:selected {
-    background: alpha(@cl_accent, 0.24);
+    background: alpha(@cl_text, 0.09);
     color: @cl_text;
 }
 
 .side row:selected .small {
-    color: @cl_text;
+    color: @cl_focus;
+}
+
+.side .group {
+    padding: 16px 8px 4px 8px;
+    font-size: 0.88em;
+    font-weight: 600;
+    color: @cl_dim;
 }
 
 .side .actions {
-    padding: 8px;
-    border-top: 1px solid @cl_line;
+    padding: 8px 4px 0 4px;
 }
 
 image.done {
@@ -219,10 +330,10 @@ image.done {
 
 progressbar trough,
 progressbar progress {
-    min-height: 4px;
+    min-height: 2px;
     margin: 0;
     border: none;
-    border-radius: 2px;
+    border-radius: 0;
 }
 
 progressbar trough {
@@ -245,8 +356,8 @@ progressbar.empty progress {
 
 .card {
     border: 1px solid @cl_line;
-    border-radius: 8px;
-    background: @cl_block;
+    border-radius: 2px;
+    background: @cl_page;
 }
 
 .card.resume {
@@ -258,12 +369,12 @@ flowbox {
 }
 
 flowboxchild {
-    border-radius: 8px;
+    border-radius: 2px;
     border: 1px solid @cl_line;
     background: @cl_page;
     color: @cl_text;
     padding: 0;
-    transition: background 120ms ease-out, border-color 120ms ease-out;
+    transition: background 140ms ease-out, border-color 140ms ease-out;
 }
 
 flowboxchild:hover {
@@ -275,18 +386,48 @@ flowboxchild:hover {
     padding: 14px;
 }
 
+.tile .tag {
+    font-size: 0.95em;
+    font-weight: 600;
+}
+
 .tile .name {
     font-weight: 600;
 }
 
+.tile .about {
+    color: @cl_dim;
+}
+
+.tile.entry {
+    padding: 20px;
+}
+
+.tile.entry .tag {
+    font-size: 1.5em;
+    margin-bottom: 20px;
+}
+
+.names flowboxchild {
+    padding: 8px 12px;
+    font-size: 0.92em;
+}
+
+.synopsis {
+    padding: 14px 16px;
+}
+
+.described .name {
+    font-weight: 600;
+}
+
 .map flowboxchild {
-    border-radius: 6px;
     padding: 8px 4px;
     font-size: 0.9em;
 }
 
 .map flowboxchild.done {
-    background: alpha(@cl_good, 0.14);
+    background: alpha(@cl_good, 0.12);
     border-color: transparent;
     color: @cl_good;
 }
@@ -297,7 +438,7 @@ flowboxchild:hover {
 
 .map flowboxchild.next {
     border-color: @cl_focus;
-    font-weight: 700;
+    font-weight: 600;
 }
 
 /* --------------------------------------------- programs and their output */
@@ -310,40 +451,60 @@ flowboxchild:hover {
     padding: 14px 16px;
 }
 
-.result,
 .bar {
     border-top: 1px solid @cl_line;
-    padding: 12px 16px;
-}
-
-.bar {
-    padding: 8px;
-}
-
-.bar button.flat {
-    padding: 6px 8px;
+    padding: 7px 10px;
 }
 
 .bar.head {
+    border-bottom: none;
+    padding: 6px 10px 6px 20px;
+}
+
+.bar .name {
+    font-weight: 600;
+    margin-right: 8px;
+}
+
+.bar.tabs {
+    background: @cl_side;
     border-top: none;
     border-bottom: 1px solid @cl_line;
-    padding: 8px 16px;
+    padding: 0 10px 0 0;
+    min-height: 38px;
+}
+
+.tab {
+    padding: 9px 24px;
+    margin-bottom: -1px;
+    background: @cl_page;
+    border-top: 2px solid @cl_focus;
+    border-right: 1px solid @cl_line;
+    transition: border-color 300ms;
+}
+
+.under {
+    border-top: 1px solid @cl_line;
+}
+
+.output-side {
+    padding: 14px 20px;
 }
 
 .output {
     border: 1px solid @cl_line;
-    border-radius: 8px;
+    border-radius: 2px;
 }
 
 .output label {
     padding: 12px 16px;
 }
 
-.result .output {
+.under .output {
     border: none;
 }
 
-.result .output label {
+.under .output label {
     padding: 0;
 }
 
@@ -359,25 +520,18 @@ window.codelearner button.copy:focus-visible {
     opacity: 1;
 }
 
-.editor {
-    background: none;
-}
-
-.card.writing:focus-within {
-    border-color: @cl_focus;
-}
-
+.editor,
 .editor textview,
 .editor textview text,
 .editor textview gutter,
 .editor textview border {
-    background: @cl_block;
+    background: none;
     color: @cl_text;
     caret-color: @cl_focus;
 }
 
 .editor textview text selection {
-    background: alpha(@cl_accent, 0.45);
+    background: alpha(@cl_accent, 0.35);
     color: @cl_text;
 }
 
@@ -385,30 +539,23 @@ window.codelearner button.copy:focus-visible {
 
 .callout,
 .verdict {
-    border-radius: 8px;
+    border-radius: 2px;
     padding: 12px 16px;
     background: alpha(@cl_text, 0.05);
 }
 
-.callout {
-    background: alpha(@cl_accent, 0.12);
-}
-
 .callout .name {
-    font-weight: 700;
-    font-size: 0.9em;
-}
-
-.verdict label {
     font-weight: 600;
+    font-size: 0.9em;
+    color: @cl_focus;
 }
 
 .verdict.good {
-    background: alpha(@cl_good, 0.14);
+    background: alpha(@cl_good, 0.11);
 }
 
 .verdict.bad {
-    background: alpha(@cl_bad, 0.14);
+    background: alpha(@cl_bad, 0.11);
 }
 
 .verdict.good image {
@@ -419,39 +566,65 @@ window.codelearner button.copy:focus-visible {
     color: @cl_bad;
 }
 
+/* Answers are rows with a line between them, and the key that picks each. */
 window.codelearner button.choice {
     background: none;
-    font-weight: 400;
-    padding: 10px 16px;
+    border: none;
+    border-top: 1px solid @cl_line;
+    border-radius: 0;
+    padding: 11px 12px;
+    opacity: 1;
+}
+
+window.codelearner button.choice:last-child {
+    border-bottom: 1px solid @cl_line;
+}
+
+window.codelearner button.choice:hover {
+    background: alpha(@cl_text, 0.05);
+}
+
+window.codelearner button.choice:active {
+    transform: none;
+}
+
+.digit {
+    min-width: 22px;
+    min-height: 22px;
+    border-radius: 2px;
+    background: alpha(@cl_text, 0.09);
+    color: @cl_dim;
+    font-size: 0.85em;
+    font-weight: 600;
+    transition: background 160ms, color 160ms;
 }
 
 window.codelearner button.choice image {
     -gtk-icon-filter: none;     /* no paler when the answer is in */
 }
 
-window.codelearner button.choice:hover {
-    background: @cl_block;
-    border-color: @cl_dim;
+window.codelearner button.choice.right {
+    background: alpha(@cl_good, 0.11);
+    font-weight: 600;
 }
 
-window.codelearner button.choice.right {
-    background: alpha(@cl_good, 0.14);
-    border-color: @cl_good;
-    font-weight: 700;
-    opacity: 1;
+window.codelearner button.choice.right .digit {
+    background: @cl_good;
+    color: @cl_page;
 }
 
 window.codelearner button.choice.right image {
     color: @cl_good;
 }
 
-window.codelearner button.choice.wrong {
-    border-color: @cl_bad;
-    opacity: 0.8;
+window.codelearner button.choice.wrong .digit {
+    background: @cl_bad;
+    color: @cl_page;
 }
 
-window.codelearner button.choice.wrong label {
+window.codelearner button.choice.wrong label:not(.digit) {
     text-decoration: line-through;
+    color: @cl_dim;
 }
 
 window.codelearner button.choice.wrong image {
@@ -462,23 +635,24 @@ window.codelearner button.choice.wrong image {
 
 .footer {
     border-top: 1px solid @cl_line;
-    padding: 10px 32px;
+    padding: 8px 12px;
 }
 
 levelbar trough {
     background: none;
     border: none;
     padding: 0;
-    min-height: 4px;
+    min-height: 3px;
 }
 
 levelbar block {
-    min-width: 20px;
-    min-height: 4px;
+    min-width: 24px;
+    min-height: 3px;
     margin: 0 2px;
     border: none;
-    border-radius: 2px;
+    border-radius: 1px;
     background: @cl_line;
+    transition: background 300ms;
 }
 
 levelbar block.filled {
@@ -487,52 +661,47 @@ levelbar block.filled {
 
 /* ------------------------------------------------------------ the memory */
 
-.memory {
-    padding: 16px;
-}
-
-.diagram {
-    background: @cl_page;
-    border: 1px solid @cl_line;
-    border-radius: 8px;
-    margin-left: 8px;
-}
-
-paned > separator {
-    background: none;
+scale {
+    padding: 0 8px;
 }
 
 scale trough {
     background: @cl_line;
     border: none;
-    min-height: 4px;
+    min-height: 2px;
 }
 
 scale highlight {
     background: @cl_focus;
     margin: 0;
     border: none;
+    min-height: 2px;
 }
 
 scale slider {
     background: @cl_focus;
     border: none;
     box-shadow: none;
+    border-radius: 2px;
+    min-width: 8px;
+    min-height: 14px;
+    margin: -6px 0;
 }
 
 /* -------------------------------------------------------------- settings */
 
 window.codelearner popover.settings > contents {
     padding: 16px;
+    border-radius: 2px;
 }
 
 window.codelearner popover.settings button:not(.swatch) {
     background: @cl_block;
     border-color: @cl_line;
+    color: @cl_text;
 }
 
 window.codelearner button.swatch {
-    border-radius: 12px;
     min-width: 24px;
     padding: 0;
     color: #ffffff;
@@ -556,5 +725,5 @@ window.codelearner button.swatch.auto {
 
 window.codelearner button.swatch.auto:checked {
     border-color: @cl_focus;
-    font-weight: 700;
+    font-weight: 600;
 }

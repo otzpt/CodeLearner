@@ -135,7 +135,10 @@ class Window:
 
 
 def first_lesson(window):
-    """The start page has the keyboard on C, and C's page on its first lesson."""
+    """The main menu has the keyboard on Lessons, which has it on C, and C's
+    page on its first lesson."""
+    window.keys("Return")
+    window.wait_for('engine > {"courses"', times=2)
     window.keys("Return")
     window.wait_for('engine > {"id": <"c">')
     window.keys("Return")
@@ -180,10 +183,7 @@ def leave_during_a_trace():
     first_lesson(window)
     window.keys("Right", held="Alt_L")
     window.wait_for('engine > {"warnings"')
-    for y in range(380, 640, 14):       # See the memory: fonts change its place
-        if 'engine < ["trace"' not in window.log.read_text():
-            window.click(330, y)
-    window.wait_for('engine < ["trace"')
+    window.wait_for('engine < ["trace"')        # by itself, once the example has run
     window.keys("Up", "Up", held="Alt_L")       # all courses
     window.wait_for('"steps": ', seconds=40)
     time.sleep(1)
@@ -199,11 +199,16 @@ def every_page():
     for _ in range(6):      # four screens, the exercise, the summary
         window.keys("Right", held="Alt_L")
         time.sleep(0.3)
+        window.keys("F10", "F10", "1")      # the program's memory, and an answer
     window.wait_for('engine > {"course": <"c">, "number": <2>')
-    window.keys("Up", "Up", held="Alt_L")
-    window.wait_for('engine > {"courses"', times=2)
+    window.keys("Up", "Up", "Up", held="Alt_L")
+    window.wait_for('engine > {"courses"', times=4)
     window.keys("Return")       # goes on with lesson 2
     window.wait_for('engine > {"course": <"c">, "number": <2>', times=2)
+    window.keys("Up", "Up", "Up", held="Alt_L")
+    window.wait_for('engine > {"courses"', times=6)
+    window.keys("1", "2", "3", held="Alt_L")    # faster than the pages are shown
+    window.wait_for('engine < ["courses"]', times=9)
     complaints = re.findall(r".*(?:Gtk-WARNING|CRITICAL|Theme parser).*", window.log.read_text())
     good = check("every page with the keyboard, and GTK complains about nothing", not complaints, window)
     print("".join(f"      {line}\n" for line in complaints[:5]), end="")
@@ -211,8 +216,58 @@ def every_page():
     return good
 
 
+def libraries_and_remember():
+    """A page of a manual and one of Remember, found by a word in them."""
+    window = Window(delay=0)
+    first_exercise(window)
+    window.keys("Right", held="Alt_L")      # the summary: lesson 1 is done
+    window.wait_for('engine < ["done"')
+    window.keys("2", held="Alt_L")
+    window.wait_for('engine > {"courses"', times=3)
+    window.keys("Return")
+    window.wait_for('engine > {"id": <"lib-c">')
+    window.keys("f", held="Control_L")
+    window.keys(*"difftime")
+    window.wait_for('engine > {"id": <"lib-c">, "text": <"difftime">')
+    window.keys("Return")
+    window.wait_for('engine > {"course": <"lib-c">')
+    window.wait_for("difftime(100, 40) = 60 seconds")       # it really ran
+    window.keys("Right", held="Alt_L")
+    window.wait_for('engine > {"course": <"lib-c">', times=2)
+    window.keys("3", held="Alt_L")
+    window.wait_for('engine > {"courses"', times=4)
+    window.keys("Return")
+    window.wait_for('engine > {"id": <"mem-c">')
+    window.keys("f", held="Control_L")
+    window.keys(*"strtok")
+    window.wait_for('engine > {"id": <"mem-c">, "text": <"strtok">')
+    window.keys("Return")
+    window.wait_for('engine > {"course": <"mem-c">')
+    window.wait_for("one two")      # the mini shell, run
+    time.sleep(0.5)
+    complaints = re.findall(r".*(?:Gtk-WARNING|CRITICAL|Theme parser).*", window.log.read_text())
+    good = check("Libraries and Remember with the keyboard", not complaints, window)
+    window.close()
+    return good
+
+
+def arrows():
+    """The arrow keys go through the tiles, and from one group to the next."""
+    window = Window(delay=0)
+    for number, (keys, course) in enumerate([(["Right"], "cpp"), (["Down", "Down"], "python"), (["Down", "Down", "Left"], "micropython"),
+                                             (["Down", "Down", "Down", "Up"], "csharp")]):
+        window.keys("3", held="Alt_L")
+        window.wait_for('engine > {"courses"', times=number + 2)
+        window.keys(*keys)
+        window.keys("Return")
+        window.wait_for(f'engine > {{"id": <"mem-{course}">')
+    good = check("the arrow keys in a menu", True, window)
+    window.close()
+    return good
+
+
 if __name__ == "__main__":
     with concurrent.futures.ThreadPoolExecutor() as pool:
-        tests = [pool.submit(test) for test in (every_page, leave_and_return, leave_during_a_trace)]
+        tests = [pool.submit(test) for test in (every_page, libraries_and_remember, arrows, leave_and_return, leave_during_a_trace)]
         results = [test.result() for test in tests]
     sys.exit(0 if all(results) else 1)
