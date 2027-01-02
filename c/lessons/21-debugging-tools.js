@@ -171,18 +171,6 @@ int main(void)
       { concept: "gdb backtrace", conceptPt: "backtrace no gdb", q: "A program crashed inside gdb. Which command shows how it got there?", qPt: "Um programa rebentou dentro do gdb. Que comando mostra como chegou lá?", a: "bt: the functions that were running, the newest first.", aPt: "bt: as funções que estavam a correr, da mais recente para a mais antiga." },
       { concept: "valgrind", conceptPt: "valgrind", q: "Which tool finds a value that was never set: valgrind or -fsanitize=address?", qPt: "Que ferramenta encontra um valor nunca definido: valgrind ou -fsanitize=address?", a: "valgrind.", aPt: "valgrind." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int day = 3;
-    printf("%d\n", 12 / (day - 3));
-    return 0;
-}`,
-      flags: ["-g", "-fsanitize=undefined", "-fno-sanitize-recover=all"], needs: ["posix"],
-      error: true,
-    },
     trap: "A program that prints the right answer can still have a memory bug. Run the sanitizers anyway.",
     trapPt: "Um programa que mostra a resposta certa pode ter um erro de memória na mesma. Corre os sanitizers.",
   },

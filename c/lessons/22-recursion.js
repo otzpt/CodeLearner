@@ -160,23 +160,6 @@ int main(void)
       { concept: "base case", conceptPt: "caso base", q: "What happens to a recursive function that never reaches its base case?", qPt: "O que acontece a uma função recursiva que nunca chega ao caso base?", a: "The calls fill the stack and the program crashes.", aPt: "As chamadas enchem a stack e o programa rebenta." },
       { concept: "order of calls", conceptPt: "ordem das chamadas", q: "When does code written after the recursive call run?", qPt: "Quando corre o código escrito depois da chamada recursiva?", a: "After the inner call has finished, so on the way back.", aPt: "Depois de a chamada de dentro acabar, ou seja, no regresso." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int length(const char *text)
-{
-    if (*text == '\0') {
-        return 0;
-    }
-    return 1 + length(text + 1);
-}
-
-int main(void)
-{
-    printf("%d\n", length("hello"));
-    return 0;
-}`,
-    },
     trap: "A base case of n == 0 can be jumped over. n <= 0 cannot.",
     trapPt: "Um caso base n == 0 pode ser saltado. n <= 0 não.",
   },

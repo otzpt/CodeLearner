@@ -171,24 +171,6 @@ int main(void)
       { concept: "qsort", conceptPt: "qsort", q: "What must qsort's comparing function give back?", qPt: "O que tem de devolver a função de comparação do qsort?", a: "Negative if a goes first, positive if b goes first, 0 if equal.", aPt: "Negativo se a vem primeiro, positivo se b vem primeiro, 0 se são iguais." },
       { concept: "strtol", conceptPt: "strtol", q: "How do you know that strtol did not read the whole text?", qPt: "Como sabes que o strtol não leu o texto todo?", a: "*end is not '\\0': something was left over.", aPt: "*end não é '\\0': sobrou alguma coisa." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <stdlib.h>
-
-int by_value(const void *a, const void *b)
-{
-    int x = *(const int *)a, y = *(const int *)b;
-    return (x > y) - (x < y);
-}
-
-int main(void)
-{
-    int n[] = {9, 2, 5};
-    qsort(n, 3, sizeof n[0], by_value);
-    printf("%d %d %d\n", n[0], n[1], n[2]);
-    return 0;
-}`,
-    },
     trap: "return x - y in the comparing function breaks when the numbers are far apart.",
     trapPt: "return x - y na comparação falha quando os números estão muito afastados.",
   },

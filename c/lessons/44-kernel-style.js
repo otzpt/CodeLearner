@@ -257,28 +257,6 @@ int main(void)
       { concept: "kernel error codes", conceptPt: "códigos de erro do kernel", q: "How does a kernel function say that there was no memory?", qPt: "Como diz uma função do kernel que não havia memória?", a: "return -ENOMEM;", aPt: "return -ENOMEM;" },
       { concept: "goto cleanup", conceptPt: "limpeza com goto", q: "In what order do the cleanup labels come?", qPt: "Por que ordem vêm as etiquetas de limpeza?", a: "The reverse of the order in which things were taken.", aPt: "A inversa da ordem em que as coisas foram pedidas." },
     ],
-    example: {
-      code: String.raw`#include <errno.h>
-#include <stdio.h>
-
-static int half(int n, int *out)
-{
-	if (n % 2)
-		return -EINVAL;
-	*out = n / 2;
-	return 0;
-}
-
-int main(void)
-{
-	int out = 0;
-
-	printf("%d\n", half(10, &out));
-	printf("%d\n", out);
-	printf("%d\n", half(7, &out) == -EINVAL);
-	return 0;
-}`,
-    },
     trap: "A label too early or too late leaks something, or frees what was never taken.",
     trapPt: "Uma etiqueta no sítio errado deixa fugir algo, ou liberta o que nunca foi pedido.",
   },

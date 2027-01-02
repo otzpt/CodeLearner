@@ -1,0 +1,21 @@
+<ul id="list">
+  <li class="old">Delete me</li>
+</ul>
+
+<script>
+const list = document.querySelector("#list");
+
+function add(text) {
+  const item = document.createElement("li");  // exists, but not on the page
+  item.textContent = text;                    // safe: it is only text
+  list.appendChild(item);                     // now it is on the page
+}
+
+add("Milk");
+add("<b>Bread</b>");          // shown as it is; innerHTML would obey it
+document.querySelector(".old").remove();
+
+for (const item of document.querySelectorAll("li")) {
+  console.log(item.textContent);
+}
+</script>

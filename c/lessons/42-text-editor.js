@@ -265,19 +265,6 @@ int main(void)
       { concept: "safe saving", conceptPt: "guardar em segurança", q: "What is the safe way to save over a file?", qPt: "Qual é a forma segura de guardar por cima de um ficheiro?", a: "Write another file, check fclose, then rename it over the old one.", aPt: "Escrever outro ficheiro, verificar o fclose, e fazer rename por cima do antigo." },
       { concept: "control keys", conceptPt: "teclas de controlo", q: "What number does Ctrl+C arrive as, and why?", qPt: "Que número chega com Ctrl+C, e porquê?", a: "3: C is the third letter.", aPt: "3: C é a terceira letra." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    char line[20] = "ct";
-    memmove(line + 2, line + 1, strlen(line + 1) + 1);
-    line[1] = 'a';
-    printf("%s\n", line);
-    return 0;
-}`,
-    },
     trap: "Ctrl+S and Ctrl+Q never arrive unless you turn off IXON.",
     trapPt: "Ctrl+S e Ctrl+Q nunca chegam se não desligares IXON.",
   },

@@ -166,19 +166,6 @@ int main(void)
       { concept: "binary search", conceptPt: "pesquisa binária", q: "What must be true of an array before you use binary search on it?", qPt: "O que tem de ser verdade num array antes de usares pesquisa binária?", a: "It must be sorted.", aPt: "Tem de estar ordenado." },
       { concept: "big O", conceptPt: "O grande", q: "The values double. What happens to the work of an O(n * n) sort?", qPt: "Os valores duplicam. O que acontece ao trabalho de uma ordenação O(n * n)?", a: "It becomes four times as much.", aPt: "Passa a quatro vezes mais." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int steps = 0;
-    for (int left = 1000000; left > 0; left /= 2) {
-        steps++;
-    }
-    printf("%d steps for a million\n", steps);
-    return 0;
-}`,
-    },
     trap: "while (low < high) misses the last value. Use <=.",
     trapPt: "while (low < high) falha o último valor. Usa <=.",
   },

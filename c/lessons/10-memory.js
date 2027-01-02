@@ -51,20 +51,6 @@ module.exports = {
       { concept: "malloc", conceptPt: "malloc", q: "What does malloc give back when there is no memory?", qPt: "O que devolve o malloc quando não há memória?", a: "NULL. Always check.", aPt: "NULL. Verifica sempre." },
       { concept: "free", conceptPt: "free", q: "How many times do you call free for each malloc?", qPt: "Quantas vezes chamas free por cada malloc?", a: "Exactly once.", aPt: "Exatamente uma vez." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <stdlib.h>
-
-int main(void)
-{
-    int *n = malloc(3 * sizeof(int));
-    if (n == NULL) return 1;
-    n[2] = 30;
-    printf("%d\n", n[2]);
-    free(n);
-    return 0;
-}`,
-    },
     trap: "malloc(3) is 3 bytes, not 3 ints. Multiply by sizeof(int).",
     trapPt: "malloc(3) são 3 bytes, não 3 ints. Multiplica por sizeof(int).",
   },

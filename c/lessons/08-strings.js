@@ -55,18 +55,6 @@ module.exports = {
       { concept: "'\\0'", conceptPt: "'\\0'", q: "How does C know where a string ends?", qPt: "Como sabe o C onde acaba um texto?", a: "A '\\0' comes after the last character.", aPt: "Há um '\\0' depois do último caráter." },
       { concept: "strcmp", conceptPt: "strcmp", q: "How do you check that two strings are equal?", qPt: "Como verificas se dois textos são iguais?", a: "strcmp(a, b) == 0", aPt: "strcmp(a, b) == 0" },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    char word[] = "cat";
-    printf("%d letters\n", (int)strlen(word));
-    printf("%d\n", strcmp(word, "cat") == 0);
-    return 0;
-}`,
-    },
     trap: "== on two strings compares addresses, not letters.",
     trapPt: "== em dois textos compara endereços, não letras.",
   },

@@ -1,0 +1,23 @@
+<input id="age" type="number">
+<button id="go">Go</button>
+<p id="msg"></p>
+
+<script>
+const age = document.querySelector("#age");
+const msg = document.querySelector("#msg");
+
+age.addEventListener("input", () => {       // at every change
+  console.log("typing:", age.value);
+});
+
+document.querySelector("#go").addEventListener("click", () => {
+  const n = Number(age.value);              // .value is always text
+  const good = age.value !== "" && n >= 0;  // Number("") is 0
+  msg.textContent = good ? `Next year: ${n + 1}` : "Please type your age.";
+  console.log(msg.textContent);
+});
+
+sim.click("#go");               // PC only: plays the visitor
+sim.type("#age", "17");
+sim.click("#go");
+</script>

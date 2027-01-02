@@ -157,23 +157,6 @@ int main(void)
       { concept: "fread", conceptPt: "fread", q: "What does fread return?", qPt: "O que devolve o fread?", a: "How many values it really read, which can be fewer than asked.", aPt: "Quantos valores leu mesmo, que podem ser menos do que pediste." },
       { concept: "fseek", conceptPt: "fseek", q: "How do you find the size of an open file?", qPt: "Como descobres o tamanho de um ficheiro aberto?", a: "fseek(f, 0, SEEK_END), then ftell(f).", aPt: "fseek(f, 0, SEEK_END) e depois ftell(f)." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int n = 7, back = 0;
-    FILE *f = fopen("n.bin", "wb+");
-    if (f == NULL) return 1;
-    fwrite(&n, sizeof n, 1, f);
-    fseek(f, 0, SEEK_SET);
-    if (fread(&back, sizeof back, 1, f) == 1) {
-        printf("%d\n", back);
-    }
-    fclose(f);
-    return 0;
-}`,
-    },
     trap: "while (!feof(f)) runs once too often. Loop on what fread gives back.",
     trapPt: "while (!feof(f)) dá uma volta a mais. Repete com o que o fread devolve.",
   },

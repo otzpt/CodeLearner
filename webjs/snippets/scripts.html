@@ -1,0 +1,15 @@
+<h1 id="title">Hello</h1>
+<p class="intro">First</p>
+
+<script>
+// At the end of the page, so the elements above already exist.
+const title = document.querySelector("#title");    // the same as in CSS
+console.log(title.textContent);
+console.log(document.querySelector(".intro").textContent);
+
+const missing = document.querySelector("#nothing");
+console.log(missing);            // null: using it would stop the script
+if (missing) {
+  console.log(missing.textContent);
+}
+</script>

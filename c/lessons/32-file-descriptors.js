@@ -194,20 +194,6 @@ int main(void)
       { concept: "file descriptors", conceptPt: "descritores de ficheiro", q: "What are descriptors 0, 1 and 2?", qPt: "O que são os descritores 0, 1 e 2?", a: "Standard input, standard output and standard error.", aPt: "Entrada, saída e erros." },
       { concept: "read", conceptPt: "read", q: "What do -1, 0 and 5 mean when read gives them back?", qPt: "O que querem dizer -1, 0 e 5 quando o read os devolve?", a: "An error (see errno), the end, and 5 bytes read.", aPt: "Um erro (vê errno), o fim, e 5 bytes lidos." },
     ],
-    example: {
-      code: String.raw`#include <fcntl.h>
-#include <stdio.h>
-
-int main(void)
-{
-    if (open("nothing-here", O_RDONLY) < 0) {
-        fflush(stdout);
-        perror("nothing-here");
-        printf("it failed\n");
-    }
-    return 0;
-}`,
-    },
     trap: "read does not add a '\\0' and may give less than you asked for.",
     trapPt: "O read não põe '\\0' e pode dar menos do que pediste.",
   },

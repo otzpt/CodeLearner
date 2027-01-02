@@ -51,19 +51,6 @@ module.exports = {
       { concept: "array positions", conceptPt: "posições de um array", q: "What are the positions of int a[3]?", qPt: "Quais são as posições de int a[3]?", a: "0, 1 and 2.", aPt: "0, 1 e 2." },
       { concept: "counting values", conceptPt: "contar os valores", q: "How do you count the values in an array where it was made?", qPt: "Como contas os valores de um array no sítio onde foi criado?", a: "sizeof a / sizeof a[0]", aPt: "sizeof a / sizeof a[0]" },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    int a[] = {4, 8, 15};
-    int count = sizeof a / sizeof a[0];
-    for (int i = 0; i < count; i++) {
-        printf("%d\n", a[i]);
-    }
-    return 0;
-}`,
-    },
     trap: "a[3] of an array with 3 values is past the end, and C says nothing.",
     trapPt: "a[3] num array de 3 valores é fora do fim, e o C não diz nada.",
   },

@@ -155,18 +155,6 @@ int main(void)
       { concept: "memcpy", conceptPt: "memcpy", q: "In what unit is the size you give to memcpy?", qPt: "Em que unidade é o tamanho que dás ao memcpy?", a: "Bytes, so 3 ints are 3 * sizeof(int).", aPt: "Bytes, por isso 3 ints são 3 * sizeof(int)." },
       { concept: "memmove", conceptPt: "memmove", q: "When must you use memmove instead of memcpy?", qPt: "Quando tens de usar memmove em vez de memcpy?", a: "When the two places overlap, such as inside one array.", aPt: "Quando os dois sítios se sobrepõem, por exemplo dentro do mesmo array." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    int row[4] = {1, 2, 3, 4};
-    memmove(&row[0], &row[1], 3 * sizeof(int));
-    printf("%d %d %d\n", row[0], row[1], row[2]);
-    return 0;
-}`,
-    },
     trap: "memset(numbers, 1, ...) does not store 1 in each int: it fills every byte.",
     trapPt: "memset(numbers, 1, ...) não guarda 1 em cada int: enche cada byte.",
   },

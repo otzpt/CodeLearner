@@ -188,21 +188,6 @@ int main(void)
       { concept: "fork", conceptPt: "fork", q: "What does fork give back in the child, and in the parent?", qPt: "O que devolve o fork no filho, e no pai?", a: "0 in the child, the child's pid in the parent, -1 on failure.", aPt: "0 no filho, o pid do filho no pai, -1 se falhar." },
       { concept: "execvp", conceptPt: "execvp", q: "Which lines after execvp run?", qPt: "Que linhas depois do execvp correm?", a: "Only when it failed: a successful one never comes back.", aPt: "Só quando falhou: se resultar, nunca volta." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <sys/wait.h>
-#include <unistd.h>
-
-int main(void)
-{
-    int status;
-    pid_t pid = fork();
-    if (pid == 0) _exit(7);
-    waitpid(pid, &status, 0);
-    printf("%d\n", WEXITSTATUS(status));
-    return 0;
-}`,
-    },
     trap: "Text still waiting in printf is written by both processes. fflush before fork.",
     trapPt: "O texto que ainda espera no printf é escrito pelos dois processos. fflush antes do fork.",
   },

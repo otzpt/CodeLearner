@@ -159,21 +159,6 @@ int main(void)
       { concept: "draw loop", conceptPt: "ciclo de desenho", q: "What are the three steps of a program that fills the screen?", qPt: "Quais são os três passos de um programa de ecrã inteiro?", a: "Draw the state, wait for a key, change the state.", aPt: "Desenhar o estado, esperar uma tecla, mudar o estado." },
       { concept: "flicker", conceptPt: "ecrã a piscar", q: "How do you redraw without flicker?", qPt: "Como redesenhas sem o ecrã piscar?", a: "Go to the top left with \\x1b[H and draw over, without clearing.", aPt: "Vai ao canto com \\x1b[H e desenha por cima, sem limpar." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    printf("\x1b[2J");
-    for (int x = 0; x < 3; x++) {
-        printf("\x1b[H");
-        for (int i = 0; i < 5; i++) putchar(i == x ? '@' : '.');
-        putchar('\n');
-    }
-    return 0;
-}`,
-      tty: {},
-    },
     trap: "If the program ends with the cursor hidden, it stays hidden in the shell.",
     trapPt: "Se o programa acabar com o cursor escondido, ele fica escondido na shell.",
   },

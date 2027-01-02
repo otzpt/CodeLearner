@@ -219,25 +219,6 @@ int main(void)
       { concept: "race condition", conceptPt: "condição de corrida", q: "Why can total++ in two threads lose a count?", qPt: "Porque pode total++ em duas threads perder uma contagem?", a: "It is read, add, write: both can read the same old value.", aPt: "É ler, somar, escrever: as duas podem ler o mesmo valor antigo." },
       { concept: "mutex", conceptPt: "mutex", q: "What does pthread_mutex_lock do when another thread has the lock?", qPt: "O que faz pthread_mutex_lock quando outra thread tem o lock?", a: "It waits until that thread unlocks it.", aPt: "Espera até essa thread o soltar." },
     ],
-    example: {
-      code: String.raw`#include <pthread.h>
-#include <stdio.h>
-
-static void *hello(void *data)
-{
-    printf("hello from a thread, %s\n", (char *)data);
-    return NULL;
-}
-
-int main(void)
-{
-    pthread_t t;
-    if (pthread_create(&t, NULL, hello, "ana") != 0) return 1;
-    pthread_join(t, NULL);
-    return 0;
-}`,
-      flags: ["-pthread"],
-    },
     trap: "A race can give the right answer many times. That does not mean it is right.",
     trapPt: "Uma corrida pode dar a resposta certa muitas vezes. Isso não quer dizer que esteja certa.",
   },

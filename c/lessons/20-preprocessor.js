@@ -124,17 +124,6 @@ int main(void)
       { concept: "macros", conceptPt: "macros", q: "Why does #define DOUBLE(x) x + x need brackets?", qPt: "Porque é que #define DOUBLE(x) x + x precisa de parênteses?", a: "It only swaps text: 10 * DOUBLE(3) becomes 10 * 3 + 3.", aPt: "Só troca texto: 10 * DOUBLE(3) passa a 10 * 3 + 3." },
       { concept: "#ifdef", conceptPt: "#ifdef", q: "What does -DDEBUG do when you build?", qPt: "O que faz -DDEBUG quando compilas?", a: "It defines DEBUG, so code inside #ifdef DEBUG is kept.", aPt: "Define DEBUG, por isso o código dentro de #ifdef DEBUG fica." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-#define SQUARE(x) ((x) * (x))
-
-int main(void)
-{
-    printf("%d\n", SQUARE(2 + 1));
-    return 0;
-}`,
-    },
     trap: "A macro swaps text. SQUARE(i++) would change i twice.",
     trapPt: "Uma macro troca texto. SQUARE(i++) mudaria o i duas vezes.",
   },

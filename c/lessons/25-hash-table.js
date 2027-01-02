@@ -224,20 +224,6 @@ int main(void)
       { concept: "collisions", conceptPt: "colisões", q: "What is a collision in a hash table?", qPt: "O que é uma colisão numa tabela de hash?", a: "Two different keys that land in the same place.", aPt: "Duas chaves diferentes que calham no mesmo lugar." },
       { concept: "hash lookup", conceptPt: "procurar com hash", q: "After finding the right place, why do you still need strcmp?", qPt: "Depois de encontrar o lugar certo, porque ainda precisas do strcmp?", a: "Other names can be in the same place.", aPt: "Pode haver outros nomes no mesmo lugar." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    const char *text = "ana";
-    unsigned int h = 5381;
-    for (int i = 0; text[i] != '\0'; i++) {
-        h = h * 33 + (unsigned char)text[i];
-    }
-    printf("place %u of 64\n", h % 64);
-    return 0;
-}`,
-    },
     trap: "Two names can have the same hash. Always compare the names too.",
     trapPt: "Dois nomes podem ter o mesmo hash. Compara sempre os nomes.",
   },

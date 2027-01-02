@@ -209,27 +209,6 @@ int main(void)
       { concept: "tree order", conceptPt: "ordem numa árvore", q: "In what order do you visit a search tree to get sorted values?", qPt: "Por que ordem visitas uma árvore de pesquisa para teres os valores ordenados?", a: "Left side, the node, right side.", aPt: "Lado esquerdo, o nó, lado direito." },
       { concept: "unbalanced tree", conceptPt: "árvore desequilibrada", q: "What goes wrong when you insert 1, 2, 3, 4, 5 in that order?", qPt: "O que corre mal quando inseres 1, 2, 3, 4, 5 por esta ordem?", a: "Each goes to the right of the last: the tree is a list.", aPt: "Cada um vai para a direita do anterior: a árvore é uma lista." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-typedef struct Node { int value; struct Node *left, *right; } Node;
-
-void print(const Node *t)
-{
-    if (t == NULL) return;
-    print(t->left);
-    printf("%d\n", t->value);
-    print(t->right);
-}
-
-int main(void)
-{
-    Node small = {1, NULL, NULL}, big = {9, NULL, NULL};
-    Node top = {5, &small, &big};
-    print(&top);
-    return 0;
-}`,
-    },
     trap: "Free the two sides before the node, or you lose the way to them.",
     trapPt: "Liberta os dois lados antes do nó, ou perdes o caminho até eles.",
   },

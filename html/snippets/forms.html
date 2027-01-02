@@ -1,0 +1,18 @@
+<form action="/signup" method="post">  <!-- where it goes, and how -->
+  <label for="name">Name</label>       <!-- for = the id of the field -->
+  <input id="name" name="name" type="text" required>
+
+  <label for="mail">Email</label>      <!-- name = what the value is called -->
+  <input id="mail" name="mail" type="email" placeholder="ana@example.com">
+
+  <label for="city">City</label>
+  <select id="city" name="city">
+    <option value="porto">Porto</option>
+    <option value="faro">Faro</option>
+  </select>
+
+  <label for="about">About you</label>
+  <textarea id="about" name="about"></textarea>
+
+  <button type="submit">Send</button>
+</form>

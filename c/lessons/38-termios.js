@@ -208,26 +208,6 @@ int main(void)
       { concept: "termios flags", conceptPt: "flags do termios", q: "What do ICANON and ECHO do in a terminal?", qPt: "O que fazem ICANON e ECHO num terminal?", a: "ICANON waits for Enter; ECHO shows what is typed.", aPt: "ICANON espera pelo Enter; ECHO mostra o que se escreve." },
       { concept: "restoring the terminal", conceptPt: "repor o terminal", q: "When does a function given to atexit not run?", qPt: "Quando é que uma função dada ao atexit não corre?", a: "When a signal ends the program, such as Ctrl+C or a crash.", aPt: "Quando um sinal acaba o programa, como Ctrl+C ou um crash." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <termios.h>
-#include <unistd.h>
-
-int main(void)
-{
-    struct termios saved, now;
-    if (tcgetattr(0, &saved) != 0) return 1;
-    now = saved;
-    now.c_lflag &= ~(tcflag_t)(ICANON | ECHO);
-    tcsetattr(0, TCSANOW, &now);
-    printf("one key\n");
-    char key;
-    if (read(0, &key, 1) == 1) printf("%d\n", key);
-    tcsetattr(0, TCSANOW, &saved);
-    return 0;
-}`,
-      tty: { keys: ["A"] },
-    },
     trap: "Without putting the settings back, the shell stays without echo. Type reset.",
     trapPt: "Se não repuseres as definições, a shell fica sem mostrar o que escreves. Escreve reset.",
   },

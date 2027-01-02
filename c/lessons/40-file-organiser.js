@@ -200,21 +200,6 @@ int main(void)
       { concept: "rename", conceptPt: "rename", q: "What does rename do when the new name already exists?", qPt: "O que faz o rename quando o novo nome já existe?", a: "It replaces that file. Check with access(path, F_OK) first.", aPt: "Substitui esse ficheiro. Vê primeiro com access(caminho, F_OK)." },
       { concept: "dry run", conceptPt: "ensaio", q: "What is a dry run?", qPt: "O que é um ensaio (dry run)?", a: "The program prints what it would do, and changes nothing.", aPt: "O programa mostra o que faria, e não muda nada." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-#include <string.h>
-
-int main(void)
-{
-    const char *names[] = {"a.tar.gz", "README", ".hidden"};
-    for (int i = 0; i < 3; i++) {
-        const char *dot = strrchr(names[i], '.');
-        int has = dot != NULL && dot != names[i];
-        printf("%s: %s\n", names[i], has ? dot + 1 : "none");
-    }
-    return 0;
-}`,
-    },
     trap: "rename destroys the file that was there. Look before you move.",
     trapPt: "O rename destrói o ficheiro que lá estava. Vê antes de mover.",
   },

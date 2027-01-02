@@ -136,19 +136,6 @@ int main(void)
       { concept: "calling convention", conceptPt: "convenção de chamada", q: "On Linux x86-64, where are the first two values of a call, and the result?", qPt: "No Linux x86-64, onde estão os dois primeiros valores de uma chamada, e o resultado?", a: "rdi and rsi; the result is in rax.", aPt: "rdi e rsi; o resultado está em rax." },
       { concept: "loops in assembly", conceptPt: "ciclos em assembly", q: "How do you recognise a loop in assembly?", qPt: "Como reconheces um ciclo em assembly?", a: "A jump back to a smaller address.", aPt: "Um salto para trás, para um endereço menor." },
     ],
-    example: {
-      code: String.raw`int triple(int n)
-{
-    return n * 3;
-}
-
-int main(void)
-{
-    return triple(0);
-}`,
-      flags: ["-O1", "-fno-inline", "-fcf-protection=none"],
-      command: ["objdump", "-d", "-j", ".text", "-M", "intel", "--no-show-raw-insn", "--disassemble=triple", "program"],
-    },
     trap: "if (n + 1 < n) can be removed by the compiler: overflow is undefined.",
     trapPt: "if (n + 1 < n) pode ser tirado pelo compilador: o overflow é indefinido.",
   },

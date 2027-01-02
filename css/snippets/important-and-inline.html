@@ -1,0 +1,11 @@
+<style>
+#title {
+  color: navy;
+}
+p {
+  color: green !important;    /* beats everything: hard to undo later */
+}
+</style>
+<h1 id="title" style="color: teal">Title</h1>  <!-- style beats the rules -->
+<p style="color: red">Text</p>                 <!-- but not !important -->
+<!-- Better than both: a selector that is a little more specific. -->

@@ -1,0 +1,27 @@
+<button id="more">+1</button>
+<p id="count">0</p>
+<ul id="list">
+  <li id="a">Apples</li>
+  <li id="b">Bread</li>
+</ul>
+
+<script>
+let count = 0;
+const shown = document.querySelector("#count");
+
+// The function runs at each click, not now.
+document.querySelector("#more").addEventListener("click", () => {
+  count++;
+  shown.textContent = count;
+  console.log("count", shown.textContent);
+});
+
+// One listener for the whole list: a click goes up from the li to the ul.
+document.querySelector("#list").addEventListener("click", (event) => {
+  console.log("clicked", event.target.textContent);   // the one clicked
+});
+
+sim.click("#more");         // PC only: plays the mouse
+sim.click("#more");
+sim.click("#b");
+</script>

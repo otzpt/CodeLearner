@@ -137,17 +137,6 @@ int main(void)
       { concept: "colours", conceptPt: "cores", q: "What do you print to go back to the normal colour?", qPt: "O que escreves para voltar à cor normal?", a: "\\x1b[0m", aPt: "\\x1b[0m" },
       { concept: "rewriting a line", conceptPt: "reescrever uma linha", q: "A countdown with \\r shows nothing until the end. Why?", qPt: "Uma contagem com \\r não mostra nada até ao fim. Porquê?", a: "printf keeps the text until a \\n. Call fflush(stdout).", aPt: "O printf guarda o texto até um \\n. Chama fflush(stdout)." },
     ],
-    example: {
-      code: String.raw`#include <stdio.h>
-
-int main(void)
-{
-    printf("loading...");
-    printf("\r\x1b[Kready\n");
-    return 0;
-}`,
-      tty: {},
-    },
     trap: "Without fflush(stdout), text that ends in \\r stays inside printf.",
     trapPt: "Sem fflush(stdout), o texto que acaba em \\r fica dentro do printf.",
   },
