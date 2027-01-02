@@ -131,6 +131,8 @@ static void put_byte(unsigned char c)
         line_feed();
     } else if (c == '\r') {
         col = 0;
+    } else if (c == '\t') {
+        col = clamp((col / 8 + 1) * 8, 0, COLS - 1);
     } else if (c == '\b') {
         col = clamp(col - 1, 0, COLS - 1);
     } else if ((c & 0xc0) == 0x80) {    /* the rest of a UTF-8 character */

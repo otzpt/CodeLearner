@@ -22,7 +22,7 @@ install options are under [Installing](#installing)):
   +======================================================+
   |                  CODELEARNER                         |
   +======================================================+
-  version 2.0.0
+  version 2.1.0
 
    -- LOW-LEVEL AND SYSTEMS --
    [1]  C
@@ -284,11 +284,13 @@ are shared, so you can go from one to the other.
 - In the C course, **See the memory** follows a program line by line, an
   example or your own exercise, and draws its variables, its pointers as arrows
   and its blocks from `malloc`.
-- `Alt+Left` and `Alt+Right` change the screen, `Ctrl+Enter` checks an
-  exercise, `F9` hides the list, and `Ctrl+Tab` leaves the editor.
-- Language, colours and text size are in the menu at the top right. The accent
-  colour and the fonts are in `~/.config/codelearner/gui.conf`, and a
-  `style.css` in that folder changes any part of the look.
+- The start page shows every course, and the lesson to go on with.
+- `Alt+Left` and `Alt+Right` change the screen, `Alt+Up` goes up one level,
+  `Ctrl+Enter` checks an exercise, `F9` hides the list, and `Ctrl+Tab` leaves
+  the editor. The menu at the top right lists them.
+- Language, colours, accent and text size are in the same menu. The fonts are in
+  `~/.config/codelearner/gui.conf`, and a `style.css` in that folder changes any
+  part of the look.
 
 From the source, `make -C gui` builds it.
 

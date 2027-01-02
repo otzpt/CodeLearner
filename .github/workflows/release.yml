@@ -74,7 +74,7 @@ jobs:
           # tools for arduino/avr's checks. raylib has no Ubuntu package; its
           # course is skipped the same way. gdb, and valgrind with the libc
           # symbols it needs to start, are for the C course's debugging lesson.
-          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg xvfb dbus-x11
+          sudo apt-get install -y -qq nasm libgtk-4-dev gcc-avr avr-libc simavr gdb valgrind libc6-dbg xvfb dbus-x11 libxtst6
 
       - name: Build the launcher and the Libraries reference
         shell: bash
@@ -165,6 +165,7 @@ jobs:
           grep -q "REMEMBER" <<<"$out" || { echo "::error::launcher did not reach Remember"; exit 1; }
           sh check-flags.sh
           sh ../gui/check-window.sh
+          python3 ../gui/check-saving.py
 
           # [u] Check for updates is reachable and returns to the menu. What it
           # prints depends on the network and on GitHub's rate limit for shared
@@ -432,8 +433,9 @@ jobs:
           generate_release_notes: true
           fail_on_unmatched_files: false
           body: |
-            CodeLearner: programming courses for the terminal, written for
-            someone who has never programmed. Every lesson runs its examples
+            CodeLearner: programming courses for the terminal, and on Linux in a
+            window, written for someone who has never programmed, in English and
+            European Portuguese. Every lesson runs its examples
             live, explains errors in plain words, and ends with a small
             program you write in a real file and the course checks.
 
@@ -445,6 +447,11 @@ jobs:
             CSS and Web JavaScript courses use a small built-in stand-in for a
             browser, since a terminal cannot draw a page; GTK and raylib
             build your programs and you run the windows yourself.
+
+            The window (Linux, GTK 4.6+) opens from the menu entry or with
+            `codelearner --gui`. In the C course it can draw the program's
+            memory as it runs, which needs `gdb`. `codelearner` alone still
+            opens the terminal menu.
 
             The Libraries entry is a reference manual, not a course, bundled
             on Linux only (its pages read /proc and /sys).

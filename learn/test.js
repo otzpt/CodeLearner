@@ -113,12 +113,17 @@ try {
   const screen = screens.findIndex((s) => s.some((b) => b.kind === "exercise"));
   const index = screens[screen].findIndex((b) => b.kind === "exercise");
   const where = ["javascript", "1", String(screen), String(index)];
+  assert.strictEqual(request("courses").recent, undefined);
   const { path: file, text } = request("open", ...where);
   request("seen", ...where, text);
   request("save", ...where, "console.log(1);\n", "");
   assert.strictEqual(request("check", ...where).passed, false);
   request("save", ...where, `${screens[screen][index].solution}\n`, "");
   assert.strictEqual(request("check", ...where).passed, true);
+  request("done", "javascript", "1");
+  const { recent } = request("courses");
+  assert.strictEqual(recent.number, 2);
+  assert.strictEqual(recent.done, 1);
   // Changed outside: saving must not write over it until told to.
   // Reading it again does not count, until the window shows the new text.
   fs.writeFileSync(file, "outside\n");
@@ -147,6 +152,14 @@ if (process.platform === "linux" && !spawnSync("gdb", ["--version"]).error) {
   assert.deepStrictEqual([last.heap[0].freed, last.output], [true, "7\n"]);
   const bad = trace(`${head}int main(void)\n{\n    struct P *p = NULL;\n    return p->x;\n}\n`, []);
   assert.deepStrictEqual([bad.ended, bad.steps.at(-1).signal, bad.steps.at(-1).line], ["crash", "SIGSEGV", 7]);
+}
+
+// C: what the memory checker's report is called, and tabs in a terminal.
+if (process.platform === "linux") {
+  const c = require("../c/course.js");
+  assert.strictEqual(c.parseError("==1==ERROR: AddressSanitizer: attempting double-free on 0x1").errorLine, "AddressSanitizer: attempting double-free");
+  const tabs = app.runCode(c, '#include <stdio.h>\nint main(void)\n{\n    printf("a\\tb\\n");\n    return 0;\n}\n', [], { tty: { keys: [] } });
+  assert.deepStrictEqual(tabs.output, ["a       b"]);
 }
 
 // The real program: the C course, lesson 2 of 3 questions, one forgotten.

@@ -41,10 +41,11 @@ typedef struct {
     gboolean dark;
     GdkRGBA text, dim, page, block, line, accent, good, bad;
 
-    GtkWidget *sidebar, *side_title, *side_list, *side_back, *side_remember;
+    GtkWidget *home, *toggle, *text_size;       /* in the header bar */
+    GtkWidget *sidebar, *side_title, *side_list, *side_progress, *side_count, *side_remember;
+    gboolean sidebar_off;   /* by the student, with the button or F9 */
     GtkWidget *views;       /* a GtkStack: "page" or "memory" */
-    gboolean sidebar_hidden;        /* by the memory view, which needs the room */
-    GtkWidget *scroller, *content, *footer, *back, *next, *where;
+    GtkWidget *scroller, *content, *footer, *back, *next, *steps, *where;
 
     char *course;           /* id of the open course, or NULL */
     GVariant *course_data, *lesson;
@@ -61,6 +62,8 @@ typedef struct {
 void app_open_course(App *app, const char *id);
 void app_refresh_sidebar(App *app);
 void app_mark_lesson(App *app);         /* selects the open lesson in the sidebar */
+void app_arrange(App *app);             /* what the header bar and the sidebar show now */
+GtkWidget *progress_bar(int done, int total);
 void app_failed(App *app, const char *what);
 
 /* engine.c. `reply` gets a dictionary, or is never called if the engine stops
@@ -80,7 +83,7 @@ GVariant *list_item(GVariant *list, gsize i);                   /* unref it */
 const char *list_text(GVariant *list, gsize i);
 
 /* lesson.c */
-void lesson_show_home(App *app);
+void lesson_show_home(App *app, GVariant *answer);      /* to "courses" */
 void lesson_show_course(App *app);
 void lesson_open(App *app, int number);
 void lesson_go(App *app, int step);
@@ -106,6 +109,8 @@ const char *highlight_colour(enum Kind kind, gboolean dark);
 /* memory.c */
 void memory_open(App *app, int screen, int index);
 void memory_close(App *app);            /* back to the page, if it is open */
+gboolean memory_is_open(App *app);
+void memory_step(App *app, int step);
 
 /* strings.c */
 const char *T(const char *text);

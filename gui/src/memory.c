@@ -16,6 +16,7 @@ typedef struct {
     char *label, *value;
     guint64 at, size, to;
     gboolean on_heap, freed;
+    gboolean changed;               /* by the line that just ran */
 } Cell;
 
 typedef struct {
@@ -237,6 +238,43 @@ static void lay_out(Memory *memory, GVariant *step)
     /* Arrows between two cells of one column go around its right side. */
     gtk_drawing_area_set_content_width(GTK_DRAWING_AREA(memory->area), (int)right + 70);
     gtk_drawing_area_set_content_height(GTK_DRAWING_AREA(memory->area), (int)bottom + 12);
+}
+
+static GArray *new_cells(void)
+{
+    GArray *cells = g_array_new(FALSE, FALSE, sizeof(Cell));
+
+    g_array_set_clear_func(cells, cell_clear);
+    return cells;
+}
+
+/* Marks what is not as it was in the step before: that is what the last line
+ * did. Wherever the student came from, so that step is laid out first. */
+static void lay_out_marked(Memory *memory, GVariant *step)
+{
+    if (memory->step > 0) {
+        GVariant *last = list_item(memory->steps, (gsize)memory->step - 1);
+
+        lay_out(memory, last);
+        g_variant_unref(last);
+        GArray *before = memory->cells;
+        memory->cells = new_cells();
+        lay_out(memory, step);
+        for (guint i = 0; i < memory->cells->len; i++) {
+            Cell *cell = &g_array_index(memory->cells, Cell, i);
+
+            for (guint j = 0; j < before->len; j++) {
+                Cell *old = &g_array_index(before, Cell, j);
+
+                if (old->at == cell->at && strcmp(old->label, cell->label) == 0) {
+                    cell->changed = old->to != cell->to || strcmp(old->value, cell->value) != 0;
+                }
+            }
+        }
+        g_array_unref(before);
+    } else {
+        lay_out(memory, step);
+    }
     describe(memory);
     gtk_widget_queue_draw(memory->area);
 }
@@ -255,6 +293,16 @@ static void draw_text(cairo_t *cairo, PangoLayout *layout, double x, double y, c
     pango_layout_get_pixel_size(layout, NULL, &height);
     cairo_move_to(cairo, x, y + (ROW - 4 - height) / 2.0);
     pango_cairo_show_layout(cairo, layout);
+}
+
+static void rounded(cairo_t *cairo, double x, double y, double width, double height, double radius)
+{
+    cairo_new_sub_path(cairo);
+    cairo_arc(cairo, x + width - radius, y + radius, radius, -G_PI / 2, 0);
+    cairo_arc(cairo, x + width - radius, y + height - radius, radius, 0, G_PI / 2);
+    cairo_arc(cairo, x + radius, y + height - radius, radius, G_PI / 2, G_PI);
+    cairo_arc(cairo, x + radius, y + radius, radius, G_PI, 1.5 * G_PI);
+    cairo_close_path(cairo);
 }
 
 static void draw_arrow(cairo_t *cairo, const Cell *from, const Cell *to)
@@ -305,13 +353,22 @@ static void draw(GtkDrawingArea *area, cairo_t *cairo, int width, int height, gp
 
         gdk_cairo_set_source_rgba(cairo, &app->text);
         draw_text(cairo, layout, cell->label_x, cell->y, cell->label, FALSE);
-        cairo_rectangle(cairo, cell->x + 0.5, cell->y + 0.5, cell->width, ROW - 4);
+        rounded(cairo, cell->x + 0.5, cell->y + 0.5, cell->width, ROW - 4, 4);
         gdk_cairo_set_source_rgba(cairo, &app->block);
         cairo_fill_preserve(cairo);
-        gdk_cairo_set_source_rgba(cairo, cell->freed ? &app->bad : &app->dim);
+        if (cell->changed && !cell->freed) {
+            GdkRGBA light = app->accent;
+
+            light.alpha = 0.2f;
+            gdk_cairo_set_source_rgba(cairo, &light);
+            cairo_fill_preserve(cairo);
+            cairo_set_line_width(cairo, 2);
+        }
+        gdk_cairo_set_source_rgba(cairo, cell->freed ? &app->bad : cell->changed ? &app->accent : &app->dim);
         cairo_set_dash(cairo, DASHES, cell->freed ? 2 : 0, 0);
         cairo_stroke(cairo);
         cairo_set_dash(cairo, NULL, 0, 0);
+        cairo_set_line_width(cairo, 1);
 
         Cell *target = cell->to != 0 ? cell_at(memory, cell->to) : NULL;
         gboolean lost = cell->to != 0 && target == NULL && cell->value[0] == '\0';
@@ -345,7 +402,7 @@ static void show_step(Memory *memory, int number)
     const char *output = field_text(step, "output");
 
     editor_mark_line(memory->editor, line);
-    lay_out(memory, step);
+    lay_out_marked(memory, step);
     if (signal != NULL) {
         text = g_strdup_printf(T("Line %d stopped the program: %s"), line, signal);
     } else if (memory->step == count - 1) {
@@ -395,10 +452,19 @@ static void scale_moved(GtkRange *range, gpointer data)
 void memory_close(App *app)
 {
     gtk_stack_set_visible_child_name(GTK_STACK(app->views), "page");
-    if (app->sidebar_hidden) {
-        app->sidebar_hidden = FALSE;
-        gtk_widget_set_visible(app->sidebar, TRUE);
-    }
+    app_arrange(app);
+}
+
+gboolean memory_is_open(App *app)
+{
+    return g_strcmp0(gtk_stack_get_visible_child_name(GTK_STACK(app->views)), "memory") == 0;
+}
+
+void memory_step(App *app, int step)
+{
+    Memory *memory = g_object_get_data(G_OBJECT(gtk_stack_get_visible_child(GTK_STACK(app->views))), "memory");
+
+    show_step(memory, memory->step + step);
 }
 
 static void leave_clicked(GtkButton *widget, gpointer data)
@@ -428,19 +494,31 @@ static void show_memory(App *app, GVariant *answer, GVariant *steps)
     memory->app = app;
     memory->steps = g_variant_ref(steps);
     memory->lines = g_strsplit(field_text(answer, "code"), "\n", -1);
-    memory->cells = g_array_new(FALSE, FALSE, sizeof(Cell));
-    g_array_set_clear_func(memory->cells, cell_clear);
+    memory->cells = new_cells();
     memory->captions = g_array_new(FALSE, FALSE, sizeof(Caption));
     g_array_set_clear_func(memory->captions, caption_clear);
     g_object_set_data_full(G_OBJECT(page), "memory", memory, memory_free);
     gtk_widget_add_css_class(page, "memory");
 
-    GtkWidget *leave = gtk_button_new_with_label(T("Back to the lesson"));
+    GtkWidget *top = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget *leave = gtk_button_new(), *inside = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 4);
+    gtk_box_append(GTK_BOX(inside), gtk_image_new_from_icon_name("pan-start-symbolic"));
+    gtk_box_append(GTK_BOX(inside), gtk_label_new(T("Back to the lesson")));
+    gtk_button_set_child(GTK_BUTTON(leave), inside);
+    gtk_widget_add_css_class(leave, "flat");
+    gtk_widget_set_tooltip_text(leave, "Alt+Up");
     g_signal_connect(leave, "clicked", G_CALLBACK(leave_clicked), app);
-    gtk_widget_set_halign(leave, GTK_ALIGN_START);
-    gtk_box_append(GTK_BOX(page), leave);
+    memory->say = gtk_label_new(NULL);
+    gtk_label_set_xalign(GTK_LABEL(memory->say), 0);
+    gtk_label_set_ellipsize(GTK_LABEL(memory->say), PANGO_ELLIPSIZE_END);
+    gtk_widget_add_css_class(memory->say, "question");
+    gtk_widget_set_hexpand(memory->say, TRUE);
+    gtk_box_append(GTK_BOX(top), leave);
+    gtk_box_append(GTK_BOX(top), memory->say);
+    gtk_box_append(GTK_BOX(page), top);
 
     memory->editor = editor_new(app, app->course, FALSE, &buffer);
+    gtk_widget_add_css_class(memory->editor, "card");
     gtk_text_buffer_set_text(buffer, field_text(answer, "code"), -1);
     gtk_widget_set_vexpand(memory->editor, TRUE);
     gtk_box_append(GTK_BOX(left), memory->editor);
@@ -455,7 +533,7 @@ static void show_memory(App *app, GVariant *answer, GVariant *steps)
     gtk_widget_add_css_class(memory->output, "code");
     GtkWidget *output = in_scroller(memory->output);
     gtk_widget_add_css_class(output, "output");
-    gtk_widget_set_size_request(output, -1, 110);
+    gtk_widget_set_size_request(output, -1, 88);
     gtk_box_append(GTK_BOX(left), output);
     gtk_widget_set_size_request(left, 300, -1);
 
@@ -473,14 +551,11 @@ static void show_memory(App *app, GVariant *answer, GVariant *steps)
     gtk_widget_set_vexpand(split, TRUE);
     gtk_box_append(GTK_BOX(page), split);
 
-    memory->say = gtk_label_new(NULL);
-    gtk_label_set_xalign(GTK_LABEL(memory->say), 0);
-    gtk_label_set_ellipsize(GTK_LABEL(memory->say), PANGO_ELLIPSIZE_END);
-    gtk_box_append(GTK_BOX(page), memory->say);
-
     memory->back = gtk_button_new_with_label(T("Back"));
     memory->next = gtk_button_new_with_label(T("Next line"));
     gtk_widget_add_css_class(memory->next, "main");
+    gtk_widget_set_tooltip_text(memory->back, "Alt+Left");
+    gtk_widget_set_tooltip_text(memory->next, "Alt+Right");
     g_signal_connect(memory->back, "clicked", G_CALLBACK(step_back), memory);
     g_signal_connect(memory->next, "clicked", G_CALLBACK(step_next), memory);
     memory->scale = gtk_scale_new_with_range(GTK_ORIENTATION_HORIZONTAL, 1, MAX(count, 2), 1);
@@ -489,6 +564,8 @@ static void show_memory(App *app, GVariant *answer, GVariant *steps)
     gtk_widget_set_hexpand(memory->scale, TRUE);
     gtk_accessible_update_property(GTK_ACCESSIBLE(memory->scale), GTK_ACCESSIBLE_PROPERTY_LABEL, T("Step"), -1);
     g_signal_connect(memory->scale, "value-changed", G_CALLBACK(scale_moved), memory);
+    gtk_widget_set_valign(memory->back, GTK_ALIGN_CENTER);
+    gtk_widget_set_valign(memory->next, GTK_ALIGN_CENTER);
     gtk_box_append(GTK_BOX(controls), memory->back);
     gtk_box_append(GTK_BOX(controls), memory->next);
     gtk_box_append(GTK_BOX(controls), memory->scale);
@@ -500,16 +577,35 @@ static void show_memory(App *app, GVariant *answer, GVariant *steps)
     }
     gtk_stack_add_named(GTK_STACK(app->views), page, "memory");
     gtk_stack_set_visible_child_name(GTK_STACK(app->views), "memory");
-    app->sidebar_hidden = gtk_widget_get_visible(app->sidebar);
-    gtk_widget_set_visible(app->sidebar, FALSE);
+    app_arrange(app);
     gtk_paned_set_position(GTK_PANED(split), 500);
     show_step(memory, 0);
     gtk_widget_grab_focus(memory->next);
 }
 
+/* The page that asked. `content` is emptied for every page, so its first
+ * child tells them apart. */
+typedef struct {
+    App *app;
+    GtkWidget *page;
+} Trace;
+
+static void trace_free(gpointer pointer)
+{
+    Trace *trace = pointer;
+
+    g_object_unref(trace->page);
+    g_free(trace);
+}
+
 static void got_trace(GVariant *answer, gpointer data)
 {
-    App *app = data;
+    Trace *trace = data;
+    App *app = trace->app;
+
+    if (gtk_widget_get_first_child(app->content) != trace->page) {
+        return;     /* the student went on to another page */
+    }
     GVariant *steps = field_list(answer, "steps");
 
     if (g_variant_n_children(steps) > 0) {
@@ -534,5 +630,7 @@ void memory_open(App *app, int screen, int index)
     g_snprintf(number, sizeof number, "%d", app->number);
     g_snprintf(screen_text, sizeof screen_text, "%d", screen);
     g_snprintf(index_text, sizeof index_text, "%d", index);
-    engine_ask(app->engine, got_trace, app, NULL, "trace", app->course, number, screen_text, index_text, NULL);
+    Trace *trace = g_new(Trace, 1);
+    *trace = (Trace){ app, g_object_ref(gtk_widget_get_first_child(app->content)) };
+    engine_ask(app->engine, got_trace, trace, trace_free, "trace", app->course, number, screen_text, index_text, NULL);
 }

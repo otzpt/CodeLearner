@@ -55,7 +55,7 @@ module.exports = {
   // The compiler writes "file.c:LINE:COL: error: message". AddressSanitizer
   // reports "ERROR: AddressSanitizer: kind ..." and a stack with file:line.
   parseError(text) {
-    const asan = text.match(/(AddressSanitizer|LeakSanitizer): ([\w-]+)/);
+    const asan = text.match(/(AddressSanitizer|LeakSanitizer): ((?:attempting )?[\w-]+)/);
     if (asan) {
       const where = text.match(/main\.c:(\d+)/) || text.match(/\.c:(\d+)/);
       return { errorLine: `${asan[1]}: ${asan[2]}`, line: where ? Number(where[1]) : null };
